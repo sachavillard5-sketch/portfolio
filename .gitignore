@@ -6,3 +6,4 @@ pipeline/run.log
 pipeline/*.log
 __pycache__/
 *.pyc
+pipeline/ledger.json

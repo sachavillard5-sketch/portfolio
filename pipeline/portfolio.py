@@ -3,6 +3,35 @@ import yfinance as yf, pandas as pd, numpy as np, json, warnings, datetime as dt
 warnings.filterwarnings('ignore')
 from perf_ratios import perf
 P=json.load(open('positions.json'))
+import os
+LG=json.load(open('ledger.json')) if os.path.exists('ledger.json') else None   # historique réel du compte (ledger.py), depuis le 27/11/2026
+def real_figures(LG,px,eurusd,hist_index,tot):
+    """Performance réelle à partir du registre des opérations (décision de Sacha du 27/11/2026) : TWR depuis l'origine / 1 an / YTD,
+    TRI, argent investi net (versements - paiements carte). Retourne (indice TWR aux dates de cotation, champs, contrôles)."""
+    import ledger
+    end=hist_index[-1]; R=ledger.replay(LG,end=end); chk=[]
+    twr=R['twr']; t0=pd.Timestamp(LG['trades'][0][0]); idx=hist_index[hist_index>=t0]
+    ti=twr.reindex(twr.index.union(idx)).ffill().reindex(idx)
+    # point de départ = dernière séance avant le premier ordre, indice 1 : « depuis l'origine » du graphique = TWR depuis l'origine
+    prev=hist_index[hist_index<t0]
+    if len(prev): ti=pd.concat([pd.Series([1.0],index=[prev[-1]]),ti])
+    cash=float(R['cash'].iloc[-1]); vr=float(R['value'].iloc[-1])
+    dep=LG.get('deposits_total',sum(a for _,a in LG['flows'] if a>0)); wd=LG.get('withdrawals_total',-sum(a for _,a in LG['flows'] if a<0)); inv=dep-wd
+    y0=pd.Timestamp(f'{end.year}-01-01'); a1=end-pd.DateOffset(years=1)
+    out={'source':LG['source'],'ledger_as_of':LG['as_of'],'net_invested_eur':inv,'deposits_eur':dep,'withdrawals_eur':wd,'cash_eur':cash,
+         'value_total_eur':tot+cash,'gain_eur':tot+cash-inv,'gain_on_net_invested':(tot+cash)/inv-1 if inv>0 else None,
+         'twr_since_inception':ledger.period(twr,'2000-01-01',end),'twr_1y':ledger.period(twr,a1,end),'twr_ytd':ledger.period(twr,y0-pd.Timedelta(days=1),end),
+         'irr_annual':ledger.irr(LG['flows'],end,tot+cash),'window_1y':{'start':str(a1.date()),'end':str(end.date())}}
+    for k,t in [('spx','SXR8.DE'),('world','EUNL.DE')]:
+        s=px[t].dropna(); out[k+'_1y']=float(s.asof(end)/s.asof(a1)-1); out[k+'_since_inception_real']=float(s.asof(end)/s.asof(pd.Timestamp(LG['trades'][0][0])-pd.Timedelta(days=1))-1)
+    gap=vr/(tot+cash)-1
+    # libellés des contrôles directement en anglais (site en anglais)
+    chk.append({'test':'Value replayed from the account history vs today\'s lines','ok':bool(abs(gap)<0.01),'detail':f'€{vr:.2f} vs €{tot+cash:.2f} (gap {gap*100:+.2f}% — exchange rates from different sources)'})
+    chk.append({'test':'Cash replayed vs account statement','ok':bool(abs(float(R['cash'].asof(pd.Timestamp(LG['as_of'])))-LG['final_balance_statement'])<0.01),
+                'detail':f"€{float(R['cash'].asof(pd.Timestamp(LG['as_of']))):.2f} vs €{LG['final_balance_statement']:.2f} on {LG['as_of']}"})
+    age=(end-pd.Timestamp(LG['as_of'])).days
+    chk.append({'test':'Transaction history','ok':(None if age>35 else True),'detail':f"imported up to {LG['as_of']} ({age} days)"+(' — to update: more recent buys and sells are not included yet' if age>35 else '')})
+    return ti,out,chk
 def tr_figures(P,hist,sp5,wld,tot):
     """Chiffres donnés par Sacha depuis Trade Republic (décision du 3/10/2026) : montant investi, performances « 1A » et « Max »,
     affichés tels quels sur le site. Ils restent figés jusqu'à la prochaine capture ; la valeur du site, elle, est réévaluée chaque jour.
@@ -62,6 +91,11 @@ def run(today=None):
     # Historique pro forma : parts actuelles appliquées au passé (à remplacer par les vraies transactions)
     hist=sum(peur[r['ticker']]*r['shares_est'] for r in rows).dropna()
     hist=hist[hist.index>=pd.Timestamp(P['inception'])]
+    real=None
+    if LG:
+        # Historique réel : indice de performance pondérée dans le temps (TWR), ramené à la valeur du jour ; ratios et YTD calculés dessus
+        ti,real,realchk=real_figures(LG,px,eurusd,peur.index,tot)
+        hist=(ti/ti.iloc[-1]*tot).dropna()
     def rebased(t):
         s=px[t].ffill().reindex(hist.index).ffill(); return s/s.iloc[0]*hist.iloc[0]
     ndx=rebased('SXRV.DE'); sp5=rebased('SXR8.DE'); wld=rebased('EUNL.DE')
@@ -135,7 +169,9 @@ def run(today=None):
     checks.append({'test':'Cours disponibles pour toutes les lignes','ok':all(np.isfinite(r['price_eur']) and r['price_eur']>0 for r in rows),'detail':''})
     d1=float(hist.iloc[-1]/hist.iloc[-2]-1) if len(hist)>1 else 0
     checks.append({'test':'Variation journalière plausible','ok':abs(d1)<0.15,'detail':f'{d1*100:+.2f} % sur la dernière séance'})
-    trf,trchk=tr_figures(P,hist,sp5,wld,tot); checks+=trchk
+    if real: trf,trchk={'invested_eur':real['net_invested_eur'],'pnl_eur':real['gain_eur'],'gain_on_invested':real['gain_on_net_invested'],'real':real},realchk
+    else: trf,trchk=tr_figures(P,hist,sp5,wld,tot)
+    checks+=trchk
     from i18n import en_check
     checks=[en_check(c) for c in checks]  # site en anglais
     assert len(ndx)==len(sp5)==len(wld)==len(hist), 'séries de benchmark désalignées'
@@ -148,10 +184,10 @@ def run(today=None):
          'rf':rf,'ratios':{k:(None if (isinstance(v,float) and not np.isfinite(v)) else float(v)) for k,v in ratios.items()},
          # lignes : [date, portefeuille, Nasdaq 100, S&P 500, MSCI World] — benchmarks rebasés sur la valeur du portefeuille au départ
          'positions':rows,'history':[[str(d.date()),round(float(v),2),round(float(n),2),round(float(s),2),round(float(w),2)] for d,v,n,s,w in zip(hist.index,hist.values,ndx.values,sp5.values,wld.values)],
-         'factors':factors,'ratios_basis':'absolute measures on daily returns; benchmark-relative measures (beta, alpha, R², information ratio, tracking error, M², Treynor, capture ratios) on weekly returns, because European and US closes are 4½ hours apart','checks':checks,'proforma_note':"Historique pro forma : positions actuelles appliquées au passé, en attendant l'historique réel des transactions du compte."}
+         'factors':factors,'ratios_basis':'absolute measures on daily returns; benchmark-relative measures (beta, alpha, R², information ratio, tracking error, M², Treynor, capture ratios) on weekly returns, because European and US closes are 4½ hours apart','checks':checks,'proforma_note':(None if real else "Historique pro forma : positions actuelles appliquées au passé, en attendant l'historique réel des transactions du compte.")}
     return out
 if __name__=='__main__':
     o=run(); json.dump(o,open('../data/portfolio.json','w'),ensure_ascii=False,default=float)
     print('Total',round(o['total_value_eur'],2),'coût',round(o['total_cost_eur'],2),'perf',round(o['perf_since_inception_cost']*100,1),'% | YTD pro forma',round(o['perf_ytd_proforma']*100,1),'% vs NDX',round(o['ndx_ytd']*100,1),'%')
-    print('Pro forma depuis origine',round(o['perf_proforma_since_inception']*100,1),'% vs NDX',round(o['ndx_since_inception']*100,1),'%'); print(o['checks'])
+    print(('Historique réel (TWR)' if o.get('real') else 'Pro forma')+' depuis origine',round(o['perf_proforma_since_inception']*100,1),'% vs NDX',round(o['ndx_since_inception']*100,1),'%'); print(o['checks'])
     print({k:round(v,3) for k,v in o['ratios'].items() if v is not None and k in ['Sharpe','Sortino','Calmar','Information ratio','Alpha Jensen (an.)','Alpha p-value','Beta','Drawdown max']})
