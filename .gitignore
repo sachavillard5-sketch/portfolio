@@ -1,0 +1,8 @@
+# Données et état : ils vivent dans les fichiers publiés du site (claude.ai), restaurés à chaque mise à jour
+data/
+dl/
+pipeline/positions.json
+pipeline/run.log
+pipeline/*.log
+__pycache__/
+*.pyc

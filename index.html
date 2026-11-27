@@ -1,0 +1,1130 @@
+<title>Sacha's Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: dark market banner (always ink) -> sticky tab bar -> one panel per tab; tables scroll inside their own frame. */
+:root{
+  --bg:#F3F5F8; --surface:#FFFFFF; --surface-2:#EEF1F6; --ink:#121A26; --muted:#5A6577; --line:#DCE1E9;
+  --accent:#2B59D6; --accent-soft:#E3EAFB; --brass:#B9862C;
+  --pos:#13804B; --pos-soft:#DDF2E7; --neg:#C2362E; --neg-soft:#F8E1DF; --warn:#A86A12; --warn-soft:#F7ECD8;
+  --banner:#0E1623; --banner-2:#16233A; --banner-fg:#E8EDF5; --banner-muted:#93A1B8; --banner-line:#26344C;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif; --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0A0F17; --surface:#111925; --surface-2:#172131; --ink:#E5EAF2; --muted:#95A2B6; --line:#243043;
+  --accent:#7097FF; --accent-soft:#1B2A4A; --brass:#D7A84E;
+  --pos:#3CC383; --pos-soft:#11301F; --neg:#FF6F64; --neg-soft:#3A1715; --warn:#E6A84B; --warn-soft:#3A2A10; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A0F17; --surface:#111925; --surface-2:#172131; --ink:#E5EAF2; --muted:#95A2B6; --line:#243043;
+  --accent:#7097FF; --accent-soft:#1B2A4A; --brass:#D7A84E;
+  --pos:#3CC383; --pos-soft:#11301F; --neg:#FF6F64; --neg-soft:#3A1715; --warn:#E6A84B; --warn-soft:#3A2A10; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
+.num,td.n,.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding-inline:16px}
+.pos{color:var(--pos)} .neg{color:var(--neg)} .muted{color:var(--muted)}
+/* ---------- Banner ---------- */
+.banner{background:var(--banner);color:var(--banner-fg);border-bottom:1px solid var(--banner-line)}
+.tape{overflow:hidden;border-bottom:1px solid var(--banner-line);white-space:nowrap;font-family:var(--f-mono);font-size:12px;color:var(--banner-muted)}
+.tape-inner{display:inline-flex;gap:28px;padding-block:7px;animation:tape 90s linear infinite}
+.tape b{color:var(--banner-fg);font-weight:500}
+@keyframes tape{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion: reduce){.tape-inner{animation:none}}
+.tape .up{color:#46C98A} .tape .dn{color:#FF7A70}
+.hero{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;padding-block:22px 18px}
+@media (max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--banner-muted)}
+.brand{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin-top:6px}
+.brand span{color:var(--brass)}
+.sub{color:var(--banner-muted);font-size:13px;margin-top:6px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin-top:18px}
+.kpi .lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--banner-muted)}
+.kpi .val{font-family:var(--f-mono);font-size:24px;font-weight:500;margin-top:2px}
+.kpi .cmp{font-size:12px;color:var(--banner-muted);font-family:var(--f-mono)}
+.kpi .val.up{color:#46C98A} .kpi .val.dn{color:#FF7A70}
+.chartbox{background:var(--banner-2);border:1px solid var(--banner-line);border-radius:var(--r);padding:12px 12px 8px;min-width:0}
+.chart-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--banner-muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.ranges{display:flex;gap:4px;flex-wrap:wrap}
+.ranges button{background:transparent;color:var(--banner-muted);border:1px solid var(--banner-line);border-radius:6px;padding:3px 9px;font-size:12px;font-family:var(--f-mono)}
+.ranges button.on{background:var(--banner-fg);color:var(--banner);border-color:var(--banner-fg)}
+#heroChart{height:240px}
+.slider{position:relative;height:30px;margin-top:6px}
+.slider input{position:absolute;inset:0;width:100%;pointer-events:none;-webkit-appearance:none;appearance:none;background:transparent;margin:0}
+.slider input::-webkit-slider-thumb{pointer-events:all;-webkit-appearance:none;width:14px;height:22px;border-radius:4px;background:var(--brass);border:2px solid var(--banner);cursor:grab}
+.slider input::-moz-range-thumb{pointer-events:all;width:12px;height:20px;border-radius:4px;background:var(--brass);border:2px solid var(--banner);cursor:grab}
+.slider .track{position:absolute;left:0;right:0;top:13px;height:4px;background:var(--banner-line);border-radius:2px}
+.slider .sel{position:absolute;top:13px;height:4px;background:var(--brass);border-radius:2px}
+.rangeinfo{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;font-family:var(--f-mono);color:var(--banner-muted)}
+.rangeinfo b{color:var(--banner-fg);font-weight:500}
+.proforma{font-size:11px;color:var(--banner-muted);margin-top:6px}
+/* ---------- Tabs ---------- */
+.tabbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:14px 16px 11px;font-family:var(--f-display);font-weight:600;font-size:15px;color:var(--muted);white-space:nowrap}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+.tabs .stamp{margin-left:auto;align-self:center;font-size:12px;color:var(--muted);white-space:nowrap;padding-left:12px;font-family:var(--f-mono)}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-block:18px 14px}
+.subtabs button{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px;color:var(--muted);font-weight:500}
+.subtabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{padding-block:4px 60px}
+.panel[hidden]{display:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.g4k{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.g5k{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+@media (max-width:600px){.kp2{grid-template-columns:1fr 1fr!important;gap:10px}.kp2 .card{padding:12px}.kp2 .num{font-size:18px!important}}
+.sec-title{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-block:26px 12px}
+.sec-title h2{font-size:20px}
+.sec-title p{margin:0;color:var(--muted);font-size:13px}
+.lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid transparent}
+.r-sb{background:#0F6B3E;color:#fff} .r-b{background:var(--pos-soft);color:var(--pos);border-color:var(--pos)} .r-h{background:var(--surface-2);color:var(--muted);border-color:var(--line)}
+.r-rd{background:transparent;color:var(--warn);border-color:var(--warn)} .r-rs{background:var(--warn-soft);color:var(--warn);border-color:var(--warn)} .r-s{background:var(--neg);color:#fff} .r-nr{background:transparent;color:var(--muted);border-color:var(--line)}
+.t-pos{background:var(--pos-soft);color:var(--pos)} .t-neg{background:var(--neg-soft);color:var(--neg)} .t-neu{background:var(--surface-2);color:var(--muted)}
+.rel{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.rel.A{color:var(--pos);border-color:var(--pos)} .rel.B{color:var(--warn);border-color:var(--warn)} .rel.C{color:var(--neg);border-color:var(--neg)}
+.bar{height:6px;background:var(--surface-2);border-radius:3px;overflow:hidden}
+.bar > i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.empty{color:var(--muted);padding:26px;text-align:center;border:1px dashed var(--line);border-radius:var(--r);background:var(--surface)}
+/* ---------- News ---------- */
+.news-date{font-size:clamp(24px,3.4vw,34px);font-weight:800;letter-spacing:-.01em}
+.news-meta{color:var(--muted);font-size:13px;margin-top:4px}
+.fr-jump{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--accent-soft);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;margin-block:14px;font-size:13px}
+.brief{max-width:860px}
+.brief h3{font-size:22px;margin-bottom:12px}
+.kp{display:grid;gap:8px;margin-bottom:16px}
+.kp{gap:14px!important}.kp>div{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:start;line-height:1.55}
+.kp .kph{font-weight:600;margin-bottom:2px}
+.kp .tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brass);padding-top:2px}
+.impact{display:grid;gap:6px;margin-bottom:14px}
+.impact div{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:var(--surface-2)}
+.impact .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:none}
+.watch{border-left:3px solid var(--brass);padding:6px 12px;margin-block:14px;font-size:13px}
+.body p{margin:0 0 12px;max-width:72ch}
+.body p:first-line{font-weight:600}
+.lang-div{display:flex;align-items:center;gap:12px;margin-block:30px 16px;color:var(--muted);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.lang-div::before,.lang-div::after{content:"";flex:1;height:1px;background:var(--line)}
+.newsgrid{grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:24px;align-items:start}
+@media (max-width:1000px){.newsgrid{grid-template-columns:minmax(0,1fr)}}
+.mcard{position:sticky;top:64px;padding:14px}
+table.mkt{width:100%;border-collapse:collapse;font-size:12.5px}
+table.mkt th,table.mkt td{padding:5px 5px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:left}
+table.mkt th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600}
+table.mkt td.n,table.mkt th.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+table.mkt tr.grp td{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);padding-top:10px;border-bottom:0;font-weight:700}
+table.mkt .mdate{font-size:10.5px;color:var(--muted)}
+.mwrap{overflow-x:auto}
+@media (max-width:600px){table.mkt{font-size:11.5px}table.mkt th,table.mkt td{padding:4px 3px}table.mkt td:first-child{white-space:normal}.mcard{position:static}}
+/* ---------- Tables ---------- */
+.tbl-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tbl-tools input[type=search],.tbl-tools select{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit;font-size:13px}
+.tbl-tools input[type=search]{min-width:min(260px,100%)}
+.btn{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:13px}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.count{color:var(--muted);font-size:13px;margin-left:auto;font-family:var(--f-mono)}
+.tframe{overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);max-height:72vh}
+table.dt{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:13px}
+table.dt th,table.dt td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:left}
+table.dt td.n,table.dt th.n{text-align:right}
+table.dt thead th{position:sticky;top:0;background:var(--surface-2);z-index:2;font-weight:600;font-size:12px;cursor:pointer;user-select:none}
+table.dt thead tr.filters th{top:33px;background:var(--surface);cursor:default;padding:5px 6px}
+table.dt thead th .arr{color:var(--accent);margin-left:3px}
+table.dt tbody tr{cursor:pointer}
+table.dt tbody tr:hover td{background:var(--accent-soft)}
+table.dt td.desc{max-width:340px;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+table.dt td:first-child,table.dt th:first-child{position:sticky;left:0;background:inherit;z-index:1}
+table.dt tbody td:first-child{background:var(--surface);font-weight:600;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+table.dt thead th:first-child{z-index:3}
+.filters select{max-width:200px}
+.filters input,.filters select{width:100%;min-width:64px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px;font:inherit;font-size:12px}
+.rng{display:flex;gap:3px}.rng input{min-width:48px;width:56px}
+.pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:10px;font-size:13px;flex-wrap:wrap}
+.colpick{position:relative}
+.colpick .pop{position:absolute;z-index:30;top:38px;left:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 12px 30px rgba(10,20,40,.18);padding:12px;width:min(560px,86vw);max-height:60vh;overflow:auto;columns:2 200px}
+.colpick label{display:block;font-size:13px;padding:2px 0;break-inside:avoid}
+/* ---------- Fiche ---------- */
+.fiche-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.fiche-head h2{font-size:26px}
+.big-rating{font-family:var(--f-display);font-size:20px;padding:6px 14px}
+.score-ring{display:flex;align-items:baseline;gap:6px;font-family:var(--f-mono)}
+.score-ring b{font-size:34px;font-weight:500}
+.blocks{display:grid;gap:8px}
+.blocks .row{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 44px 40px;gap:10px;align-items:center;font-size:13px}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:13px}
+.kv span:nth-child(odd){color:var(--muted)}
+.kv span:nth-child(even){font-family:var(--f-mono);text-align:right}
+.scen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.scen div{border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center}
+.scen .p{font-size:12px;color:var(--muted)}
+.list{margin:0;padding-left:18px}
+.list li{margin-bottom:4px}
+.pc{height:340px}.rsi{height:110px}
+.cx-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-bottom:8px}
+.cx-legend i.sw{display:inline-block;width:7px;height:12px;border-radius:2px;margin-right:2px;vertical-align:-1px}
+.cx-legend i.ln{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.cx-legend i.dl{display:inline-block;width:16px;border-top:2px dashed;margin-right:6px;vertical-align:middle}
+.cx-tip{font-family:var(--f-mono);font-size:12px;color:var(--muted);min-height:18px;margin-bottom:4px}.cx-tip b{color:var(--ink);font-weight:500}
+.cx-lab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);font-weight:600;margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.cx-lab .muted{text-transform:none;letter-spacing:0;font-weight:400}
+table.dt.cx-t{width:100%;min-width:0}table.cx-t td.cx-w{white-space:normal;min-width:260px;color:var(--ink)}table.cx-t tr.cx-ref td{background:var(--surface-2)}table.cx-t tbody tr{cursor:default}
+table.cx-t tbody tr:hover td{background:inherit}table.cx-t tbody tr.cx-ref:hover td{background:var(--surface-2)}
+.cx-notes{margin-top:12px;font-size:13px}.cx-notes li{margin-bottom:6px}
+.ac{position:relative}
+.ac .sugg{position:absolute;z-index:30;left:0;right:0;top:44px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 12px 30px rgba(10,20,40,.18);max-height:360px;overflow:auto}
+.ac .sugg div{padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.ac .sugg div:hover,.ac .sugg div.on{background:var(--accent-soft)}
+.bigsearch{width:100%;font-size:17px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink)}
+.fpick{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:16px}.fbrowse{min-width:0}
+.fp-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}.fp-cur{font-family:var(--f-display);font-weight:700;font-size:18px;margin-top:2px}
+.fp-nav{display:flex;gap:6px;flex-wrap:wrap}
+.fbrowse .tframe{max-height:360px}.fbrowse .pager{margin-top:6px}
+table.dt tbody tr.sel td,table.dt tbody tr.sel td:first-child{background:var(--accent-soft)}
+.idea{display:grid;gap:8px}
+.idea .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.idea h3{font-size:16px}
+.mini{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);font-family:var(--f-mono)}
+.mini b{color:var(--ink);font-weight:500}
+.heat td{width:44px;height:30px;text-align:center;font-family:var(--f-mono);font-size:11px;padding:0}
+.heat th{font-size:11px;padding:2px 4px;white-space:nowrap}
+.hbars{display:grid;gap:7px}
+.hbars .row{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:13px}
+.status-b{border-left:3px solid var(--accent);margin-bottom:16px}.status-b p{margin:6px 0 0;max-width:110ch}
+.trk-bars .row{grid-template-columns:minmax(0,220px) minmax(0,1fr) 70px}.trk-cd .row{grid-template-columns:minmax(0,170px) minmax(0,1fr) 110px}.trk-cd .num{text-align:right;white-space:nowrap}.dbar{position:relative;height:12px;background:var(--surface-2);border-radius:3px}.dbar i{position:absolute;top:0;height:100%;border-radius:3px}.dbar::after{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--muted)}
+.note{font-size:12px;color:var(--muted)}
+.flagline{font-size:12px;color:var(--warn)}
+.ok{color:var(--pos)} .ko{color:var(--neg)}
+footer{border-top:1px solid var(--line);padding-block:26px;color:var(--muted);font-size:12px}
+@media (max-width:600px){.kpi .val{font-size:20px}.blocks .row{grid-template-columns:minmax(0,120px) minmax(0,1fr) 40px 0}.scen{grid-template-columns:1fr}}
+</style>
+
+<header class="banner">
+  <div class="tape" aria-label="Market tape"><div class="tape-inner" id="tape"></div></div>
+  <div class="wrap hero">
+    <div>
+      <div class="eyebrow">Live equity portfolio · EUR</div>
+      <div class="brand">Sacha's <span>Portfolio</span></div>
+      <div class="sub" id="heroSub">Since February 19, 2024</div>
+      <div class="kpis">
+        <div class="kpi"><div class="lab">Portfolio value</div><div class="val" id="kVal">—</div><div class="cmp" id="kPnl"></div></div>
+        <div class="kpi"><div class="lab">Since inception</div><div class="val" id="kInc">—</div><div class="cmp" id="kIncCmp"></div></div>
+        <div class="kpi"><div class="lab" id="kYtdLab">1 year</div><div class="val" id="kYtd">—</div><div class="cmp" id="kYtdCmp"></div></div>
+        <div class="kpi"><div class="lab">Selected period</div><div class="val" id="kSel">—</div><div class="cmp" id="kSelCmp"></div></div>
+      </div>
+    </div>
+    <div class="chartbox">
+      <div class="chart-head">
+        <div class="legend"><span><i style="background:#D7A84E"></i>Portfolio (€)</span><span><i style="background:#7E93B8"></i>S&amp;P 500 (€)</span><span><i style="background:#5FC7B4"></i>MSCI World (€)</span></div>
+        <div class="ranges" id="ranges">
+          <button data-r="1M">1M</button><button data-r="3M">3M</button><button data-r="6M">6M</button><button data-r="YTD">YTD</button><button data-r="1Y">1Y</button><button data-r="ALL" class="on">All</button>
+        </div>
+      </div>
+      <div id="heroChart" role="img" aria-label="Portfolio value versus S&amp;P 500 and MSCI World since inception"></div>
+      <div class="slider" aria-label="Time window">
+        <div class="track"></div><div class="sel" id="sliderSel"></div>
+        <input type="range" id="sA" min="0" max="100" value="0" aria-label="Start date">
+        <input type="range" id="sB" min="0" max="100" value="100" aria-label="End date">
+      </div>
+      <div class="rangeinfo"><span id="rFrom">—</span><span><b id="rPerf">—</b> portfolio · <span id="rSpx">—</span> S&amp;P 500 · <span id="rWld">—</span> MSCI World</span><span id="rTo">—</span></div>
+      <div class="proforma" id="proforma"></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabbar" aria-label="Sections">
+  <div class="wrap tabs" id="tabs">
+    <button data-t="news" class="on">News</button>
+    <button data-t="fund">Fundamentals</button>
+    <button data-t="univ">Universe</button>
+    <button data-t="reco">Recommendations</button>
+    <button data-t="port">Portfolio</button>
+    <span class="stamp" id="stamp"></span>
+  </div>
+</nav>
+
+<main class="wrap">
+  <!-- NEWS -->
+  <section class="panel" id="p-news">
+    <div class="subtabs" data-group="news"><button data-s="day" class="on">Day</button><button data-s="week">Week</button><button data-s="month">Month</button><button data-s="year">Year</button></div>
+    <div id="news-brief"></div>
+  </section>
+  <!-- FUNDAMENTALS -->
+  <section class="panel" id="p-fund" hidden>
+    <div class="subtabs" data-group="fund"><button data-s="analysis" class="on">Company analysis</button><button data-s="data">All fundamentals data</button></div>
+    <div class="card fpick">
+      <div class="fp-head"><div><div class="lab">Company</div><div class="fp-cur" id="fCur">—</div></div>
+        <div class="fp-nav"><button class="btn" id="fPrev">‹ Previous</button><button class="btn" id="fNext">Next ›</button><button class="btn" id="fToggle" aria-expanded="true">Hide list</button></div></div>
+      <div id="fBrowse" class="fbrowse"></div>
+      <div class="note">Core universe: the best-rated 5% of the large universe plus every stock you hold (the two ETFs have no financial statements). Filter with the boxes under each column header, click a row to open its analysis; Previous / Next follow the filtered list.</div>
+    </div>
+    <div id="fund-analysis"></div>
+    <div id="fund-data" hidden></div>
+  </section>
+  <!-- UNIVERSE -->
+  <section class="panel" id="p-univ" hidden>
+    <div class="subtabs" data-group="univ"><button data-s="large" class="on">Large universe</button><button data-s="core">Core universe</button><button data-s="portfolio">Portfolio universe</button></div>
+    <div id="univ-note" class="note" style="margin-bottom:10px"></div>
+    <div id="univ-table"></div>
+  </section>
+  <!-- RECOMMENDATIONS -->
+  <section class="panel" id="p-reco" hidden>
+    <div class="subtabs" data-group="reco"><button data-s="summary" class="on">Summary</button><button data-s="all">All ratings</button><button data-s="lookup">Stock lookup</button><button data-s="track">Track record</button><button data-s="backtest">Backtest</button></div>
+    <div id="reco-summary"></div>
+    <div id="reco-all" hidden></div>
+    <div id="reco-lookup" hidden></div>
+    <div id="reco-track" hidden></div>
+    <div id="reco-backtest" hidden></div>
+  </section>
+  <!-- PORTFOLIO -->
+  <section class="panel" id="p-port" hidden><div id="port-body"></div></section>
+</main>
+
+<footer><div class="wrap" id="foot"></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+<script>
+(()=>{
+'use strict';
+const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
+const cache={};
+async function load(n){ if(!cache[n]) cache[n]=fetch('data/'+n+'.json').then(r=>{if(!r.ok) throw new Error(n); return r.json()}); return cache[n]; }
+const LC=window.LightweightCharts||null;
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isN=v=>v!==null&&v!==undefined&&isFinite(v);
+const fmt={
+  pct:(v,d=1)=>isN(v)?(v>0?'+':'')+(v*100).toFixed(d)+'%':'—',
+  pctu:(v,d=1)=>isN(v)?(v*100).toFixed(d)+'%':'—',
+  x:(v,d=1)=>isN(v)?v.toFixed(d)+'x':'—',
+  n:(v,d=2)=>isN(v)?Number(v).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d}):'—',
+  i:v=>isN(v)?Math.round(v).toLocaleString('en-US'):'—',
+  eur:(v,d=2)=>isN(v)?'€'+Number(v).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d}):'—',
+  big:v=>{if(!isN(v))return '—';const a=Math.abs(v);return (a>=1e12?(v/1e12).toFixed(2)+'T':a>=1e9?(v/1e9).toFixed(1)+'B':a>=1e6?(v/1e6).toFixed(1)+'M':Math.round(v).toLocaleString('en-US'))},
+  sc:v=>isN(v)?Math.round(v):'—'
+};
+const cls=v=>isN(v)?(v>0?'pos':v<0?'neg':''):'';
+/* bandeau d'état (demande de Sacha du 3/10/2026) : chaque fois qu'une partie attend des données, dire pourquoi et quand elle se remplira */
+const statusBanner=(title,html)=>`<div class="card status-b"><div class="lab">${title}</div><p>${html}</p></div>`;
+/* catalyseurs datés : prochaine publication de résultats (fourchette quand les sources divergent), détachement / paiement du dividende */
+const dshort=x=>x?new Date(x+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+const earnTxt=c=>{ if(!c||!c.next_earnings) return ''; const w=c.earnings_window; return w&&w[0]!==w[1]?`${dshort(w[0])} – ${dshort(w[1])}`:dshort(c.next_earnings) };
+const catLine=c=>{ if(!c) return ''; const p=[]; if(c.next_earnings) p.push(`Next earnings <b>${earnTxt(c)}</b>${c.earnings_estimated?' <span class="muted">(date not confirmed)</span>':''}`);
+  if(c.ex_dividend) p.push(`Ex-dividend <b>${dshort(c.ex_dividend)}</b>`); if(c.dividend_payment) p.push(`Dividend paid <b>${dshort(c.dividend_payment)}</b>`); return p.join(' · ') };
+/* ratio gain/perte : négatif = valeur centrale à 12 mois sous le cours (pas de potentiel) — affiché « none » plutôt qu'un ratio négatif */
+const rrf=(v,suf='')=>isN(v)?(v<0?'<span class="muted" title="12-month central value below the price: no upside to the target">none</span>':v.toFixed(1)+suf):'—';
+const RCLS={'Strong Buy':'r-sb','Buy':'r-b','Hold':'r-h','Reduce':'r-rd','Sell':'r-rs','Reduce / Sell':'r-rs','Short':'r-s','Not rated':'r-nr'};
+const chip=r=>`<span class="chip ${RCLS[r]||'r-nr'}">${esc(r||'Not rated')}</span>`;
+const rel=r=>r?`<span class="rel ${r}" title="Data reliability: A = two sources agree, B = one source, plausible, C = inconsistent">${r}</span>`:'';
+const BLOCKN={ratios:'Fundamental ratios',momentum:'Price & earnings momentum',graph:'Chart analysis',value:'Intrinsic value & alpha',tech:'Technical indicators',macro:'Macro & sector',sentiment:'Sentiment & flows'};
+const BLOCKW={ratios:20,momentum:20,graph:15,value:15,tech:10,macro:10,sentiment:10};
+const FAMN={growth:'Growth',profitability:'Profitability',valuation:'Valuation',cash:'Cash quality',solvency:'Solvency',efficiency:'Efficiency',shareholder:'Shareholder yield',liquidity:'Liquidity'};
+
+/* ================= ROUTING ================= */
+const TABS=['news','fund','univ','reco','port'];
+const rendered={};
+function show(tab,sub){
+  if(!TABS.includes(tab)) tab='news';
+  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  TABS.forEach(t=>$('#p-'+t).hidden=t!==tab);
+  const grp=$(`.subtabs[data-group="${tab}"]`);
+  if(grp){ const subs=$$('button',grp).map(b=>b.dataset.s); if(!subs.includes(sub)) sub=subs[0];
+    $$('button',grp).forEach(b=>b.classList.toggle('on',b.dataset.s===sub));
+    subs.forEach(s=>{const el=$('#'+tab+'-'+s)||(tab==='univ'?null:null); if(el) el.hidden=s!==sub;}); }
+  const key=tab+(sub?'-'+sub:'');
+  try{ history.replaceState(null,'','#'+key) }catch(e){}
+  RENDER[tab]&&RENDER[tab](sub);
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]'); if(b) show(b.dataset.t)});
+document.addEventListener('click',e=>{const b=e.target.closest('.subtabs button'); if(b){const t=b.parentElement.dataset.group; show(t,b.dataset.s)}});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-goto]'); if(a){e.preventDefault(); const [t,s,sym]=a.dataset.goto.split('|'); if(sym) pendingSym=sym; show(t,s); window.scrollTo({top:$('.tabbar').offsetTop,behavior:'smooth'})}});
+let pendingSym=null;
+
+/* ================= BANNER ================= */
+async function banner(){
+  const [P,M,meta]=await Promise.all([load('portfolio'),load('markets'),load('meta').catch(()=>({}))]);
+  $('#stamp').textContent='Updated '+(meta.generated||P.as_of||'').replace('T',' ')+(meta.prices_asof?' · prices: close of '+meta.prices_asof:'');
+  const t=M.map(m=>`<span>${esc(m.name)} <b>${m.name.includes('10Y')||m.name.includes('3M')?m.last.toFixed(2)+'%':fmt.n(m.last,m.last<10?3:2)}</b> <span class="${m.d1>=0?'up':'dn'}">${m.unit==='pts'?(m.d1>0?'+':'')+m.d1.toFixed(2)+' pt':fmt.pct(m.d1,2)}</span></span>`).join('');
+  $('#tape').innerHTML=t+t;
+  $('#kVal').textContent=fmt.eur(P.total_value_eur);
+  // Montant investi et performances « Max » / « 1A » : chiffres du compte donnés par Sacha (3/10/2026) — aucune mention du broker sur le site (décision du 3/10), affichés tels quels
+  const TR=P.tr_reported, inv=isN(P.invested_eur)?P.invested_eur:P.total_cost_eur, pnl=P.total_value_eur-inv;
+  $('#kPnl').innerHTML=`P&L ${pnl>=0?'+':''}${fmt.eur(pnl,0)}${isN(P.invested_eur)?' ('+fmt.pct(P.gain_on_invested)+')':''} · invested ${fmt.eur(inv,0)}`;
+  const vInc=TR?TR.perf_max:P.perf_since_inception_cost, kI=$('#kInc'); kI.textContent=fmt.pct(vInc,TR?2:1); kI.className='val '+(vInc>=0?'up':'dn');
+  $('#kIncCmp').textContent=TR?'as of '+dshort(TR.as_of):'gain on invested capital';
+  const kY=$('#kYtd');
+  if(TR&&isN(TR.perf_1y)){kY.textContent=fmt.pct(TR.perf_1y,2); kY.className='val '+(TR.perf_1y>=0?'up':'dn');
+    $('#kYtdCmp').textContent=isN(P.spx_1y)?'S&P 500 '+fmt.pct(P.spx_1y)+' · World '+fmt.pct(P.world_1y):'as of '+dshort(TR.as_of);}
+  else{$('#kYtdLab').textContent='YTD (pro forma)'; kY.textContent=fmt.pct(P.perf_ytd_proforma); kY.className='val '+(P.perf_ytd_proforma>=0?'up':'dn');
+    $('#kYtdCmp').textContent=isN(P.spx_ytd)?'S&P 500 '+fmt.pct(P.spx_ytd)+' · World '+fmt.pct(P.world_ytd):'Nasdaq 100 '+fmt.pct(P.ndx_ytd);}
+  $('#proforma').textContent=(TR?`Since inception and 1 year: your account's performance as of ${dshort(TR.as_of)}; invested = money you put in (${fmt.eur(inv,0)}). These stay fixed until the next update, while the value is revalued every day at the close. `:'Since inception = gain on invested capital. ')+'Chart and selected period are pro forma: current holdings applied to past prices, until the full transaction history is imported. Benchmarks in euros, dividends reinvested (iShares Core S&P 500 and MSCI World ETFs).';
+  const H=P.history; const dates=H.map(h=>h[0]), pv=H.map(h=>h[1]); const nb=H[0]&&H[0].length>=5; const sv=H.map(h=>nb?h[3]:h[2]), wv=H.map(h=>nb?h[4]:null);
+  const sA=$('#sA'), sB=$('#sB'); sA.max=sB.max=H.length-1; sA.value=0; sB.value=H.length-1;
+  let chart=null, s1=null, s2=null, s3=null;
+  if(LC){
+    chart=LC.createChart($('#heroChart'),{autoSize:true,layout:{background:{color:'transparent'},textColor:'#93A1B8',fontFamily:'IBM Plex Mono'},grid:{vertLines:{color:'rgba(147,161,184,.08)'},horzLines:{color:'rgba(147,161,184,.08)'}},
+      rightPriceScale:{borderColor:'#26344C',scaleMargins:{top:0.12,bottom:0.04}},timeScale:{borderColor:'#26344C',minBarSpacing:0.05},crosshair:{mode:0},handleScroll:false,handleScale:false,localization:{locale:'en-US'}});
+    s1=chart.addAreaSeries({lineColor:'#D7A84E',topColor:'rgba(215,168,78,.35)',bottomColor:'rgba(215,168,78,0)',lineWidth:2,priceFormat:{type:'custom',formatter:v=>'€'+v.toFixed(0)}});
+    s2=chart.addLineSeries({color:'#7E93B8',lineWidth:1.5,priceLineVisible:false,lastValueVisible:false});
+    s3=chart.addLineSeries({color:'#5FC7B4',lineWidth:1.5,priceLineVisible:false,lastValueVisible:false});
+    s1.setData(H.map(h=>({time:h[0],value:h[1]}))); s2.setData(H.map((h,i)=>({time:h[0],value:sv[i]}))); if(nb) s3.setData(H.map((h,i)=>({time:h[0],value:wv[i]})));
+  } else { $('#heroChart').innerHTML='<div class="empty" style="color:#93A1B8;border-color:#26344C;background:transparent">Chart library unavailable</div>'; }
+  let cur=[0,H.length-1];
+  if(chart&&window.ResizeObserver) new ResizeObserver(()=>requestAnimationFrame(()=>chart.timeScale().setVisibleRange({from:dates[cur[0]],to:dates[cur[1]]}))).observe($('#heroChart'));
+  function apply(a,b){
+    a=+a; b=+b; if(b-a<5){ if(document.activeElement===sA) a=b-5; else b=a+5; }
+    a=Math.max(0,a); b=Math.min(H.length-1,b); sA.value=a; sB.value=b; cur=[a,b];
+    const W=H.length-1; $('#sliderSel').style.left=(a/W*100)+'%'; $('#sliderSel').style.width=((b-a)/W*100)+'%';
+    if(chart) chart.timeScale().setVisibleRange({from:dates[a],to:dates[b]});
+    const rp=pv[b]/pv[a]-1, rs=sv[b]/sv[a]-1, rw=nb?wv[b]/wv[a]-1:null;
+    $('#rFrom').textContent=dates[a]; $('#rTo').textContent=dates[b];
+    $('#rPerf').textContent=fmt.pct(rp); $('#rPerf').style.color=rp>=0?'#46C98A':'#FF7A70'; $('#rSpx').textContent=fmt.pct(rs); $('#rWld').textContent=fmt.pct(rw);
+    const k=$('#kSel'); k.textContent=fmt.pct(rp); k.className='val '+(rp>=0?'up':'dn'); $('#kSelCmp').textContent=`${dates[a]} → ${dates[b]} · S&P ${fmt.pct(rs)} · World ${fmt.pct(rw)}`;
+  }
+  sA.addEventListener('input',()=>{$$('#ranges button').forEach(x=>x.classList.remove('on')); apply(sA.value,sB.value)});
+  sB.addEventListener('input',()=>{$$('#ranges button').forEach(x=>x.classList.remove('on')); apply(sA.value,sB.value)});
+  $('#ranges').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; $$('#ranges button').forEach(x=>x.classList.toggle('on',x===b));
+    const end=H.length-1, last=new Date(dates[end]); let start=0;
+    const back=(m)=>{const d=new Date(last); d.setMonth(d.getMonth()-m); return d};
+    const from={ '1M':back(1),'3M':back(3),'6M':back(6),'1Y':back(12),'YTD':new Date(last.getFullYear()+'-01-01'),'ALL':new Date(dates[0]) }[b.dataset.r];
+    start=dates.findIndex(d=>new Date(d)>=from); apply(Math.max(0,start-(b.dataset.r==='YTD'?1:0)),end); });
+  apply(0,H.length-1);
+}
+
+/* ================= DATA TABLE ================= */
+const COLS={
+ sym:{l:'Ticker',t:'text'}, name:{l:'Company',t:'text'}, sector:{l:'Sector',t:'cat'}, industry:{l:'Industry',t:'cat'}, zone:{l:'Zone',t:'cat'}, country:{l:'Country',t:'cat'},
+ desc:{l:'What the company does',t:'text',c:'desc'}, mcap_usd:{l:'Mkt cap ($)',t:'big'}, rating:{l:'Rating',t:'rating'}, score:{l:'Score',t:'sc'}, price:{l:'Price',t:'num'}, ccy:{l:'Ccy',t:'cat'},
+ ret_ytd:{l:'YTD',t:'pct'}, ret_1y:{l:'1Y',t:'pct'}, ret_3m:{l:'3M',t:'pct'}, pe:{l:'P/E',t:'x'}, fpe:{l:'Fwd P/E',t:'x'}, peg:{l:'PEG',t:'num'}, ev_ebitda:{l:'EV/EBITDA',t:'x'}, ps:{l:'P/S',t:'x'}, pb:{l:'P/B',t:'x'},
+ fcf_yield:{l:'FCF yield (levered)',t:'pctu'}, div_yield:{l:'Div. yield',t:'pctu'}, gross_m:{l:'Gross m.',t:'pctu'}, op_m:{l:'Op. m.',t:'pctu'}, net_m:{l:'Net m.',t:'pctu'}, roe:{l:'ROE',t:'pctu'}, roa:{l:'ROA',t:'pctu'},
+ rev_g:{l:'Rev. growth (qtr y/y)',t:'pct'}, eps_g:{l:'EPS growth',t:'pct'}, de:{l:'Debt/Equity',t:'x'}, nd_ebitda:{l:'Net debt/EBITDA',t:'x'}, current:{l:'Current ratio',t:'num'}, beta:{l:'Beta',t:'num'},
+ vol_1y:{l:'Volatility 1Y',t:'pctu'}, maxdd_1y:{l:'Max DD 1Y',t:'pct'}, upside_cons:{l:'Analyst upside',t:'pct'}, n_analysts:{l:'Analysts',t:'int'}, reco_mean:{l:'Analyst reco (1-5)',t:'num'},
+ short_pct:{l:'Short % float',t:'pctu'}, insiders:{l:'Insiders',t:'pctu'}, institutions:{l:'Institutions',t:'pctu'}, adv_usd:{l:'Avg daily value ($)',t:'big'}, employees:{l:'Employees',t:'int'},
+ exp_ret:{l:'Expected return',t:'pct'}, rr:{l:'Gain/loss ratio',t:'num'}, target_central:{l:'Target (12M)',t:'num'}, stop:{l:'Stop',t:'num'}, t1:{l:'Target 1',t:'num'},
+ trend_d:{l:'Trend D',t:'cat'}, trend_w:{l:'Trend W',t:'cat'}, trend_m:{l:'Trend M',t:'cat'},
+ b_ratios:{l:'Ratios',t:'sc'}, b_momentum:{l:'Momentum',t:'sc'}, b_graph:{l:'Chart',t:'sc'}, b_value:{l:'Value',t:'sc'}, b_tech:{l:'Technical',t:'sc'}, b_macro:{l:'Macro/sector',t:'sc'}, b_sentiment:{l:'Sentiment',t:'sc'},
+ coverage:{l:'Data coverage',t:'pctu'}, reliability:{l:'Reliability',t:'cat'}, core:{l:'Core',t:'bool'}, port:{l:'Held',t:'bool'}, exchange:{l:'Exchange',t:'cat'}, website:{l:'Website',t:'text'}, flags:{l:'Data corrections',t:'text'}
+};
+function cell(k,v,row){
+  const c=COLS[k]||{t:'text'};
+  switch(c.t){
+    case 'pct': return `<td class="n ${cls(v)}">${fmt.pct(v)}</td>`;
+    case 'pctu': return `<td class="n">${fmt.pctu(v)}</td>`;
+    case 'x': return `<td class="n">${fmt.x(v)}</td>`;
+    case 'num': return `<td class="n">${fmt.n(v)}</td>`;
+    case 'int': return `<td class="n">${fmt.i(v)}</td>`;
+    case 'big': return `<td class="n">${fmt.big(v)}</td>`;
+    case 'sc': return `<td class="n">${fmt.sc(v)}</td>`;
+    case 'rating': return `<td>${chip(v)}</td>`;
+    case 'bool': return `<td>${v?'●':''}</td>`;
+    default: return `<td class="${c.c||''}" title="${k==='desc'?esc(v):''}">${esc(v??'')}</td>`;
+  }
+}
+function DataTable(el,{rows,cols,visible,onRow,id,pageSize=100,preset={},rowCls=null}){
+  const st={q:'',sort:{k:visible.includes('score')?'score':visible[1],d:-1},f:{},page:0,ps:pageSize,vis:[...visible]};
+  Object.assign(st.f,preset);
+  const numeric=k=>['pct','pctu','x','num','int','big','sc'].includes((COLS[k]||{}).t);
+  const scale=k=>['pct','pctu'].includes((COLS[k]||{}).t)?100:(COLS[k]||{}).t==='big'?1e6:1;
+  const cats={}; cols.filter(k=>['cat','rating'].includes((COLS[k]||{}).t)).forEach(k=>{cats[k]=[...new Set(rows.map(r=>r[k]).filter(v=>v!==null&&v!==undefined&&v!==''))].sort()});
+  el.innerHTML=`<div class="tbl-tools"><input type="search" id="${id}-q" placeholder="Search name or ticker…" aria-label="Search">
+    <div class="colpick"><button class="btn" id="${id}-cb">Columns</button><div class="pop" id="${id}-pop" hidden></div></div>
+    <button class="btn" id="${id}-reset">Reset filters</button><span class="count" id="${id}-count"></span></div>
+    <div class="tframe"><table class="dt" id="${id}-t"><thead></thead><tbody></tbody></table></div>
+    <div class="pager"><span id="${id}-pinfo"></span><button class="btn" id="${id}-prev">Previous</button><button class="btn" id="${id}-next">Next</button>
+    <select id="${id}-ps" aria-label="Rows per page"><option>50</option><option selected>100</option><option>250</option><option>1000</option></select></div>`;
+  const pop=$('#'+id+'-pop');
+  pop.innerHTML=cols.map(k=>`<label><input type="checkbox" value="${k}" ${st.vis.includes(k)?'checked':''}> ${esc((COLS[k]||{l:k}).l)}</label>`).join('');
+  $('#'+id+'-cb').onclick=()=>pop.hidden=!pop.hidden;
+  pop.addEventListener('change',e=>{const k=e.target.value; if(e.target.checked){ st.vis=cols.filter(c=>c===k||st.vis.includes(c)) } else st.vis=st.vis.filter(c=>c!==k); head(); draw();});
+  document.addEventListener('click',e=>{ if(!e.target.closest('#'+id+'-pop')&&!e.target.closest('#'+id+'-cb')) pop.hidden=true });
+  let tmr; $('#'+id+'-q').addEventListener('input',e=>{clearTimeout(tmr); tmr=setTimeout(()=>{st.q=e.target.value.trim().toLowerCase(); st.page=0; draw()},150)});
+  $('#'+id+'-reset').onclick=()=>{st.f={}; st.q=''; $('#'+id+'-q').value=''; head(); draw()};
+  $('#'+id+'-prev').onclick=()=>{if(st.page>0){st.page--; draw()}}; $('#'+id+'-next').onclick=()=>{st.page++; draw()};
+  $('#'+id+'-ps').onchange=e=>{st.ps=+e.target.value; st.page=0; draw()};
+  function head(){
+    const T=$('#'+id+'-t'); const h=T.tHead;
+    h.innerHTML='<tr>'+st.vis.map(k=>`<th data-k="${k}" class="${numeric(k)?'n':''}">${esc((COLS[k]||{l:k}).l)}${st.sort.k===k?`<span class="arr">${st.sort.d>0?'▲':'▼'}</span>`:''}</th>`).join('')+'</tr>'+
+     '<tr class="filters">'+st.vis.map(k=>{const c=COLS[k]||{t:'text'}; const fv=st.f[k]||{};
+       if(cats[k]) return `<th><select data-f="${k}" aria-label="Filter ${esc(c.l)}"><option value="">All</option>${cats[k].map(v=>`<option ${fv.eq===v?'selected':''}>${esc(v)}</option>`).join('')}</select></th>`;
+       if(numeric(k)) return `<th><div class="rng"><input data-f="${k}" data-b="min" inputmode="decimal" placeholder="min" value="${fv.min??''}" aria-label="${esc(c.l)} minimum"><input data-f="${k}" data-b="max" inputmode="decimal" placeholder="max" value="${fv.max??''}" aria-label="${esc(c.l)} maximum"></div></th>`;
+       if(c.t==='bool') return `<th><select data-f="${k}"><option value="">All</option><option value="1" ${fv.eq==='1'?'selected':''}>Yes</option></select></th>`;
+       return `<th><input data-f="${k}" placeholder="contains" value="${esc(fv.has||'')}" aria-label="Filter ${esc(c.l)}"></th>`;}).join('')+'</tr>';
+  }
+  const T=$('#'+id+'-t');
+  T.tHead.addEventListener('click',e=>{const th=e.target.closest('tr:first-child th'); if(!th) return; const k=th.dataset.k; st.sort={k,d:st.sort.k===k?-st.sort.d:(numeric(k)?-1:1)}; head(); draw()});
+  T.tHead.addEventListener('input',e=>{const x=e.target; const k=x.dataset.f; if(!k) return; clearTimeout(tmr); tmr=setTimeout(()=>{
+      const f=st.f[k]||(st.f[k]={});
+      if(x.tagName==='SELECT') f.eq=x.value||undefined; else if(x.dataset.b) f[x.dataset.b]=x.value===''?undefined:x.value; else f.has=x.value||undefined;
+      st.page=0; draw()},200)});
+  T.tBodies[0].addEventListener('click',e=>{const tr=e.target.closest('tr'); if(tr&&onRow) onRow(tr.dataset.sym)});
+  function pass(r){
+    if(st.q && !((r.name||'').toLowerCase().includes(st.q)||(r.sym||'').toLowerCase().includes(st.q))) return false;
+    for(const k in st.f){ const f=st.f[k]; const v=r[k];
+      if(f.eq!==undefined){ if(COLS[k]&&COLS[k].t==='bool'){ if(!v) return false } else if(String(v)!==f.eq) return false }
+      if(f.has!==undefined && !String(v??'').toLowerCase().includes(f.has.toLowerCase())) return false;
+      const sc=scale(k);
+      if(f.min!==undefined){ if(!isN(v)||v*(sc===1e6?1/1e6:sc)<parseFloat(f.min)) return false }
+      if(f.max!==undefined){ if(!isN(v)||v*(sc===1e6?1/1e6:sc)>parseFloat(f.max)) return false }
+    } return true;
+  }
+  function draw(){
+    let R=rows.filter(pass); st.cur=R; const {k,d}=st.sort;
+    R.sort((a,b)=>{const x=a[k],y=b[k]; const nx=x===null||x===undefined||x==='', ny=y===null||y===undefined||y==='';
+      if(nx&&ny) return 0; if(nx) return 1; if(ny) return -1; return (x>y?1:x<y?-1:0)*d});
+    const pages=Math.max(1,Math.ceil(R.length/st.ps)); st.page=Math.min(st.page,pages-1);
+    const slice=R.slice(st.page*st.ps,(st.page+1)*st.ps);
+    T.tBodies[0].innerHTML=slice.map(r=>`<tr data-sym="${esc(r.sym)}" class="${rowCls?rowCls(r):''}">`+st.vis.map(c=>cell(c,r[c],r)).join('')+'</tr>').join('')||`<tr><td colspan="${st.vis.length}" class="muted">No company matches these filters.</td></tr>`;
+    $('#'+id+'-count').textContent=`${R.length.toLocaleString('en-US')} of ${rows.length.toLocaleString('en-US')} companies`;
+    $('#'+id+'-pinfo').textContent=`Page ${st.page+1} / ${pages}`;
+  }
+  head(); draw();
+  return {redraw:draw,current:()=>st.cur||[]};
+}
+const NOTE_BIG='Big numbers: filter in millions (e.g. Mkt cap min 1000 = $1B). Percentages: filter in % (e.g. ROE min 15).';
+
+/* ================= UNIVERSE ================= */
+let UNIV=null;
+async function univRows(){ if(UNIV) return UNIV; const U=await load('universe_large'); UNIV=U.rows.map(a=>Object.fromEntries(U.cols.map((c,i)=>[c,a[i]]))); return UNIV; }
+const UNIV_COLS=['name','sym','sector','industry','zone','country','desc','mcap_usd','rating','score','price','ccy','ret_ytd','ret_1y','ret_3m','pe','fpe','peg','ev_ebitda','ps','pb','fcf_yield','div_yield','gross_m','op_m','net_m','roe','roa','rev_g','eps_g','de','nd_ebitda','current','beta','vol_1y','maxdd_1y','upside_cons','n_analysts','reco_mean','short_pct','insiders','institutions','adv_usd','employees','exp_ret','rr','target_central','stop','t1','trend_d','trend_w','trend_m','b_ratios','b_momentum','b_graph','b_value','b_tech','b_macro','b_sentiment','coverage','reliability','core','port','exchange','website','flags'];
+const UNIV_VIS=['name','sym','sector','industry','zone','country','desc','mcap_usd','rating','score','price','ccy','ret_ytd','ret_1y','pe','fpe','ev_ebitda','ps','fcf_yield','div_yield','gross_m','op_m','net_m','roe','rev_g','eps_g','de','nd_ebitda','beta','upside_cons','n_analysts','short_pct','adv_usd'];
+async function renderUniv(sub){
+  const rows=await univRows(); const box=$('#univ-table');
+  const set={large:rows,core:rows.filter(r=>r.core),portfolio:rows.filter(r=>r.port)}[sub]||rows;
+  const notes={large:`Large universe — ${rows.length.toLocaleString('en-US')} listed companies (US, Europe, Asia, emerging markets), market cap ≥ $300M and ≥ $2M traded per day, primary listing only. Click a row to open its recommendation.`,
+    core:'Core universe — top 5% of the large universe by score, plus the stocks held. Full financial statements, accounting filters (Piotroski, Altman, Beneish) and data checks.',
+    portfolio:'Stocks currently held (ETF and leveraged ETP lines are shown in the Portfolio tab).'};
+  $('#univ-note').textContent=notes[sub]+' '+NOTE_BIG;
+  DataTable(box,{rows:set,cols:UNIV_COLS,visible:UNIV_VIS,id:'u'+sub,onRow:sym=>{pendingSym=sym; show('reco','lookup')}});
+}
+
+/* ================= NEWS ================= */
+function brief(b,lang){
+  const L=lang==='fr'?{imp:'Impact sur le portefeuille',watch:'À surveiller',dev:'Le développement'}:{imp:'Portfolio impact',watch:'What to watch',dev:'The full story'};
+  const n=(b.key_points||[]).length, words=['Zero','One','Two','Three','Four','Five','Six'];
+  /* points clés développés (depuis le 3/10/2026) : titre court + 3-5 phrases (fait chiffré, contexte, conséquence) ; anciens points = texte seul */
+  return `<div class="brief" id="brief-${lang}"><h3>${esc(b.title)}</h3>
+   <div class="lab" style="margin-bottom:8px">${lang==='fr'?`L'essentiel en ${n} points`:`${words[n]||n} things that matter`}</div>
+   <div class="kp">${b.key_points.map(k=>`<div><span class="tag">${esc(k.tag)}</span><div>${k.headline?`<div class="kph">${esc(k.headline)}</div>`:''}<div>${esc(k.text)}</div></div></div>`).join('')}</div>
+   <div class="lab" style="margin-bottom:6px">${L.imp}</div>
+   <div class="impact">${b.impact.map(i=>`<div><span class="dot" style="background:var(--${i.sign==='pos'?'pos':i.sign==='neg'?'neg':'muted'})"></span><span>${i.tickers.map(t=>`<span class="chip t-${i.sign}">${esc(t)}</span>`).join(' ')} ${esc(i.text)}</span></div>`).join('')}</div>
+   <div class="watch"><b>${L.watch} :</b> ${esc(b.watch)}</div>
+   <div class="lab" style="margin-block:16px 8px">${L.dev}</div>
+   <div class="body">${b.body.map(p=>`<p>${esc(p)}</p>`).join('')}</div></div>`;
+}
+/* Tableau des marchés : en-têtes, groupes, variations du jour / YTD / 3 ans / 5 ans ; taux en points (unit 'pts') */
+const mLast=m=>m.unit==='pts'?m.last.toFixed(2)+'%':fmt.n(m.last,m.last<10?3:m.last<10000?2:0);
+const mChg=(m,v)=>!isN(v)?'<td class="n muted">—</td>':m.unit==='pts'?`<td class="n ${cls(v)}">${v>0?'+':''}${v.toFixed(2)} pt</td>`:`<td class="n ${cls(v)}">${fmt.pct(v)}</td>`;
+function marketsTable(M){
+  const cnt={}; M.forEach(m=>{cnt[m.date]=(cnt[m.date]||0)+1}); const ref=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];  // date la plus fréquente
+  let g='', rows='';
+  M.forEach(m=>{ if(m.group&&m.group!==g){ g=m.group; rows+=`<tr class="grp"><td colspan="6">${esc(g)}</td></tr>`; }
+    const old=m.date&&m.date<ref?` <span class="mdate" title="Last available close">${esc(m.date.slice(8))}/${esc(m.date.slice(5,7))}</span>`:'';
+    rows+=`<tr><td title="${esc(m.note||m.ticker||'')}">${esc(m.name)}${old}</td><td class="n">${mLast(m)}</td>${mChg(m,m.d1)}${mChg(m,m.ytd)}${mChg(m,m.r3y)}${mChg(m,m.r5y)}</tr>`; });
+  return `<div class="mwrap"><table class="mkt"><thead><tr><th>Index</th><th class="n">Last</th><th class="n">Day</th><th class="n">YTD</th><th class="n">3Y</th><th class="n">5Y</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+async function renderNews(sub){
+  const period=['day','week','month','year'].includes(sub)?sub:'day';
+  const [N,M]=await Promise.all([load('news'),load('markets')]);
+  const day=N.days[0], html=[];
+  const dlong=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const aside=`<aside class="card mcard"><div class="lab" style="margin-bottom:8px">Markets snapshot</div>${marketsTable(M)}
+    <div class="note" style="margin-top:8px">Last close and change on the day; YTD since the last close of ${(+((M[0]&&M[0].date)||'2026').slice(0,4))-1}; 3Y and 5Y = cumulative change in the index level (dividends excluded). Rates in percentage points. A date marks a market whose last close is older (holiday, data delay). MSCI World: index in USD. Source: Yahoo Finance; S&P 500, Nasdaq 100 and Dow Jones cross-checked with FRED.</div></aside>`;
+  let main='';
+  if(period!=='day'){
+    const arr=N[{week:'weekly',month:'monthly',year:'yearly'}[period]]||[];
+    main=arr.length?arr.map(x=>`<div class="card" style="margin-bottom:14px">${brief(x.en,'en')}<div class="lang-div">Version française</div>${brief(x.fr,'fr')}</div>`).join('')
+      :statusBanner({week:'Weekly summary — not published yet',month:'Monthly summary — not published yet',year:'Yearly summary — not published yet'}[period],
+        {week:'A summary of the week is written every Saturday morning from the daily briefs, with the market moves and the portfolio vs the S&amp;P 500 and the MSCI World.',
+         month:'The first monthly summary will come with the morning news of <b>Monday 2 November 2026</b> (first weekday of the month), written from the daily briefs of October.',
+         year:'The first yearly summary will come with the morning news of <b>Friday 1 January 2027</b> (first weekday of the year), written from the daily briefs of 2026.'}[period]
+        +'<br><span class="muted">'+{week:'Résumé hebdomadaire : chaque samedi matin.',month:'Premier résumé mensuel : lundi 2 novembre 2026.',year:'Premier résumé annuel : vendredi 1er janvier 2027.'}[period]+'</span>');
+  } else {
+    const src=day.sources||[];
+    /* bouton Sources juste au-dessus de « English first » (demande de Sacha du 3/10/2026) ; la liste se déplie sous le bouton */
+    const srcHtml=src.length?`<div style="margin-top:14px"><button class="btn" id="srcBtn" aria-expanded="false">Sources (${src.length}) ↓</button>
+        <div id="srcList" hidden><div class="news-meta" style="margin-block:12px">Every source read for this brief. Newsletters are summarised, not reproduced: the full texts stay in your inbox (copyright of the publishers).</div>
+        <div class="grid g2">${src.map(s=>`<div class="card"><div class="lab">${esc(s.received)}</div><h3 style="font-size:17px;margin-block:4px 2px">${esc(s.source)}</h3>
+          <div style="font-weight:600;margin-bottom:8px">${esc(s.subject)}</div><p style="margin:0 0 6px">${esc(s.summary_en)}</p><p class="muted" style="margin:0 0 10px">${esc(s.summary_fr)}</p>
+          ${s.links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener" class="btn" style="text-decoration:none;display:inline-block;margin-right:6px">${esc(l.label)}</a>`).join('')}</div>`).join('')}</div></div></div>`:'';
+    main=`<div class="news-date">${dlong(day.date)}</div><div class="news-meta">${esc(day.edition)} · updated ${esc((N.updated||'').slice(11,16))} Dubai</div>
+      ${srcHtml}
+      <div class="fr-jump"><span><b>English first</b> · la version française est juste en dessous.</span><a href="#" id="jumpfr">Lire en français ↓</a></div>
+      ${brief(day.en,'en')}<div class="lang-div">Version française</div>${brief(day.fr,'fr')}`;
+  }
+  html.push(`<div class="grid newsgrid" id="newsgrid"><div>${main}</div>${aside}</div>`);
+  $('#news-brief').innerHTML=html.join('');
+  const j=$('#jumpfr'); if(j) j.onclick=e=>{e.preventDefault(); $('#brief-fr').scrollIntoView({behavior:'smooth'})};
+  const sb=$('#srcBtn'); if(sb) sb.onclick=()=>{const l=$('#srcList'); l.hidden=!l.hidden; sb.setAttribute('aria-expanded',String(!l.hidden)); sb.textContent=`Sources (${day.sources.length}) ${l.hidden?'↓':'↑'}`};
+}
+
+/* ================= CHARTS ================= */
+const chartFile=sym=>'charts_'+([...sym].reduce((a,c)=>a+c.charCodeAt(0),0)%8);
+/* Graphique de cours (refonte du 3/10/2026, demande de Sacha) : 3 panneaux alignés — cours (bougies, moyennes 50/200 j, lignes de tendance,
+   niveaux R / S / Stop nommés), volumes échangés (+ moyenne 20 j), RSI 14 — puis un tableau « comment lire » avec chaque niveau et sa distance au cours. */
+const PAT_DEF={'Double bottom':'two lows at about the same level with a rebound between them — often ends a decline; confirmed when the high between the two lows is broken',
+ 'Double top':'two highs at about the same level — often ends a rise; confirmed when the low between the two highs breaks',
+ 'Head & shoulders (bearish)':'three highs, the middle one the highest — classic reversal from up to down',
+ 'Inverse head & shoulders (bullish)':'three lows, the middle one the lowest — classic reversal from down to up',
+ 'Symmetrical triangle':'lower highs and higher lows converging (a funnel) — the direction of the breakout usually sets the next move',
+ 'Ascending triangle (bullish)':'flat highs and rising lows — buyers keep pushing, an upward breakout is more likely',
+ 'Descending triangle (bearish)':'flat lows and falling highs — sellers keep pushing, a downward break is more likely',
+ 'Rising channel':'higher highs and higher lows between two rising lines',
+ 'Falling channel':'lower highs and lower lows between two falling lines — a close above the upper (red) line ends it',
+ 'Bearish RSI divergence':'the price makes a higher high but the RSI does not — upward momentum is fading',
+ 'Bullish RSI divergence':'the price makes a lower low but the RSI does not — downward momentum is fading',
+ 'Bullish breakout on volume':'close above a resistance with volume well above average','Bearish breakdown on volume':'close below a support with volume well above average'};
+function priceChart(el,rsiEl,S,f){
+  if(rsiEl) rsiEl.remove();
+  el.classList.remove('pc'); el.innerHTML='';
+  if(!LC||!S||!S.d||!S.d.length){ el.innerHTML='<div class="empty">Chart unavailable for this company.</div>'; return }
+  const n=S.d.length, last=S.c[n-1], ccy=esc(f.ccy||''), pos=css('--pos'), neg=css('--neg'), warn=css('--warn'), mut=css('--muted'), C50='#E39B2D', C200='#8C6BD8';
+  const px=v=>fmt.n(v,v<10?3:2), dist=v=>isN(v)&&last?fmt.pct(v/last-1):'—';
+  // niveaux nommés par proximité du cours : R1 = résistance la plus proche au-dessus, S1 = support le plus proche en dessous
+  const T=f.sr_touches||{}, lv=f.levels||{};
+  const R=(f.resistances||[]).map((p,i)=>({p,t:(T.res||[])[i]})).filter(x=>isN(x.p)).sort((a,b)=>a.p-b.p).map((x,i)=>({...x,k:'R'+(i+1)}));
+  const Sp=(f.supports||[]).map((p,i)=>({p,t:(T.sup||[])[i]})).filter(x=>isN(x.p)).sort((a,b)=>b.p-a.p).map((x,i)=>({...x,k:'S'+(i+1)}));
+  // ATR 14 (moyenne de Wilder du vrai range, comme indicators.py) — pour expliquer le stop
+  let atr=null; for(let i=1;i<n;i++){ const tr=Math.max(S.h[i]-S.l[i],Math.abs(S.h[i]-S.c[i-1]),Math.abs(S.l[i]-S.c[i-1])); atr=atr==null?tr:atr+(tr-atr)/14 }
+  const v20=S.v.map((_,i)=>i<19?null:S.v.slice(i-19,i+1).reduce((a,b)=>a+b,0)/20);
+  const id='cx'+Math.random().toString(36).slice(2,8);
+  el.innerHTML=`<div class="cx">
+    <div class="cx-legend"><span><i class="ln" style="background:${C50}"></i>50-day average</span><span><i class="ln" style="background:${C200}"></i>200-day average</span>
+      <span><i class="ln" style="background:${neg}"></i>Resistance trendline</span><span><i class="ln" style="background:${pos}"></i>Support trendline</span><span><i class="dl" style="border-color:${neg}"></i>R = resistance</span><span><i class="dl" style="border-color:${pos}"></i>S = support</span><span><i class="dl" style="border-color:${warn}"></i>Stop-loss</span></div>
+    <div class="cx-tip" id="${id}-tip"></div>
+    <div class="cx-pane" id="${id}-p" style="height:400px"></div>
+    <div class="cx-lab">Volume traded <span class="muted">· shares per day · grey line = 20-day average</span></div><div class="cx-pane" id="${id}-v" style="height:100px"></div>
+    <div class="cx-lab">RSI (14 days) <span class="muted">· momentum from 0 to 100 · above 70 overbought, below 30 oversold</span></div><div class="cx-pane" id="${id}-r" style="height:130px"></div>
+    <div id="${id}-read"></div></div>`;
+  const base={autoSize:true,localization:{locale:'en-US'},layout:{background:{color:'transparent'},textColor:mut,fontFamily:'IBM Plex Mono',fontSize:11},
+    grid:{vertLines:{color:'rgba(128,140,160,.10)'},horzLines:{color:'rgba(128,140,160,.10)'}},rightPriceScale:{borderColor:css('--line'),minimumWidth:96},
+    timeScale:{borderColor:css('--line'),visible:false,rightOffset:2},crosshair:{mode:0}};
+  const cP=LC.createChart($('#'+id+'-p'),base), cV=LC.createChart($('#'+id+'-v'),base), cR=LC.createChart($('#'+id+'-r'),{...base,rightPriceScale:{...base.rightPriceScale,scaleMargins:{top:0.08,bottom:0.08}},timeScale:{...base.timeScale,visible:true}});
+  const W=(arr)=>S.d.map((d,i)=>isN(arr[i])?{time:d,value:arr[i]}:{time:d});   // points vides : mêmes dates dans les 3 panneaux (alignement)
+  const cs=cP.addCandlestickSeries({upColor:pos,downColor:neg,borderVisible:false,wickUpColor:pos,wickDownColor:neg,priceLineVisible:false,lastValueVisible:false});
+  cs.setData(S.d.map((d,i)=>({time:d,open:S.o[i],high:S.h[i],low:S.l[i],close:S.c[i]})));
+  cs.createPriceLine({price:last,color:mut,lineWidth:1,lineStyle:3,axisLabelVisible:true,title:'Last'});
+  const m50=cP.addLineSeries({color:C50,lineWidth:1.5,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false}); m50.setData(W(S.sma50));
+  const m200=cP.addLineSeries({color:C200,lineWidth:1.5,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false}); m200.setData(W(S.sma200));
+  (S.lines||[]).forEach(L=>{const s=cP.addLineSeries({color:L.kind==='support'?pos:neg,lineWidth:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false}); s.setData([{time:L.from,value:L.v0},{time:S.d[n-1],value:L.v1}])});
+  R.forEach(x=>cs.createPriceLine({price:x.p,color:neg,lineWidth:1,lineStyle:2,axisLabelVisible:true,title:x.k}));
+  Sp.forEach(x=>cs.createPriceLine({price:x.p,color:pos,lineWidth:1,lineStyle:2,axisLabelVisible:true,title:x.k}));
+  if(isN(lv.stop)) cs.createPriceLine({price:lv.stop,color:warn,lineWidth:2,lineStyle:1,axisLabelVisible:true,title:'Stop'});
+  const vs=cV.addHistogramSeries({priceFormat:{type:'volume'},priceLineVisible:false,lastValueVisible:true});
+  vs.setData(S.d.map((d,i)=>({time:d,value:S.v[i],color:S.c[i]>=S.o[i]?'rgba(19,128,75,.45)':'rgba(194,54,46,.45)'})));
+  const va=cV.addLineSeries({color:mut,lineWidth:1.5,priceFormat:{type:'volume'},priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false}); va.setData(W(v20));
+  const rs=cR.addLineSeries({color:css('--accent'),lineWidth:1.5,priceLineVisible:false,priceFormat:{type:'price',precision:0,minMove:1},autoscaleInfoProvider:()=>({priceRange:{minValue:0,maxValue:100}})});
+  rs.setData(W(S.rsi));
+  rs.createPriceLine({price:70,color:neg,lineWidth:1,lineStyle:2,axisLabelVisible:true,title:''}); rs.createPriceLine({price:30,color:pos,lineWidth:1,lineStyle:2,axisLabelVisible:true,title:''});
+  rs.createPriceLine({price:50,color:'rgba(128,140,160,.45)',lineWidth:1,lineStyle:3,axisLabelVisible:false});
+  // panneaux synchronisés : zoom / défilement et réticule
+  const CH=[cP,cV,cR], SER=[cs,vs,rs]; let lock=false;
+  CH.forEach(ch=>ch.timeScale().subscribeVisibleLogicalRangeChange(r=>{ if(lock||!r) return; lock=true; CH.forEach(o=>{ if(o!==ch) o.timeScale().setVisibleLogicalRange(r) }); lock=false }));
+  const idx={}; S.d.forEach((d,i)=>idx[d]=i);
+  const tipEl=$('#'+id+'-tip');
+  const tip=i=>{ const ch=i>0?S.c[i]/S.c[i-1]-1:null;
+    tipEl.innerHTML=`<b>${dshort(S.d[i])}</b> · O ${px(S.o[i])} H ${px(S.h[i])} L ${px(S.l[i])} C <b>${px(S.c[i])}</b> <span class="${cls(ch)}">${fmt.pct(ch,2)}</span> · Vol ${fmt.big(S.v[i])} · RSI ${isN(S.rsi[i])?S.rsi[i].toFixed(1):'—'}${isN(S.sma50[i])?` · <span style="color:${C50}">MA50 ${px(S.sma50[i])}</span>`:''}${isN(S.sma200[i])?` · <span style="color:${C200}">MA200 ${px(S.sma200[i])}</span>`:''}`; };
+  let sync=false;
+  CH.forEach((ch,k)=>ch.subscribeCrosshairMove(p=>{ if(sync) return; const i=p&&p.time!=null?idx[p.time]:undefined;
+    sync=true; CH.forEach((o,j)=>{ if(o===ch) return; if(i===undefined) o.clearCrosshairPosition(); else { const v=[S.c[i],S.v[i],S.rsi[i]][j]; if(isN(v)) o.setCrosshairPosition(v,p.time,SER[j]) } }); sync=false;
+    tip(i===undefined?n-1:i) }));
+  tip(n-1);
+  // ajustement à la largeur réelle (corrige les dernières bougies masquées quand la carte change de taille après le premier rendu)
+  const fit=()=>cP.timeScale().fitContent(); fit();
+  if(window.ResizeObserver){ let w0=el.clientWidth; new ResizeObserver(()=>{ if(Math.abs(el.clientWidth-w0)>2){ w0=el.clientWidth; requestAnimationFrame(fit) } }).observe(el) }
+  // tableau « comment lire ce graphique »
+  const s1=Sp.find(x=>x.p<last*0.995), r1=R.find(x=>x.p>last*1.005);
+  let stopTxt='Exit level of the trading plan: a daily close below it means the set-up has failed.';
+  if(isN(lv.stop)&&isN(atr)){ const a=fmt.n(atr,atr<10?3:2);
+    if(s1&&Math.abs((s1.p-atr)-lv.stop)/lv.stop<0.01) stopTxt=`Exit level of the trading plan: ${s1.k} minus one average daily range (ATR 14 days ≈ ${a} ${ccy}), so that normal noise around the support does not trigger it. A daily close below = the set-up has failed.`;
+    else stopTxt=`Exit level of the trading plan, set from the nearest support and the average daily range (ATR 14 days ≈ ${a} ${ccy}), never closer than 1.5 ATR to the price and wider for very volatile stocks. A daily close below = the set-up has failed.`; }
+  const tch=t=>isN(t)?` Built from ${t} past turning points within 2% of each other.`:'';
+  // échelle de prix du plus haut au plus bas niveau, cours inclus
+  const L=[{p:last,lab:`<b>Last close</b> · ${dshort(S.d[n-1])}`,txt:'<span class="muted">Reference for the distances.</span>',ref:1}];
+  R.forEach(x=>L.push({p:x.p,lab:`<b style="color:${neg}">${x.k}</b> · resistance`,txt:`Price zone where the rise stalled before (sellers stepped in).${tch(x.t)} A daily close above it is a breakout.${isN(lv.t1)&&Math.abs(lv.t1-x.p)<=1e-6*x.p?' It is <b>Target 1</b> of the trading plan.':''}`}));
+  Sp.forEach(x=>L.push({p:x.p,lab:`<b style="color:${pos}">${x.k}</b> · support`,txt:`Price zone where the fall stopped before (buyers stepped in).${tch(x.t)} A daily close below it weakens the picture.`}));
+  if(isN(lv.stop)) L.push({p:lv.stop,lab:`<b style="color:${warn}">Stop</b>-loss`,txt:stopTxt});
+  if(isN(lv.t2)) L.push({p:lv.t2,lab:'<b>Target 2</b> · 12-month value',txt:'Central value of the valuation models (DCF, peer multiples, analysts) — not a chart level.'});
+  L.sort((a,b)=>b.p-a.p);
+  // lignes de tendance : description et forme (entonnoir, canal, élargissement)
+  const day=d=>new Date(d+'T12:00:00').getTime()/864e5, tE=day(S.d[n-1]);
+  const TL={}; (S.lines||[]).forEach(x=>{ const sl=(x.v1-x.v0)/Math.max(1,tE-day(x.from)); TL[x.kind]={...x,sl,at:t=>x.v1+sl*(t-tE)} });
+  const desc=(x,col,name,what)=>`<b style="color:${col}">${name}</b> — ${what} since ${dshort(x.from)}, ${x.v1<x.v0*0.995?'falling':x.v1>x.v0*1.005?'rising':'flat'}; it stands at ${px(x.v1)} today (${dist(x.v1)}).`;
+  const tl=[]; if(TL.resistance) tl.push(desc(TL.resistance,neg,'Red line','resistance trendline through the last swing highs'));
+  if(TL.support) tl.push(desc(TL.support,pos,'Green line','support trendline through the last swing lows'));
+  if(TL.resistance&&TL.support){ const t0=Math.max(day(TL.resistance.from),day(TL.support.from)), g0=TL.resistance.at(t0)-TL.support.at(t0), g1=TL.resistance.v1-TL.support.v1;
+    const where=last>TL.resistance.v1*1.005?` <b>Today the price is already above the red line</b>: it has broken out upward — a bullish signal, more reliable if volume is above average.`:last<TL.support.v1*0.995?` <b>Today the price is below the green line</b>: it has broken down — a bearish signal.`:' Today the price is still between the two lines.';
+    tl.push(g0>0&&g1<g0*0.85?`The two lines <b>converge</b> (the funnel): the range is narrowing, and the side the price leaves it by usually sets the next move — a close above the red line is a bullish signal, below the green line a bearish one.${where}`
+      :g0>0&&g1>g0*1.15?`The two lines <b>diverge</b>: swings are widening, a sign of an unstable trend.${where}`
+      :`The two lines run roughly <b>parallel</b>: a ${TL.resistance.sl<0&&TL.support.sl<0?'falling':TL.resistance.sl>0&&TL.support.sl>0?'rising':'sideways'} channel; a close outside it signals a change of trend.${where}`); }
+  const a50=S.sma50[n-1], a200=S.sma200[n-1], rsi=S.rsi[n-1], vr=v20[n-1]?S.v[n-1]/v20[n-1]-1:null;
+  const pats=(f.patterns||[]).map(p=>`<li><b>${esc(p)}</b>${PAT_DEF[p]?' — '+PAT_DEF[p]:''}</li>`).join('');
+  $('#'+id+'-read').innerHTML=`<div class="lab" style="margin-block:16px 6px">How to read this chart · from the highest to the lowest level · prices in ${ccy}</div>
+    <div class="tframe" style="max-height:none"><table class="dt cx-t"><thead><tr><th>Level</th><th class="n">Price</th><th class="n">vs last close</th><th>What it means</th></tr></thead><tbody>
+    ${L.map(x=>`<tr class="${x.ref?'cx-ref':''}"><td>${x.lab}</td><td class="n">${px(x.p)}</td><td class="n ${x.ref?'':cls(x.p/last-1)}">${x.ref?'':dist(x.p)}</td><td class="cx-w">${x.txt}</td></tr>`).join('')}</tbody></table></div>
+    <ul class="list cx-notes">${tl.map(t=>`<li>${t}</li>`).join('')}
+      ${isN(a50)&&isN(a200)?`<li><b style="color:${C50}">50-day average</b> ${px(a50)} (${dist(a50)}) and <b style="color:${C200}">200-day average</b> ${px(a200)} (${dist(a200)}): price ${last>a50&&last>a200?'above both — medium- and long-term uptrend':last<a50&&last<a200?'below both — medium- and long-term downtrend':'between the two — mixed trend'}; the 50-day is ${a50>a200?'above':'below'} the 200-day (${a50>a200?'bullish':'bearish'} structure).</li>`:''}
+      ${isN(vr)?`<li><b>Volume</b>: ${fmt.big(S.v[n-1])} shares on the last day, ${fmt.pct(vr,0)} vs the 20-day average (${fmt.big(v20[n-1])}). A breakout on above-average volume is more reliable.</li>`:''}
+      ${isN(rsi)?`<li><b>RSI</b> ${rsi.toFixed(1)}: ${rsi>70?'overbought — the rise is stretched':rsi<30?'oversold — the fall is stretched':rsi>=50?'neutral, upward momentum':'neutral, downward momentum'}.</li>`:''}
+      ${pats?`<li><b>Patterns detected by the model</b><ul class="list" style="margin-top:4px">${pats}</ul></li>`:''}</ul>
+    <p class="note">Supports and resistances are clusters of past turning points (swings of at least 2 average daily ranges); trendlines are fitted through the last 4 swing highs and lows. In the 2018-2026 backtest, chart patterns and technical indicators showed no measurable edge on their own, so they weigh only 10% and 5% of the score; use them for timing and risk, not as a reason to buy.</p>`;
+}
+
+/* ================= FICHE (recommendation) ================= */
+function blocksHtml(B){ return `<div class="blocks">${Object.keys(BLOCKN).map(k=>{const v=B[k]; return `<div class="row"><span>${BLOCKN[k]} <span class="muted">· ${BLOCKW[k]}%</span></span><div class="bar"><i style="width:${isN(v)?v:0}%;background:${isN(v)?(v>=60?'var(--pos)':v<40?'var(--neg)':'var(--accent)'):'var(--line)'}"></i></div><span class="num">${fmt.sc(v)}</span><span></span></div>`}).join('')}</div>` }
+async function ficheHtml(sym){
+  const [C,rows,RW]=await Promise.all([load('core'),univRows(),load('reco').catch(()=>null)]); const F=C.fiches[sym]; const r=rows.find(x=>x.sym===sym);
+  if(RW&&RW.weights&&RW.weights.blocks) for(const k in RW.weights.blocks) BLOCKW[k]=Math.round(RW.weights.blocks[k]*100);
+  if(!F&&!r) return `<div class="empty">No data for ${esc(sym)}.</div>`;
+  const name=F?F.name:r.name, rating=F?F.rating:r.rating, score=F?F.score:r.score;
+  const B=F?F.blocks:{ratios:r.b_ratios,momentum:r.b_momentum,graph:r.b_graph,value:r.b_value,tech:r.b_tech,macro:r.b_macro,sentiment:r.b_sentiment};
+  const lv=F?F.levels:{stop:r.stop,t1:r.t1,t2:r.target_central,rr:r.rr};
+  const price=F?F.price:r.price, ccy=F?F.ccy:r.ccy;
+  let h=`<div class="card"><div class="fiche-head"><div><div class="lab">${esc(sym)} · ${esc((F||r).sector||'')} · ${esc((F||r).country||'')}</div><h2>${esc(name)}</h2>
+     <div class="muted" style="max-width:70ch;margin-top:6px">${esc(((F?F.desc:r.desc)||'').slice(0,320))}${((F?F.desc:r.desc)||'').length>320?'…':''}</div></div>
+     <div style="text-align:right"><div class="chip big-rating ${RCLS[rating]||'r-nr'}">${esc(rating||'Not rated')}</div><div class="score-ring" style="justify-content:flex-end;margin-top:8px"><b>${fmt.sc(score)}</b><span class="muted">/100</span></div>
+     <div class="mini" style="justify-content:flex-end">Reliability ${rel(F?F.reliability:r.reliability)} · coverage ${fmt.pctu(F?F.coverage:r.coverage,0)}</div></div></div>
+     ${F&&F.catalysts&&catLine(F.catalysts)?`<div class="mini" style="margin-top:8px">${catLine(F.catalysts)}</div>`:''}
+     ${F&&F.note?`<div class="flagline" style="margin-top:8px">${esc(F.note)}</div>`:''}
+     ${F&&F.filters&&F.filters.beneish_alert&&isN(F.filters.beneish)&&F.filters.beneish<=5?`<div class="flagline" style="margin-top:8px">⚠ Watch: Beneish M-score ${fmt.n(F.filters.beneish)} (above −1.78). Kept in mind, no effect on the rating — often a false positive for fast-growing companies.</div>`:''}
+     ${!F?`<div class="note" style="margin-top:8px">Large-universe rating: accounting filters (Piotroski, Altman, Beneish), statement-based ratios and the second data source are checked when the stock enters the core universe (top 5%). A “Buy” here is preliminary until then.</div>`:''}
+   </div>`;
+  h+=`<div class="grid g2" style="margin-top:16px"><div class="card"><div class="lab" style="margin-bottom:10px">Score by block (weight)</div>${blocksHtml(B)}
+     <div class="lab" style="margin-block:14px 6px">Why this rating</div><ul class="list">${((F&&F.why)||[]).map(w=>`<li>${esc(w)}</li>`).join('')||'<li class="muted">Rules applied to the score, gain/loss ratio, trend and filters.</li>'}</ul></div>
+     <div class="card"><div class="lab" style="margin-bottom:10px">Trading plan (${esc(ccy)})</div><div class="kv">
+       <span>Price</span><span>${fmt.n(price)}</span>
+       ${F?`<span>Entry zone</span><span>${fmt.n(lv.entry_low)} – ${fmt.n(lv.entry_high)}</span>`:''}
+       <span>Stop-loss</span><span>${fmt.n(lv.stop)} ${isN(lv.stop)&&price?'<span class="muted">('+fmt.pct(lv.stop/price-1)+')</span>':''}</span>
+       <span>Target 1 (next resistance)</span><span>${fmt.n(lv.t1)} ${isN(lv.t1)&&price?'<span class="muted">('+fmt.pct(lv.t1/price-1)+')</span>':''}</span>
+       <span>Target 2 (12-month central)</span><span>${fmt.n(lv.t2)} ${isN(lv.t2)&&price?'<span class="muted">('+fmt.pct(lv.t2/price-1)+')</span>':''}</span>
+       <span>Gain / loss ratio</span><span>${rrf(lv.rr,' : 1')}</span>
+       ${F?`<span>Conviction</span><span>${'●'.repeat(F.conviction||0)}${'○'.repeat(3-(F.conviction||0))}</span><span>Suggested size (½ Kelly, cap 15%)</span><span>${fmt.pctu(F.kelly)}</span>`:''}
+     </div>
+     ${F&&F.scenarios?`<div class="lab" style="margin-block:14px 6px">12-month scenarios</div><div class="scen">${['pessimistic','central','optimistic'].map((k,i)=>`<div><div class="p">${k} · ${fmt.pctu(F.scenarios.p[i],0)}</div><div class="num" style="font-size:16px">${fmt.n(F.scenarios[k])}</div><div class="${cls(F.scenarios[k]/price-1)} num">${fmt.pct(F.scenarios[k]/price-1)}</div></div>`).join('')}</div>
+       <div class="note" style="margin-top:6px">Expected return (probability-weighted): <b class="${cls(F.scenarios.expected_return)}">${fmt.pct(F.scenarios.expected_return)}</b></div>`:''}
+     </div></div>`;
+  if(F){
+    h+=`<div class="grid g2" style="margin-top:16px"><div class="card"><div class="lab">Strengths</div><ul class="list">${F.pros.map(x=>`<li>${esc(x)}</li>`).join('')||'<li class="muted">None stands out</li>'}</ul>
+        <div class="lab" style="margin-top:10px">Weaknesses</div><ul class="list">${F.cons.map(x=>`<li>${esc(x)}</li>`).join('')||'<li class="muted">None stands out</li>'}</ul></div>
+      <div class="card"><div class="lab" style="margin-bottom:8px">Intrinsic value (CAPM / SML)</div><div class="kv">
+        <span>DCF (40%)</span><span>${fmt.n(F.value.dcf)}</span><span>Peer multiples, same sector & region (40%)</span><span>${fmt.n(F.value.multiples)}</span><span>Analyst consensus (20%)</span><span>${fmt.n(F.value.consensus)}</span>
+        <span>Central value</span><span>${fmt.n(F.value.central)}</span><span>Expected return</span><span class="${cls(F.value.exp_ret)}">${fmt.pct(F.value.exp_ret)}</span>
+        <span>Required return (rf + β × 5%)</span><span>${fmt.pct(F.value.req_ret)}</span><span>Expected alpha</span><span class="${cls(F.value.alpha)}">${fmt.pct(F.value.alpha)}</span></div>
+        ${isN(F.value.dispersion)&&F.value.dispersion>0.5?'<div class="flagline" style="margin-top:6px">Valuation methods disagree by more than 50%: lower confidence.</div>':''}</div></div>`;
+    h+=`<div class="card" style="margin-top:16px"><div class="fiche-head"><div class="lab">Chart analysis — 1 year, 50/200-day MA, supports (S), resistances (R), trendlines, stop</div>
+      <div class="mini">Trend D <b>${esc(F.trends.d)}</b> · W <b>${esc(F.trends.w)}</b> · M <b>${esc(F.trends.m)}</b></div></div>
+      <div class="pc" id="pc-${sym.replace(/[^\w]/g,'_')}"></div><div class="rsi" id="rsi-${sym.replace(/[^\w]/g,'_')}"></div>
+      <div class="mini" style="margin-top:6px">Patterns: <b>${esc((F.patterns||[]).join(' · ')||'none detected')}</b></div>
+      <div class="grid g4" style="margin-top:10px">${Object.entries(F.tech_fam||{}).map(([k,v])=>`<div><div class="lab">${esc(k)}</div><div class="bar" style="margin-top:4px"><i style="width:${v}%"></i></div><div class="num" style="font-size:12px">${fmt.sc(v)}/100</div></div>`).join('')}</div></div>`;
+  }
+  return h;
+}
+async function mountFicheCharts(sym){
+  const C=await load('core'); const F=C.fiches[sym]; if(!F) return;
+  const ch=await load(chartFile(sym)).catch(()=>({})); const id=sym.replace(/[^\w]/g,'_');
+  const el=$('#pc-'+id); if(el) priceChart(el,$('#rsi-'+id),ch[sym],F);
+}
+
+/* ================= TOP-DOWN (niveaux 1 et 2 : marché, style, secteurs) ================= */
+function topdownHtml(T){
+  const m=T.market||{}, v=m.valuation||{}, bt=T.backtest||{}, L=bt.market||{}, VG=T.value_growth||{}, vb=bt.value_growth||{}, sb=(bt.sectors||{}).valuation_vs_history||{};
+  const H=(T.market_history||[]).map(r=>[r[0],1/r[1]]); const mx=Math.max(...H.map(r=>r[1])), mn=Math.min(...H.map(r=>r[1]));
+  const W=320,Hh=70, pts=H.map((r,i)=>`${(i/(H.length-1)*W).toFixed(1)},${(Hh-4-(r[1]-mn)/(mx-mn||1)*(Hh-8)).toFixed(1)}`).join(' ');
+  const spark=H.length>1?`<svg viewBox="0 0 ${W} ${Hh}" width="100%" height="${Hh}" preserveAspectRatio="none" role="img" aria-label="US market price-to-book, end of June, ${H[0][0]}-${H[H.length-1][0]}"><polyline fill="none" stroke="var(--accent)" stroke-width="1.6" vector-effect="non-scaling-stroke" points="${pts}"/></svg><div class="mini" style="justify-content:space-between"><span>${H[0][0]}</span><span>P/B ${fmt.n(mn,1)}–${fmt.n(mx,1)}</span><span>${H[H.length-1][0]}</span></div>`:'';
+  const t=x=>isN(x)?x.toFixed(1):'—';
+  const pctl=p=>isN(p)?Math.round(p*100):'—';
+  const zc=z=>!isN(z)?'<span class="chip t-neu">n/a</span>':z>=1?`<span class="chip t-pos">cheap vs own history · z ${z.toFixed(1)}</span>`:z<=-1?`<span class="chip t-neg">expensive vs own history · z ${z.toFixed(1)}</span>`:`<span class="chip t-neu">in line · z ${z.toFixed(1)}</span>`;
+  const ym=s=>s?new Date(s+'-15T12:00:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'}):'';
+  /* valeur courte à droite (la colonne des valeurs est en largeur automatique) ; détails sous le libellé */
+  const cape=m.cape&&isN(m.cape.cape)?`<span>Shiller CAPE — price ÷ 10-year average of real earnings (${ym(m.cape.month)}${m.cape.preliminary?', preliminary':''})<span style="display:block;font-size:12px">${pctl(m.cape.percentile)}th percentile since ${esc((m.cape.first_month||'1881').slice(0,4))} · median ${fmt.n(m.cape.median,1)} · peak ${fmt.n(m.cape.max,1)} in ${ym(m.cape.max_month)}</span></span><span>${fmt.n(m.cape.cape,1)}</span>`:`<span>Shiller CAPE</span><span>n/a</span>`;
+  return `<div class="sec-title"><h2>Top-down valuation</h2><p>Step 1 (market) and step 2 (style, sectors) · US data since 1926 · only the value / growth tilt enters the ratings (2% of the score)</p></div>
+   <div class="grid g2">
+    <div class="card"><div class="lab">US market valuation (step 1)</div>
+      <h3 style="font-size:20px;margin-block:4px 6px">P/B ${fmt.n(v.pb,1)} — more expensive than in ${pctl(1-v.percentile_cheapness)}% of years since 1927</h3>${spark}
+      <div class="kv" style="margin-top:10px">
+        <span>Median P/B since 1927</span><span>${fmt.n(1/v.median_bm,1)}</span>
+        <span>P/E of the 500 largest US stocks (trailing · next year)</span><span>${fmt.n(m.pe_trailing,1)} · ${fmt.n(m.pe_forward,1)}</span>
+        <span>Equity risk premium: earnings yield − real 10Y (${fmt.pctu(m.real10,2)})</span><span>${fmt.pctu(m.erp_trailing,1)} trailing · ${fmt.pctu(m.erp_forward,1)} forward</span>
+        <span>Gordon: dividend yield ${fmt.pctu(m.div_yield,2)} × (1+g) + g (${fmt.pctu(m.g_long_run,1)}) − 10Y (${fmt.pctu(m.ust10,2)})</span><span>${fmt.pctu(m.erp_gordon,1)}</span>
+        <span>Risk premium assumed by the model (CAPM)</span><span>${fmt.pctu(m.erp_model,0)}</span>${cape}</div>
+      <p class="note" style="margin-top:8px">Backtest 1927-2026: valuation explained part of the next 5 years' return in hindsight (t ${t(L['5y']&&L['5y'].t)}, R² ${fmt.pctu(L['5y']&&L['5y'].r2,0)}) but failed in real time (out-of-sample R² ${fmt.pct(L['5y']&&L['5y'].oos_r2,0)}): a high valuation does not tell when the market falls. Context for risk, not a timing signal. Gordon growth g = expected inflation (10Y breakeven) + 2% real growth; buybacks are not included, so this premium is understated.</p></div>
+    <div class="card"><div class="lab">Value vs growth (step 2)</div>
+      <h3 style="font-size:20px;margin-block:4px 6px">Valuation gap ${fmt.n(VG.spread,1)}× — ${pctl(VG.percentile)}th percentile since 1927</h3>
+      <div class="kv"><span>Book-to-market of the cheapest 10% ÷ the most expensive 10%</span><span>${fmt.n(VG.spread,1)}× (median ${fmt.n(VG.median,1)}×)</span>
+        <span>Value minus growth (HML), average year</span><span>${fmt.pct(VG.avg_hml_1y,1)}</span>
+        <span>HML expected over the next 12 months, from the gap</span><span class="${cls(VG.pred_hml_1y)}">${fmt.pct(VG.pred_hml_1y,1)}</span></div>
+      <p class="note" style="margin-top:8px">Backtest: a wide gap was followed by value outperforming, also in real time (1 year: t ${t(vb['1y']&&vb['1y'].t)}, out-of-sample R² ${fmt.pct(vb['1y']&&vb['1y'].oos_r2,1)}; 3 years: t ${t(vb['3y']&&vb['3y'].t)}, out-of-sample R² ${fmt.pct(vb['3y']&&vb['3y'].oos_r2,1)}). Modest but the only top-down signal that held up out of sample. <b>Used in the ratings since 3 Oct 2026</b>: a small value tilt (2% of the score, in the macro block) whose direction and strength follow this gap — today signal ${isN(VG.percentile)?((2*VG.percentile-1)>0?'+':'')+(2*VG.percentile-1).toFixed(2):'—'} on a scale from −1 (growth) to +1 (value).</p></div>
+   </div>
+   <div class="grid g2" style="margin-top:16px">
+    <div class="card"><div class="lab" style="margin-bottom:8px">US sectors vs their own history (step 2)</div>
+      <div class="tframe" style="border:0;max-height:none"><table class="dt" style="width:100%;min-width:0"><thead><tr><th>Sector (Fama-French 12)</th><th class="n">B/M vs market</th><th>Relative valuation vs last 20 years</th></tr></thead><tbody>
+      ${(T.sectors_us||[]).map(r=>`<tr><td style="position:static;font-weight:400;white-space:normal;max-width:none">${esc(r.name)}</td><td class="n">${fmt.n(r.rel_bm,2)}×</td><td>${zc(r.z)}</td></tr>`).join('')}</tbody></table></div>
+      <p class="note" style="margin-top:6px">z = how far the sector's valuation relative to the market sits from its own 20-year average. Backtest: cheap sectors beat expensive ones in 1947-1986 (IC ${fmt.n(sb.first_1947_1986&&sb.first_1947_1986.ic,2)}) but not since 1987 (IC ${fmt.n(sb.second_1987_2025&&sb.second_1987_2025.ic,2)}): shown for context only. Most sectors look cheap today because technology, priced far above its history, now weighs heavily in the market.</p></div>
+    <div class="card"><div class="lab" style="margin-bottom:8px">EPS revisions by sector · core universe, last 30 days</div>
+      ${T.revisions&&T.revisions.length?`<div class="hbars">${T.revisions.map(r=>`<div class="row"><span>${esc(r.sector)} <span class="muted">(${r.n})</span></span><div class="bar"><i style="width:${isN(r.diffusion)?Math.abs(r.diffusion)*100:0}%;background:${isN(r.diffusion)&&r.diffusion<0?'var(--neg)':'var(--pos)'}"></i></div><span class="num">${isN(r.diffusion)?(r.diffusion>0?'+':'')+Math.round(r.diffusion*100):'—'}</span></div>`).join('')}</div>`:'<div class="empty">No revision data.</div>'}
+      <p class="note" style="margin-top:6px">Diffusion = (upgrades − downgrades) ÷ (upgrades + downgrades) of analysts' EPS estimates, from −100 to +100. Core universe only (the best-rated stocks, so biased upward); no free history to backtest it.</p></div>
+   </div>`;
+}
+
+/* ================= RECOMMENDATIONS ================= */
+async function renderReco(sub){
+  if(sub==='all'){ const rows=await univRows();
+    DataTable($('#reco-all'),{rows,cols:UNIV_COLS,visible:['name','sym','rating','score','sector','zone','price','ccy','exp_ret','rr','stop','t1','target_central','b_ratios','b_momentum','b_graph','b_value','b_tech','b_macro','b_sentiment','trend_w','reliability','core','port'],id:'rall',onRow:s=>{pendingSym=s; show('reco','lookup')}});
+    return; }
+  if(sub==='lookup'){ return renderLookup(); }
+  if(sub==='track'){ return renderTrack(); }
+  if(sub==='backtest'){ return renderBacktest(); }
+  const R=await load('reco'); const TD=await load('topdown').catch(()=>null);
+  const card=c=>`<div class="card idea"><div class="top"><div><div class="lab">${esc(c.sym)} · ${esc(c.sector||'')} · ${esc(c.zone||'')}</div><h3>${esc(c.name)}</h3></div>${chip(c.rating)}</div>
+     <div class="mini"><span>Score <b>${fmt.sc(c.score)}</b></span><span>Exp. return <b class="${cls(c.exp_ret)}">${fmt.pct(c.exp_ret)}</b></span><span>Gain/loss <b>${rrf(c.rr)}</b></span><span>Size <b>${fmt.pctu(c.kelly)}</b></span><span>Data ${rel(c.reliability)}</span></div>
+     ${c.note?`<div class="flagline">${esc(c.note)}</div>`:''}
+     <ul class="list" style="font-size:13px">${c.pros.slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}${c.cons.slice(0,1).map(x=>`<li class="muted">${esc(x)}</li>`).join('')}</ul>
+     <a href="#" data-goto="reco|lookup|${esc(c.sym)}">Open full analysis →</a></div>`;
+  const vchip=v=>`<span class="chip ${v==='Overweight'?'t-pos':v==='Underweight'?'t-neg':'t-neu'}">${v}</span>`;
+  const g=R.regime;
+  const dist=Object.entries(R.distribution); const tot=dist.reduce((a,[,n])=>a+n,0);
+  $('#reco-summary').innerHTML=`
+   <div class="sec-title" style="margin-top:6px"><h2>Top 10 buy ideas</h2><p>From ${tot.toLocaleString('en-US')} rated companies · Strong Buy first, then Buy by score</p></div>
+   <div class="grid g3">${R.top_buys.map(card).join('')||'<div class="empty">No stock meets the Buy rules today.</div>'}</div>
+   <div class="sec-title"><h2>Top 5 short ideas</h2><p>Score < 30, bearish daily and weekly trend, negative revisions, target below price. Information only: no short selling in the portfolio.</p></div>
+   <div class="grid g3">${R.top_shorts.map(card).join('')||'<div class="empty">No stock meets all the Short rules today.</div>'}</div>
+   <div class="sec-title"><h2>Macro regime and top-down</h2><p>Step 1 (economy, market) and step 2 (sectors, style)</p></div>
+   <div class="grid g2"><div class="card"><div class="lab">Macro regime (top-down step 1)</div><h3 style="font-size:20px;margin-block:4px 10px">${esc(g.phase)}</h3>
+     <div class="lab">Risk gauge — risk-off ← → risk-on</div><div class="bar" style="height:10px;margin-block:6px 4px"><i style="width:${g.risk_gauge}%;background:linear-gradient(90deg,var(--neg),var(--warn),var(--pos))"></i></div><div class="num">${Math.round(g.risk_gauge)}/100</div>
+     <div class="lab" style="margin-top:10px">Sectors favoured in this phase</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${g.favored_sectors.map(s=>`<span class="chip t-pos">${esc(s)}</span>`).join('')}</div>
+     ${g.sector_scores?`<div class="lab" style="margin-block:12px 6px">Cycle fit by sector (0–100) · used in the macro block of every rating</div><div class="hbars">${Object.entries(g.sector_scores).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="row"><span>${esc(k)}</span><div class="bar"><i style="width:${v}%;background:${v>=60?'var(--pos)':v<40?'var(--neg)':'var(--accent)'}"></i></div><span class="num">${Math.round(v)}</span></div>`).join('')}</div>`:''}
+     ${g.evidence?`<div class="note" style="margin-top:8px">Backtest ${esc(g.evidence.period[0].slice(0,4))}–${esc(g.evidence.period[1].slice(0,4))} on US sector ETFs, out of sample: holding the 4 best-fitting sectors returned ${fmt.pct(g.evidence.oos_top4_vs_avg.ann)} a year vs the sector average (t = ${g.evidence.oos_top4_vs_avg.t.toFixed(1)}) — no reliable edge, so the cycle fit weighs only 2% of the total score.</div>`:''}
+     <div class="note" style="margin-top:10px">${esc(g.note)}</div></div>
+     <div class="card"><div class="lab" style="margin-bottom:8px">Indicators</div><div class="tframe" style="border:0;max-height:none"><table class="dt" style="width:100%;min-width:0"><tbody>${(()=>{
+       const iv=i=>!isN(i.value)?'—':i.unit==='%'?fmt.pct(i.value):i.unit==='share'?fmt.pctu(i.value):i.unit==='lvl'?i.value.toFixed(2)+'%':i.unit==='k'?Math.round(i.value)+'k':i.unit==='pts'?(i.value>0?'+':'')+i.value.toFixed(2)+' pt':i.unit==='pts_pct'?(i.value>0?'+':'')+(i.value*100).toFixed(2)+' pt':fmt.n(i.value);
+       const idate=(d,f)=>{if(!d) return ''; const t=new Date(d+'T12:00:00'); return f==='M'?t.toLocaleDateString('en-GB',{month:'short',year:'numeric'}):t.toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+       const sigc=s=>s===1?'<span class="chip t-pos">▲ +1</span>':s===-1?'<span class="chip t-neg">▼ −1</span>':'<span class="chip t-neu">0</span>';
+       const row=i=>`<tr><td style="position:static;font-weight:400;white-space:normal">${esc(i.name)} <span class="muted">· ${esc((i.type||'').replace(' · market','').replace(' · FRED','').replace(' signal',''))}</span>${i.extra||i.date?`<div class="muted" style="font-size:11.5px">${esc([i.extra,i.date?'as of '+idate(i.date,i.freq):''].filter(Boolean).join(' · '))}</div>`:''}</td><td class="n">${iv(i)}</td><td style="width:62px">${i.signal!==undefined?sigc(i.signal):''}</td></tr>`;
+       const head=t=>`<tr><td colspan="3" style="position:static;padding-top:12px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">${t}</td></tr>`;
+       const G=g.indicators.filter(i=>i.type==='Growth signal'), I=g.indicators.filter(i=>i.type==='Inflation signal'), C=g.indicators.filter(i=>!/signal$/.test(i.type||''));
+       const sg=g.signals||{}; const sn=v=>isN(v)?(v>0?'+':'')+v:'';
+       return (G.length?head(`Growth signals · sum ${sn(sg.growth)}`)+G.map(row).join(''):'')+(I.length?head(`Inflation signals · sum ${sn(sg.inflation)}`)+I.map(row).join(''):'')+(C.length?head('Context · markets and official US data (FRED)')+C.map(row).join(''):'');
+     })()}</tbody></table></div></div></div>
+   ${TD?topdownHtml(TD):''}
+   <div class="grid g2" style="margin-top:22px"><div><div class="sec-title" style="margin-top:0"><h2>Sectors</h2><p>Top-down step 2</p></div>
+     <div class="tframe"><table class="dt" style="width:100%"><thead><tr><th>Sector</th><th>View</th><th class="n">Momentum 6M</th><th class="n">% above 200D</th><th class="n">Analyst upside</th><th class="n">Stocks</th></tr></thead><tbody>${R.sectors.map(s=>`<tr><td>${esc(s.name)}</td><td>${vchip(s.view)}</td><td class="n ${cls(s.momentum_6m)}">${fmt.pct(s.momentum_6m)}</td><td class="n">${fmt.pctu(s.above_200d,0)}</td><td class="n">${fmt.pct(s.upside)}</td><td class="n">${s.n}</td></tr>`).join('')}</tbody></table></div></div>
+     <div><div class="sec-title" style="margin-top:0"><h2>Zones</h2><p>Geographic allocation view</p></div>
+     <div class="tframe"><table class="dt" style="width:100%"><thead><tr><th>Zone</th><th>View</th><th class="n">Momentum 6M</th><th class="n">% above 200D</th><th class="n">Analyst upside</th><th class="n">Stocks</th></tr></thead><tbody>${R.zones.map(s=>`<tr><td>${esc(s.name)}</td><td>${vchip(s.view)}</td><td class="n ${cls(s.momentum_6m)}">${fmt.pct(s.momentum_6m)}</td><td class="n">${fmt.pctu(s.above_200d,0)}</td><td class="n">${fmt.pct(s.upside)}</td><td class="n">${s.n}</td></tr>`).join('')}</tbody></table></div></div></div>
+   <div class="sec-title"><h2>Rating distribution</h2><p>Whole large universe</p></div>
+   <div class="card"><div style="display:flex;height:18px;border-radius:6px;overflow:hidden">${['Strong Buy','Buy','Hold','Reduce','Sell','Short','Not rated'].map(k=>R.distribution[k]?`<span class="${RCLS[k]}" style="width:${R.distribution[k]/tot*100}%" title="${k}: ${R.distribution[k]}"></span>`:'').join('')}</div>
+     <div class="mini" style="margin-top:8px">${['Strong Buy','Buy','Hold','Reduce','Sell','Short','Not rated'].map(k=>`<span>${k} <b>${(R.distribution[k]||0).toLocaleString('en-US')}</b></span>`).join('')}</div>
+     <div class="note" style="margin-top:10px">Score = ${(()=>{const W=(R.weights&&R.weights.blocks)||{}; const L={ratios:'ratios',momentum:'momentum',graph:'chart analysis',value:'intrinsic value',tech:'technical',macro:'macro/sector',sentiment:'sentiment'}; return Object.keys(L).filter(k=>isN(W[k])).sort((a,b)=>W[b]-W[a]).map(k=>Math.round(W[k]*100)+'% '+L[k]).join(' + ')})()}. Risk-free rate ${fmt.pctu(R.rf,2)}, equity risk premium ${fmt.pctu(R.erp,0)}.</div>
+     <div class="note" style="margin-top:6px">Levels — <b>Strong Buy</b>: score ≥ 80, gain/loss ratio ≥ 3, data verified (A). <b>Buy</b>: score ≥ 65, gain/loss ratio ≥ 2. <b>Hold</b>: score 45-64. <b>Reduce</b>: score below 45 — do not add, trim first if cash is needed (in the 2018-2026 backtest the 30-44 group lagged its region by about 0.3% a month). <b>Sell</b>: price above both our central value and the analyst consensus, or accounting filter alert (Altman / Piotroski). <b>Short</b>: score below 30 with a confirmed downtrend. The score is relative: 50 = universe average.</div></div>`;
+  $$('#reco-summary tbody tr[data-sym]').forEach(tr=>tr.onclick=()=>{pendingSym=tr.dataset.sym; show('reco','lookup')});
+}
+async function renderTrack(){
+  const box=$('#reco-track'); const T=await load('track').catch(()=>null);
+  if(!T){ box.innerHTML='<div class="empty" style="margin-top:16px">The track record starts with the next rating update.</div>'; return }
+  const M=T.model, st=T.model_stats||{}, rs=T.reco_stats||{}, n=M.dates.length;
+  const d=s=>new Date(s+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  const plus=(s,k)=>{const t=new Date(s+'T12:00:00'); t.setDate(t.getDate()+k); return t.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
+  const kp=k=>st[k]?fmt.pct(st[k].total):'—';
+  const kpi=[['Model portfolio · top 10 buys',kp('long'),`World ${kp('ACWI')} · S&P 500 ${kp('SPY')} · Nasdaq 100 ${kp('QQQ')} · our universe ${kp('UNIV')}`],
+    ['Short basket · top 5 shorts',kp('short'),'positive when the shorted stocks fall'],
+    ['Long − short',kp('ls'),'half long, half short'],
+    ['Closed recommendations',rs.closed&&rs.closed.n?fmt.pctu(rs.closed.hit,0)+' winners':'—',rs.closed&&rs.closed.n?`${rs.closed.n} closed · average ${fmt.pct(rs.closed.avg)} · win/loss ${isN(rs.closed.win_loss)?rs.closed.win_loss.toFixed(2):'—'}`:'none closed yet'],
+    ['Open recommendations',rs.open&&rs.open.n?fmt.pct(rs.open.avg):'—',rs.open&&rs.open.n?`${rs.open.n} open · ${fmt.pctu(rs.open.hit,0)} in profit`:'']];
+  const LS=[['long','Model portfolio (top 10 buys)','#2B59D6'],['short','Short basket','#C2362E'],['ls','Long − short','#8C6BD8'],['ACWI','World (MSCI ACWI)','#7E93B8'],['SPY','S&P 500','#0F9DB5'],['QQQ','Nasdaq 100','#B9862C'],['UNIV','Our universe (equal weight)','#13804B']];
+  const H=['1M','3M','6M','12M'], RT=['Strong Buy','Buy','Hold','Reduce','Sell','Short'], BR=T.by_rating||{};
+  const cellR=(h,r)=>{const x=(BR[h]||{})[r]; return x?`<td class="n ${cls(x.excess)}">${fmt.pct(x.excess)}<div class="muted" style="font-size:11px">hit ${fmt.pctu(x.hit,0)} · ${x.cohorts} wk</div></td>`:'<td class="n muted">—</td>'};
+  const days={'1M':30,'3M':91,'6M':182,'12M':365};
+  const R=[...T.recos.open.map(o=>({...o,status:'open'})),...T.recos.closed.map(o=>({...o,status:o.reason}))];
+  const rrow=o=>`<tr data-sym="${esc(o.sym)}"><td>${esc(o.date)}</td><td><b>${esc(o.name)}</b> <span class="muted">${esc(o.sym)}</span></td><td>${o.side==='short'?'<span class="chip t-neg">Short</span>':'<span class="chip t-pos">Long</span>'}</td><td>${chip(o.rating)}</td>
+     <td class="n">${fmt.n(o.entry)} <span class="muted">${esc(o.ccy)}</span></td><td class="n">${fmt.n(o.status==='open'?o.last:o.exit)}</td><td class="n ${cls(o.ret_usd)}">${fmt.pct(o.ret_usd)}</td><td class="n">${o.side==='long'?fmt.pct(o.bench_ret):'—'}</td>
+     <td class="n">${fmt.n(o.target)}</td><td class="n">${fmt.n(o.stop)}</td><td class="n">${o.days??''}</td><td class="${o.status==='open'?'':'muted'}">${esc(o.status)}</td></tr>`;
+  const sess=n-1, young=n<6, firstRes=plus(T.start,30), noCoh=H.every(h=>!((BR[h]||{}).cohorts));
+  /* phase de démarrage (3/10/2026) : le record ne contient que des séances réelles, sans reconstitution — on le dit clairement plutôt qu'afficher des cases vides */
+  const banner=young||noCoh?statusBanner('Live record — just started',`Started on <b>${d(T.start)}</b>: <b>${sess} trading day${sess>1?'s':''}</b> recorded so far (last close ${d(T.asof)}). Every daily update (Tuesday to Saturday, on the previous close) adds one point. The comparison by rating needs one month of hindsight: <b>first results around ${firstRes}</b>. Nothing is back-filled on purpose — only recommendations made in real time count, so the record cannot be flattered after the fact. How the model did on past data is in the <a href="#" data-goto="reco|backtest">Backtest</a> tab.`):'';
+  box.innerHTML=`<div class="sec-title" style="margin-top:6px"><h2>Live track record</h2><p>Every recommendation since ${d(T.start)} · updated ${d(T.asof)} · in US dollars</p></div>${banner}
+   <div class="grid g4k">${kpi.map(([a,b,c])=>`<div class="card"><div class="lab">${a}</div><div class="num" style="font-size:22px;margin-top:2px">${b}</div><div class="note">${esc(c)}</div></div>`).join('')}</div>
+   <div class="card" style="margin-top:16px"><div class="fiche-head"><div class="lab">Model portfolios vs benchmarks${young?'':' (base 100)'}</div>${young?'':`<div class="legend" style="color:var(--muted)">${LS.map(([k,l,c])=>`<span><i style="background:${c}"></i>${l}</span>`).join('')}</div>`}</div>
+     ${!young?'<div id="trkChart" style="height:280px;margin-top:8px"></div>':`<div class="note" style="margin-block:6px 10px">Return since ${d(T.start)} — the curves replace these bars once a week of data is recorded (around ${plus(T.start,8)}).</div>
+       <div class="hbars trk-bars">${(()=>{const L=LS.filter(([k])=>st[k]); const mx=Math.max(1e-4,...L.map(([k])=>Math.abs(st[k].total))); return L.map(([k,l,c])=>{const v=st[k].total, w=Math.abs(v)/mx*50; return `<div class="row"><span>${l}</span><div class="dbar"><i style="${v>=0?'left:50%':'right:50%'};width:${w}%;background:${c}"></i></div><span class="num ${cls(v)}">${fmt.pct(v,2)}</span></div>`}).join('')})()}</div>`}</div>
+   <div class="sec-title"><h2>Performance by rating</h2><p>Whole universe · return vs the universe average after 1, 3, 6 and 12 months · weekly cohorts</p></div>
+   ${noCoh?`<div class="card"><div class="hbars trk-cd">${H.map(h=>{const need=days[h], done=Math.max(0,Math.round((new Date(T.asof+'T12:00:00')-new Date(T.start+'T12:00:00'))/864e5)); return `<div class="row"><span>After ${h.replace('M',' month').replace('12 month','12 months').replace(/^(\d+) month$/,(m,x)=>x==='1'?'1 month':x+' months')}</span><div class="bar"><i style="width:${Math.min(100,done/need*100)}%"></i></div><span class="num">${plus(T.start,need)}</span></div>`}).join('')}</div>
+     <p class="note" style="margin:8px 0 0">Each Friday a photo of all ${'~10,000'} ratings is taken; a rating group can be scored once the horizon has passed. The bars show how much of the waiting time has elapsed; the date is when the first result appears. Then the table will show, for each rating (Strong Buy … Short), the return vs the universe average and the hit rate.</p></div>`:`<div class="tframe"><table class="dt" style="width:100%"><thead><tr><th>Rating</th>${H.map(h=>`<th class="n">${h}</th>`).join('')}</tr></thead><tbody>
+     ${RT.map(r=>`<tr><td>${chip(r)}</td>${H.map(h=>cellR(h,r)).join('')}</tr>`).join('')}
+     <tr><td><b>IC</b> <span class="muted">score vs next return</span></td>${H.map(h=>`<td class="n">${BR[h]&&isN(BR[h].ic_mean)?BR[h].ic_mean.toFixed(3):'—'}</td>`).join('')}</tr></tbody></table></div>`}
+   <p class="note">${noCoh?'':H.map(h=>(BR[h]||{}).cohorts?`${h}: ${BR[h].cohorts} weekly cohorts`:`${h}: first result around ${plus(T.start,days[h])}`).join(' · ')+'. '}A good model shows Strong Buy > Buy > Hold > Reduce and Sell > Short and a positive IC. Reduce and Sell exist since 3 Oct 2026 (one "Reduce / Sell" level before; in earlier snapshots it is counted as Reduce).</p>
+   <div class="grid g2" style="margin-top:6px"><div class="card"><div class="lab" style="margin-bottom:8px">Model portfolio today · long</div><div style="display:flex;gap:6px;flex-wrap:wrap">${T.holdings.long.map(x=>`<span class="chip t-pos" title="${esc(x.sym)}">${esc(x.name)}</span>`).join('')||'<span class="muted">—</span>'}</div></div>
+     <div class="card"><div class="lab" style="margin-bottom:8px">Short basket today</div><div style="display:flex;gap:6px;flex-wrap:wrap">${T.holdings.short.map(x=>`<span class="chip t-neg" title="${esc(x.sym)}">${esc(x.name)}</span>`).join('')||'<span class="muted">—</span>'}</div></div></div>
+   <div class="sec-title"><h2>Every recommendation</h2><p>${T.recos.open.length} open · ${T.recos.closed.length} closed</p></div>
+   <div class="tframe"><table class="dt"><thead><tr><th>Date</th><th>Stock</th><th>Side</th><th>Rating</th><th class="n">Entry</th><th class="n">Last / exit</th><th class="n">Return (USD)</th><th class="n">World, same period</th><th class="n">Target</th><th class="n">Stop</th><th class="n">Days</th><th>Status</th></tr></thead><tbody>${R.map(rrow).join('')}</tbody></table></div>
+   ${(T.model_changes||[]).length?`<div class="card" style="margin-top:12px"><div class="lab" style="margin-bottom:6px">Model changes</div><ul class="list">${T.model_changes.map(c=>`<li><b>${d(c.date)}</b> — ${esc(c.text)}</li>`).join('')}</ul></div>`:''}
+   <p class="note" style="margin-top:10px">${esc(T.method)}</p>`;
+  $$('#reco-track tbody tr[data-sym]').forEach(tr=>tr.onclick=()=>{pendingSym=tr.dataset.sym; show('reco','lookup')});
+  if(!young&&LC){ const c=LC.createChart($('#trkChart'),{autoSize:true,localization:{locale:'en-US'},layout:{background:{color:'transparent'},textColor:css('--muted'),fontFamily:'IBM Plex Mono'},grid:{vertLines:{color:'rgba(128,140,160,.12)'},horzLines:{color:'rgba(128,140,160,.12)'}},rightPriceScale:{borderColor:css('--line')},timeScale:{borderColor:css('--line')}});
+    LS.forEach(([k,l,col])=>{ if(!M[k]) return; const s=c.addLineSeries({color:col,lineWidth:k==='long'?2.5:1.5,priceLineVisible:false,lastValueVisible:k==='long',lineStyle:k==='UNIV'?2:0}); s.setData(M.dates.map((t,i)=>({time:t,value:M[k][i]}))) }); c.timeScale().fitContent(); }
+}
+async function renderBacktest(){
+  const box=$('#reco-backtest'); const B=await load('backtest').catch(()=>null); const TDB=await load('topdown').catch(()=>null);
+  if(!B){ box.innerHTML='<div class="empty" style="margin-top:16px">Backtest not available.</div>'; return }
+  const verdict=(x,l)=>{ if(!x) return '<span class="chip t-neu">n/a</span>'; const t=x.ic_t, up=l&&l.top20>0;
+    if(x.ic>0&&t>=2) return up?'<span class="chip t-pos">significant edge</span>':'<span class="chip t-neu" title="Ranks the typical stock well, but the top 20% did not beat the average">ranking only</span>';
+    if(x.ic>0&&t>=1) return up?'<span class="chip t-pos" style="opacity:.8">weak edge</span>':'<span class="chip t-neu" title="Ranks the typical stock slightly better, but the top 20% did not beat the average">ranking only</span>';
+    return t<=-1?'<span class="chip t-neg">negative</span>':'<span class="chip t-neu">no edge</span>' };
+  const ic=x=>x?`${x.ic>=0?'+':''}${x.ic.toFixed(3)} <span class="muted">(t ${x.ic_t.toFixed(1)})</span>`:'—';
+  const leg=(v,t)=>isN(v)?`<span class="${cls(v)}">${fmt.pct(v,2)}</span> <span class="muted">(t ${t.toFixed(1)})</span>`:'—';
+  const row=(name,a,b,l,ind)=>`<tr><td style="${ind?'padding-left:26px;font-weight:400':''}">${name}</td><td class="n">${ic(a)}</td><td class="n">${ic(b)}</td><td class="n">${l?leg(l.top20,l.top20_t):'—'}</td><td class="n">${l?leg(l.bottom20,l.bottom20_t):'—'}</td><td>${verdict(b&&a&&b.ic_t>a.ic_t?b:a,l)}</td></tr>`;
+  const P=B.price, R=B.ratios, M=B.macro, W=B.weights, S=B.weight_sets;
+  const pr=[['b_momentum','Momentum (block)'],['mom_riskadj','· risk-adjusted momentum',1],['dist_52wh','· near 52-week high',1],['mom12_1','· 12-1 month return',1],['mom6_1','· 6-1 month return',1],
+    ['b_graph','Chart analysis (block)'],['g_mtf','· multi-timeframe trend',1],['g_pattern','· chart patterns',1],['g_sr','· supports / resistances',1],['g_channel','· channels',1],['g_div','· divergences',1],
+    ['b_tech','Technical indicators (block)'],['price_composite','All price blocks combined']];
+  const fr=[['b_ratios','Fundamental ratios (block)'],['f_valuation','· valuation',1],['f_profitability','· profitability',1],['f_growth','· growth',1],['f_cash','· cash quality',1],['f_shareholder','· shareholder yield',1],['f_solvency','· solvency',1],['f_liquidity','· liquidity',1]];
+  const BN={ratios:'Fundamental ratios',momentum:'Momentum',graph:'Chart analysis',value:'Intrinsic value',tech:'Technical indicators',macro:'Macro & sector',sentiment:'Sentiment'};
+  const mo=M.oos.cycle_top4_vs_avg, mm=M.oos.momentum_top4, lm=P.legs.b_momentum, lr=R.legs.b_ratios;
+  const head=`<thead><tr><th>Signal</th><th class="n">IC next month</th><th class="n">IC next 3 months</th><th class="n">Top 20% vs average / month</th><th class="n">Bottom 20% vs average / month</th><th>Verdict</th></tr></thead>`;
+  const H1='first_2018_2021', H2='second_2022_2026', ws=S.sets, po=S.price_only, adopted=/^validated/i.test(W.status||'');
+  const SN={current:['Current','20 / 20 / 15 / 10'],ic_optimised:['First proposal (IC-optimised)','25 / 25 / 10 / 5'],momentum_heavy:[adopted?'<b>Adopted</b>':'<b>Proposed</b>','20 / 30 / 10 / 5']};
+  const p2=v=>`<span class="${cls(v)}">${fmt.pct(v,2)}</span>`;
+  box.innerHTML=`<div class="sec-title" style="margin-top:6px"><h2>Historical backtest of the rating</h2><p>Production code applied month by month, using only data available at each date · built ${esc(B.built)}</p></div>
+   <div class="card"><b>What it shows.</b> All signals are weak — typical of equity markets, where an IC of 0.02-0.05 is already useful. Two measures are shown because they can disagree: the <b>IC</b> tells whether the score ranks the <i>typical</i> stock well; the <b>top 20% vs average</b> is what you actually earn holding the best-rated stocks.
+     <b>Momentum</b> is the only block positive on both (top 20%: ${fmt.pct(lm.top20,2)} a month, t ${lm.top20_t.toFixed(1)}). <b>Fundamental ratios</b> and the <b>52-week-high</b> signal rank the typical stock well, but their <i>bottom</i> 20% has the best average return (ratios: ${fmt.pct(lr.bottom20,2)} a month): weak companies include rare, very large rebounds that lift their average while most of them lag.
+     <b>Intrinsic value</b> (US test, without analyst targets) is weak but positive on both measures. <b>Chart patterns, technical indicators and sector rotation by cycle phase show no measurable edge.</b> Predictions are better over 3 months than over 1 month.</div>
+   <div class="sec-title"><h2>Price blocks</h2><p>${esc(P.sample)} · returns net of the zone average</p></div>
+   <div class="tframe"><table class="dt" style="width:100%">${head}<tbody>${pr.map(([k,l,i])=>row(esc(l),P.r1[k],P.r3[k],P.legs[k],i)).join('')}</tbody></table></div>
+   <div class="sec-title"><h2>Fundamental ratios</h2><p>${esc(R.sample)} · returns net of the sector average</p></div>
+   <div class="tframe"><table class="dt" style="width:100%">${head}<tbody>${fr.map(([k,l,i])=>row(esc(l),R.r1[k],R.r3[k],R.legs[k],i)).join('')}</tbody></table></div>
+   ${B.value?(()=>{const V=B.value; const vr=[['value_block','Intrinsic value (block)'],['central','· central value (multiples + DCF)',1],['mult_adj_ok','· multiples, growth-adj., checked',1],['mult_adj','· multiples, growth-adj.',1],['mult_noadj','· multiples, no growth adj.',1],['dcf_ok','· DCF, checked',1],['dcf','· DCF, no check',1]];
+     return `<div class="sec-title"><h2>Intrinsic value</h2><p>${esc(V.sample)} · returns net of the sector average</p></div>
+     <div class="tframe"><table class="dt" style="width:100%">${head}<tbody>${vr.map(([k,l,i])=>row(esc(l),V.r1[k],V.r3[k],V.r1[k],i)).join('')}</tbody></table></div>
+     <p class="note" style="margin-top:6px">The edge comes from 2020-2026 (block: top 20% ${fmt.pct(V.second.value_block.top20,2)} a month, IC ${V.second.value_block.ic.toFixed(3)}); 2013-2019 was flat (${fmt.pct(V.first.value_block.top20,2)}), the decade when value investing lagged. The growth adjustment helps slightly in both halves; the DCF alone is weak but adds to the multiples in the combined value. “Checked” = plausibility control (estimates beyond 1/3–3× the price dropped, others capped at 0.5–2×).</p>`})():''}
+   <div class="sec-title"><h2>Macro: sector rotation by cycle phase</h2><p>${esc(M.sample)}</p></div>
+   <div class="card"><div class="kv"><span>4 best-fitting sectors for the phase vs average of sectors (out of sample)</span><span class="${cls(mo.ann)}">${fmt.pct(mo.ann)} a year (t ${mo.t.toFixed(1)}, ${mo.months} months)</span>
+     <span>4 sectors with the best 6-month momentum vs average</span><span class="${cls(mm.ann)}">${fmt.pct(mm.ann)} a year (t ${mm.t.toFixed(1)})</span>
+     <span>Months per phase</span><span>${Object.entries(M.phase_months).map(([k,v])=>`${esc(k.split(' (')[0])} ${v}`).join(' · ')}</span></div>
+     <p class="note" style="margin-top:8px">No reliable edge: the cycle-phase sector preference therefore weighs only 2% of the total score.</p></div>
+   <div class="sec-title"><h2>Block weights</h2><p>${esc(W.status)}</p></div>
+   <div class="grid g2"><div class="tframe"><table class="dt" style="width:100%"><thead><tr><th>Block</th><th class="n">${esc((W.labels||['Current'])[0])}</th><th class="n">${esc((W.labels||[0,'Proposed'])[1])}</th></tr></thead><tbody>
+     ${Object.keys(W.current).map(k=>`<tr><td>${BN[k]}</td><td class="n">${fmt.pctu(W.current[k],0)}</td><td class="n ${W.proposed[k]>W.current[k]?'pos':W.proposed[k]<W.current[k]?'neg':''}">${fmt.pctu(W.proposed[k],0)}</td></tr>`).join('')}</tbody></table></div>
+     <div class="card"><div class="lab" style="margin-bottom:8px">${adopted?'Why this change':'Why this proposal'}</div>
+       <p style="margin:0 0 8px">Chart analysis and technical indicators showed no edge on any measure; momentum is the only block whose top 20% beat the average. ${adopted?'The new weights move':'The proposal moves'} 10 points from the first two to momentum. Macro and sentiment cannot be tested with free history and keep their weights; intrinsic value, tested afterwards on US data, supports its 15%.</p>
+       <p class="note" style="margin:0">${esc(W.internals)}</p>
+       <p class="note" style="margin:8px 0 0">Worldwide price sample: the move raises the IC from ${po.price_current[H1].ic.toFixed(3)} to ${po.price_momentum_heavy[H1].ic.toFixed(3)} (2018-21) and from ${po.price_current[H2].ic.toFixed(3)} to ${po.price_momentum_heavy[H2].ic.toFixed(3)} (2022-26), with the top-20% return almost unchanged (${fmt.pct(po.price_current[H1].top20,2)} → ${fmt.pct(po.price_momentum_heavy[H1].top20,2)}, ${fmt.pct(po.price_current[H2].top20,2)} → ${fmt.pct(po.price_momentum_heavy[H2].top20,2)} a month).</p></div></div>
+   <div class="sec-title"><h2>Weight sets compared</h2><p>${esc(S.sample)} · ratios / momentum / chart / technical · sector-neutral, next-month returns</p></div>
+   <div class="tframe"><table class="dt" style="width:100%"><thead><tr><th>Weight set</th><th class="n">Blocks</th><th class="n">IC 2018-21</th><th class="n">IC 2022-26</th><th class="n">Top 20% vs avg 2018-21</th><th class="n">Top 20% vs avg 2022-26</th></tr></thead><tbody>
+     ${Object.keys(SN).map(k=>`<tr><td style="font-weight:400">${SN[k][0]}</td><td class="n">${SN[k][1]}</td><td class="n">${ic(ws[k][H1])}</td><td class="n">${ic(ws[k][H2])}</td><td class="n">${p2(ws[k][H1].top20)}</td><td class="n">${p2(ws[k][H2].top20)}</td></tr>`).join('')}</tbody></table></div>
+   <p class="note" style="margin-top:6px">The ${adopted?'adopted':'proposed'} set is the only one ahead of the current weights on both measures in both halves; the differences are small (t below 1), so it is a modest tilt, not a proven improvement. The track record will confirm or reject it live.</p>
+   <div class="card" style="margin-top:12px"><b>Short side.</b> The weakest-rated 20% did not lag the average on average (current weights: ${fmt.pct(ws.current[H1].bottom20,2)} a month in 2018-21, ${fmt.pct(ws.current[H2].bottom20,2)} in 2022-26), even though the typical one did (median ${fmt.pct(B.short_side.bottom20_median,2)} a month; ${fmt.pctu(B.short_side.bottom20_lagging,0)} of them lagged): a few very large rebounds offset the rest. Low ratings help to avoid or sell losers; on their own they do not make profitable short positions. The short ideas are tracked live in the Track record tab.</div>
+   ${TDB&&TDB.backtest?(()=>{const K=TDB.backtest, mk=K.market, vg=K.value_growth, sc=K.sectors;
+     const vd=(t,o)=>isN(o)&&o>0&&t>=1.5?'<span class="chip t-pos" style="opacity:.85">weak edge, holds out of sample</span>':t>=2?'<span class="chip t-neu" title="Significant in hindsight, but the forecast made with past data only did worse than the historical average">hindsight only</span>':'<span class="chip t-neu">no reliable edge</span>';
+     const r1=(l,x)=>`<tr><td style="font-weight:400;white-space:normal;max-width:none;min-width:260px">${l}</td><td class="n">${x.slope>=0?'+':''}${x.slope.toFixed(3)} <span class="muted">(t ${x.t.toFixed(1)})</span></td><td class="n">${fmt.pctu(x.r2,1)}</td><td class="n ${cls(x.oos_r2)}">${fmt.pct(x.oos_r2,1)}</td><td class="n">${x.n}</td><td>${vd(x.t,x.oos_r2)}</td></tr>`;
+     const r2=(l,x)=>`<tr><td style="font-weight:400;white-space:normal;max-width:none;min-width:260px">${l}</td><td class="n">${x.ic>=0?'+':''}${x.ic.toFixed(3)} <span class="muted">(t ${x.ic_t.toFixed(1)})</span></td><td class="n ${cls(x.top3_minus_bottom3)}">${fmt.pct(x.top3_minus_bottom3,1)} <span class="muted">(t ${x.spread_t.toFixed(1)})</span></td><td class="n">${x.years}</td></tr>`;
+     return `<div class="sec-title"><h2>Top-down: market, style and sectors</h2><p>${esc(TDB.source)} · signal at the end of June, returns over the following years</p></div>
+     <div class="tframe"><table class="dt" style="width:100%"><thead><tr><th>Signal → what it should predict</th><th class="n">Slope (t)</th><th class="n">R² in hindsight</th><th class="n">Out-of-sample R²</th><th class="n">Years</th><th>Verdict</th></tr></thead><tbody>
+       ${r1('Market valuation (log B/M) → market excess return, 1 year',mk['1y'])}${r1('· same, 3 years',mk['3y'])}${r1('· same, 5 years',mk['5y'])}
+       ${r1('Value-growth valuation gap → value minus growth (HML), 1 year',vg['1y'])}${r1('· same, 3 years',vg['3y'])}</tbody></table></div>
+     <p class="note" style="margin-top:6px">Out-of-sample R² (Campbell-Thompson): each year's forecast uses only the years before it, compared with the historical average; above 0 = the signal would have helped in real time. Newey-West t-statistics (overlapping years).</p>
+     <div class="tframe" style="margin-top:10px"><table class="dt" style="width:100%"><thead><tr><th>Sector signal (12 US sectors) → next 12 months vs the market</th><th class="n">IC (t)</th><th class="n">Best 3 − worst 3 a year (t)</th><th class="n">Years</th></tr></thead><tbody>
+       ${r2('Valuation vs own history — 1947-1986',sc.valuation_vs_history.first_1947_1986)}${r2('Valuation vs own history — 1987-2025',sc.valuation_vs_history.second_1987_2025)}
+       ${r2('Momentum 12-1 months — 1947-1986',sc.momentum_12_1.first_1947_1986)}${r2('Momentum 12-1 months — 1987-2025',sc.momentum_12_1.second_1987_2025)}</tbody></table></div>
+     <p class="note" style="margin-top:6px">Sector valuation worked until the 1980s and not since; sector momentum is weakly positive in both halves (it is already part of the sector view).</p>`})():''}
+   <div class="grid g2" style="margin-top:16px"><div class="card"><div class="lab" style="margin-bottom:6px">Not testable with free historical data</div><ul class="list">${B.not_testable.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+     <div class="card"><div class="lab" style="margin-bottom:6px">Limits</div><ul class="list">${B.limits.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
+   <p class="note" style="margin-top:10px">${esc(B.method)}</p>`;
+}
+async function renderLookup(){
+  const rows=await univRows(); const box=$('#reco-lookup');
+  if(!box.dataset.init){ box.dataset.init=1;
+    box.innerHTML=`<div class="ac" style="max-width:720px"><input class="bigsearch" id="lk" placeholder="Type a company or ticker — e.g. Airbus, NVDA, Toyota…" autocomplete="off" aria-label="Search a stock"><div class="sugg" id="lks" hidden></div></div>
+      <div class="note" style="margin-top:6px">${rows.length.toLocaleString('en-US')} companies rated. Every stock gets the same 7-block analysis; core-universe stocks add full statements, accounting filters and the price chart.</div><div id="lkout" style="margin-top:16px"></div>`;
+    const inp=$('#lk'), sg=$('#lks'); let hits=[], idx=0;
+    const pick=s=>{sg.hidden=true; inp.value=''; openFiche(s)};
+    inp.addEventListener('input',()=>{const q=inp.value.trim().toLowerCase(); if(q.length<1){sg.hidden=true;return}
+      hits=rows.filter(r=>(r.sym||'').toLowerCase().startsWith(q)||(r.name||'').toLowerCase().includes(q)).sort((a,b)=>((b.sym||'').toLowerCase()===q)-((a.sym||'').toLowerCase()===q)||(b.mcap_usd||0)-(a.mcap_usd||0)).slice(0,12); idx=0;
+      sg.innerHTML=hits.map((r,i)=>`<div data-s="${esc(r.sym)}" class="${i===0?'on':''}"><span><b>${esc(r.name)}</b> <span class="muted">${esc(r.sym)} · ${esc(r.country||'')}</span></span>${chip(r.rating)}</div>`).join('')||'<div class="muted">No match</div>'; sg.hidden=false});
+    inp.addEventListener('keydown',e=>{ if(e.key==='Enter'&&hits[idx]) pick(hits[idx].sym); if(e.key==='ArrowDown'){idx=Math.min(idx+1,hits.length-1)} if(e.key==='ArrowUp'){idx=Math.max(idx-1,0)} $$('#lks div').forEach((d,i)=>d.classList.toggle('on',i===idx)) });
+    sg.addEventListener('click',e=>{const d=e.target.closest('[data-s]'); if(d) pick(d.dataset.s)});
+  }
+  const sym=pendingSym||(await load('portfolio')).positions.find(p=>p.type==='Stock').ticker; pendingSym=null; openFiche(sym);
+}
+async function openFiche(sym){ const o=$('#lkout'); o.innerHTML=await ficheHtml(sym); mountFicheCharts(sym); }
+
+/* ================= FUNDAMENTALS ================= */
+const RATIO_GROUPS={valuation:['val_pe','val_ps','val_pb','val_pfcf','val_ev_ebitda','val_ev_ebit','val_ev_sales','val_ev_fcf','val_earn_yield','val_fcf_yield','val_graham'],
+ profitability:['prof_gross_m','prof_ebitda_m','prof_op_m','prof_net_m','prof_fcf_m','prof_roe','prof_roa','prof_roic','prof_roce','dupont_margin','dupont_turnover','dupont_leverage'],
+ growth:['gr_rev_yoy','gr_rev_cagr3','gr_rev_qoq','gr_rev_q_yoy','gr_accel','gr_ebitda_yoy','gr_ebitda_cagr3','gr_ebit_yoy','gr_ebit_cagr3','gr_eps_yoy','gr_eps_cagr3','gr_fcf_yoy','gr_div_yoy'],
+ liquidity:['liq_current','liq_quick','liq_cash','liq_wc_sales'], solvency:['solv_de','solv_netdebt_ebitda','solv_gearing','solv_int_cov','solv_debt_assets','solv_equity_ratio'],
+ efficiency:['eff_asset_turn','eff_dio','eff_dso','eff_dpo','eff_ccc'], cash:['cash_fcf_ni','cash_ocf_ni','cash_capex_sales','cash_capex_da','cash_sbc_sales','cash_accruals'],
+ shareholder:['sh_payout','sh_div_yield','sh_buyback_yield','sh_yield','sh_dilution']};
+const RN={val_pe:['P/E','x'],val_ps:['P/S','x'],val_pb:['P/B','x'],val_pfcf:['P/FCF','x'],val_ev_ebitda:['EV/EBITDA','x'],val_ev_ebit:['EV/EBIT','x'],val_ev_sales:['EV/Sales','x'],val_ev_fcf:['EV/FCF','x'],val_earn_yield:['Earnings yield','p'],val_fcf_yield:['FCF yield','p'],val_graham:['Graham number (fin. ccy)','n'],
+ prof_gross_m:['Gross margin','p'],prof_ebitda_m:['EBITDA margin','p'],prof_op_m:['Operating margin','p'],prof_net_m:['Net margin','p'],prof_fcf_m:['FCF margin','p'],prof_roe:['ROE','p'],prof_roa:['ROA','p'],prof_roic:['ROIC','p'],prof_roce:['ROCE','p'],dupont_margin:['DuPont: net margin','p'],dupont_turnover:['DuPont: asset turnover','x'],dupont_leverage:['DuPont: leverage','x'],
+ gr_rev_yoy:['Revenue growth (1Y)','p'],gr_rev_cagr3:['Revenue CAGR 3Y','p'],gr_rev_qoq:['Revenue growth QoQ','p'],gr_rev_q_yoy:['Revenue growth (quarter YoY)','p'],gr_accel:['Growth acceleration','p'],gr_ebitda_yoy:['EBITDA growth','p'],gr_ebitda_cagr3:['EBITDA CAGR 3Y','p'],gr_ebit_yoy:['EBIT growth','p'],gr_ebit_cagr3:['EBIT CAGR 3Y','p'],gr_eps_yoy:['EPS growth','p'],gr_eps_cagr3:['EPS CAGR 3Y','p'],gr_fcf_yoy:['FCF growth','p'],gr_div_yoy:['Dividend growth','p'],
+ liq_current:['Current ratio','x'],liq_quick:['Quick ratio','x'],liq_cash:['Cash ratio','x'],liq_wc_sales:['Working capital / sales','p'],
+ solv_de:['Debt / equity','x'],solv_netdebt_ebitda:['Net debt / EBITDA','x'],solv_gearing:['Gearing (net debt / equity)','x'],solv_int_cov:['Interest coverage','x'],solv_debt_assets:['Debt / assets','p'],solv_equity_ratio:['Equity ratio','p'],
+ eff_asset_turn:['Asset turnover','x'],eff_dio:['Days inventory (DIO)','d'],eff_dso:['Days receivables (DSO)','d'],eff_dpo:['Days payables (DPO)','d'],eff_ccc:['Cash conversion cycle','d'],
+ cash_fcf_ni:['FCF / net income','x'],cash_ocf_ni:['Operating CF / net income','x'],cash_capex_sales:['Capex / sales','p'],cash_capex_da:['Capex / D&A','x'],cash_sbc_sales:['Stock comp / sales','p'],cash_accruals:['Accruals / assets','p'],
+ sh_payout:['Payout ratio','p'],sh_div_yield:['Dividend yield','p'],sh_buyback_yield:['Buyback yield','p'],sh_yield:['Shareholder yield','p'],sh_dilution:['Share count change','p']};
+const fv=(v,t)=>t==='p'?fmt.pctu(v):t==='x'?fmt.x(v,2):t==='d'?(isN(v)?Math.round(v)+' d':'—'):fmt.n(v);
+/* Sélecteur de société (onglet Fundamentals, demande de Sacha du 3/10/2026) : tableau filtrable comme l'onglet Universe
+   (société, ticker, secteur, industrie, zone, pays, capitalisation, rating, score, détenue) ; clic = analyse ; précédente / suivante dans la liste filtrée */
+const FP={all:null,cur:null,dt:null};
+const fundSub=()=>{const s=$$('.subtabs[data-group=fund] button.on')[0]; return s?s.dataset.s:'analysis'};
+async function fundPicker(){
+  if(FP.all) return;
+  const [C,P]=await Promise.all([load('core'),load('portfolio')]);
+  const w={}; P.positions.forEach(p=>w[p.ticker]=p.weight);
+  FP.all=Object.values(C.fiches).map(f=>({sym:f.sym,name:f.name,sector:f.sector,industry:f.industry,zone:f.zone,country:f.country,mcap_usd:f.mcap_usd,rating:f.rating,score:f.score,port:f.sym in w,w:w[f.sym]||0}));
+  const cols=['name','sym','rating','score','sector','industry','zone','country','mcap_usd','port'];
+  FP.dt=DataTable($('#fBrowse'),{rows:FP.all,cols,visible:cols,id:'fb',rowCls:r=>r.sym===FP.cur?'sel':'',onRow:s=>{if(!s) return; FP.cur=s; FP.dt.redraw(); renderFund(fundSub())}});
+  const step=d=>{const L=FP.dt.current(); if(!L.length) return; const i=L.findIndex(r=>r.sym===FP.cur); const j=i<0?0:Math.min(L.length-1,Math.max(0,i+d)); FP.cur=L[j].sym; FP.dt.redraw(); renderFund(fundSub())};
+  $('#fPrev').onclick=()=>step(-1); $('#fNext').onclick=()=>step(1);
+  $('#fToggle').onclick=()=>{const b=$('#fBrowse'); b.hidden=!b.hidden; $('#fToggle').textContent=b.hidden?'Show list':'Hide list'; $('#fToggle').setAttribute('aria-expanded',String(!b.hidden))};
+  const first=FP.all.filter(f=>f.port).sort((a,b)=>b.w-a.w)[0]; FP.cur=first?first.sym:FP.all[0].sym; FP.dt.redraw();
+}
+function histChart(F){
+  /* Corrigé le 3/10/2026 : les années étaient affichées de la plus récente à la plus ancienne mais les valeurs dans l'ordre chronologique
+     (ex. ASML : le CA 2022 apparaissait sous 2024). On garde l'ordre chronologique des données et on retourne années ET valeurs ensemble ;
+     une année sans aucune valeur est masquée. */
+  const H=F.history||{}; const Y=(H.years||[]).map(y=>y.slice(0,4)); if(!Y.length) return '';
+  const rowsDef=[['ca','Revenue','big'],['resultat_net','Net income','big'],['fcf','Free cash flow','big'],['marge_brute','Gross margin','p'],['marge_op','Operating margin','p'],['marge_nette','Net margin','p'],['roe','ROE','p'],['rotation_actifs','Asset turnover','x'],['dette_fp','Debt / equity','x'],['pe','P/E at year-end','x']];
+  const keep=Y.map((_,i)=>i).filter(i=>rowsDef.some(([k])=>isN((H[k]||[])[i]))).reverse(); if(!keep.length) return '';
+  return `<div class="tframe" style="max-height:none"><table class="dt"><thead><tr><th>${esc(F.fin_ccy)} · fiscal year</th>${keep.map(i=>`<th class="n">${Y[i]}</th>`).join('')}<th>Trend</th></tr></thead><tbody>
+   ${rowsDef.map(([k,l,t])=>{const v=H[k]||[]; if(!v.length) return ''; const tr=(F.trend||{})[k]; return `<tr><td>${l}</td>${keep.map(i=>v[i]).map(x=>`<td class="n">${t==='big'?fmt.big(x):fv(x,t)}</td>`).join('')}<td>${isN(tr)?`<span class="chip ${tr>0.2?'t-pos':tr<-0.2?'t-neg':'t-neu'}">${tr>0.2?'improving':tr<-0.2?'deteriorating':'stable'}</span>`:''}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+async function renderFund(sub){
+  await fundPicker(); const C=await load('core');
+  if(pendingSym&&C.fiches[pendingSym]){FP.cur=pendingSym; pendingSym=null; FP.dt.redraw()}  // lien vers la fiche d'une société précise
+  const sym=FP.cur; const F=C.fiches[sym];
+  if(!F){ $('#fund-analysis').innerHTML=$('#fund-data').innerHTML='<div class="empty">Select a company in the list.</div>'; return }
+  $('#fCur').innerHTML=`${esc(F.name)} <span class="muted" style="font-size:13px;font-weight:400">${esc(sym)} · ${esc(F.sector||'')} · ${esc(F.country||'')}</span> ${chip(F.rating)}`;
+  if(sub==='data'){
+    const prof=Object.entries(F.profile||{}); const rat=Object.entries(F.ratios||{});
+    $('#fund-data').innerHTML=`<div class="card"><div class="fiche-head"><div><div class="lab">${esc(sym)}</div><h2>${esc(F.name)}</h2></div><div>${rel(F.reliability)}</div></div>
+      <p class="note">Every value collected for this company, with its source. Financial-statement amounts are in ${esc(F.fin_ccy)} (reporting currency); prices in ${esc(F.ccy)}.</p></div>
+     <div class="grid g2" style="margin-top:16px"><div class="card"><div class="lab" style="margin-bottom:8px">Yahoo Finance — profile & market data (${prof.length} fields)</div><p class="note" style="margin:0 0 8px">Raw values as published by Yahoo, not used as such: per-share fields (bookValue, trailingEps) and Yahoo's own multiples can be in the quote currency or count one share class only. The model's ratios are on the right.</p><div class="kv">${prof.map(([k,v])=>`<span>${esc(k)}</span><span>${typeof v==='number'?(Math.abs(v)>=1e6?fmt.big(v):fmt.n(v,4)):esc(v??'—')}</span>`).join('')}</div></div>
+     <div class="card"><div class="lab" style="margin-bottom:8px">Computed from financial statements — ${rat.length} ratios</div><div class="kv">${rat.map(([k,v])=>`<span>${esc((RN[k]||[k])[0])}</span><span>${fv(v,(RN[k]||[0,'n'])[1])}</span>`).join('')}</div></div></div>
+     <div class="card" style="margin-top:16px"><div class="lab" style="margin-bottom:8px">Statement history (annual)</div>${histChart(F)}</div>
+     <div class="grid g2" style="margin-top:16px"><div class="card"><div class="lab" style="margin-bottom:8px">Analysts & ownership</div><div class="kv">
+       <span>EPS revision 30 days</span><span>${fmt.pct(F.revisions.rev_30d)}</span><span>EPS revision 90 days</span><span>${fmt.pct(F.revisions.rev_90d)}</span><span>Upgrades / downgrades (30 d)</span><span>${fmt.i(F.revisions.up30)} / ${fmt.i(F.revisions.down30)}</span>
+       <span>Last 4 earnings surprises</span><span>${(F.surprises||[]).map(s=>fmt.n(s,1)+'%').join(' · ')||'—'}</span><span>Insider net buying (6M, % shares)</span><span>${fmt.pct(F.insider_net_pct)}</span><span>Institutional holders change</span><span>${fmt.pct(F.inst_change)}</span>
+       <span>Analyst score now / trend</span><span>${fmt.n(F.reco_now)} / ${fmt.n(F.reco_trend)}</span></div></div>
+       <div class="card"><div class="lab" style="margin-bottom:8px">Macro sensitivities (APT, weekly, 2 years)</div><div class="kv">${F.apt?Object.entries(F.apt).map(([k,v])=>`<span>${{mkt:'Beta to S&P 500',rate:'Per +1 pt of US 10Y',oil:'To Brent',usd:'To US dollar'}[k]}</span><span>${fmt.n(v,3)}</span>`).join(''):'<span>Not available</span><span></span>'}<span>Fit with current regime</span><span>${fmt.sc(F.apt_fit)}/100</span></div></div></div>`;
+    return;
+  }
+  const fam=(k)=>`<div class="card"><div class="fiche-head"><div class="lab">${FAMN[k]}</div><div class="num">${fmt.sc(F.families[k])}<span class="muted">/100 vs sector</span></div></div>
+     <div class="bar" style="margin-block:6px 10px"><i style="width:${isN(F.families[k])?F.families[k]:0}%"></i></div>
+     <div class="kv">${RATIO_GROUPS[k].map(r=>`<span>${(RN[r]||[r])[0]}</span><span>${fv(F.ratios[r],(RN[r]||[0,'n'])[1])}</span>`).join('')}</div></div>`;
+  const PIO_EN={'ROA>0':'Return on assets > 0','CFO>0':'Operating cash flow > 0','ΔROA>0':'Return on assets up','CFO>Résultat net':'Operating cash flow > net income','Levier en baisse':'Long-term debt / assets down','Liquidité en hausse':'Current ratio up','Pas de dilution':'No share dilution','Marge brute en hausse':'Gross margin up','Rotation des actifs en hausse':'Asset turnover up'};
+  const pio=F.filters.piotroski_detail||{};
+  const sec=F.sec||{};
+  $('#fund-analysis').innerHTML=`<div class="card"><div class="fiche-head"><div><div class="lab">${esc(sym)} · ${esc(F.sector||'')} · ${esc(F.industry||'')} · ${esc(F.country||'')}</div><h2>${esc(F.name)}</h2>
+     <div class="mini" style="margin-top:6px"><span>Price <b>${fmt.n(F.price)} ${esc(F.ccy)}</b></span><span>Mkt cap <b>$${fmt.big(F.mcap_usd)}</b></span><span>Fiscal year end <b>${esc(F.fiscal_year_end||'—')}</b></span><span>Ratios score <b>${fmt.sc(F.blocks.ratios)}</b></span></div></div>
+     <div style="text-align:right">${chip(F.rating)} ${rel(F.reliability)}<div style="margin-top:8px"><a href="#" data-goto="reco|lookup|${esc(sym)}">Recommendation →</a></div></div></div></div>
+   <div class="card" style="margin-top:16px"><div class="lab" style="margin-bottom:6px">Price chart — 1 year, 50/200-day MA, supports, resistances, trendlines, stop</div><div class="pc" id="fpc"></div><div class="rsi" id="frsi"></div></div>
+   <div class="sec-title"><h2>Ratios by family</h2><p>Family score = 50% vs sector peers, 25% vs own history, 25% trend</p></div>
+   ${(()=>{const B=F.basis; if(!B) return ''; const lab=(b,e)=>b==='ttm'?`trailing 12 months to ${e} (last 4 quarters)`:b==='ttm_ytd'?`trailing 12 months to ${e} (last fiscal year + quarters since − same quarters a year earlier)`:`fiscal year ended ${e}`;
+     return `<p class="note" style="margin:-4px 0 10px">Basis — income statement: ${esc(lab(B.income,B.income_end))}; cash flow: ${esc(lab(B.cashflow,B.cashflow_end))}; balance sheet: ${esc(B.balance_end||'—')}.${F.pe_basis==='eps_ttm'?' P/E on trailing 12-month EPS (quarterly net income not published by the data source).':''} All income lines share the same period, and so do all cash-flow lines. EBITDA excludes one-off items as classified by the data source (normalized EBITDA); operating income is the reported operating line; net income is as reported. Free cash flow = operating cash flow − capex${(()=>{const A=F.fcf_adj; if(!A) return ''; const p=[]; if(A.interest_paid_cff) p.push(`− interest paid classified in financing (${fmt.big(Math.abs(A.interest_paid_cff))} ${F.fin_ccy})`); if(A.interest_received_cfi) p.push(`+ interest received classified in investing (${fmt.big(A.interest_received_cfi)})`); if(A.dividends_received_cfi) p.push(`+ dividends received classified in investing (${fmt.big(A.dividends_received_cfi)})`); return ' '+esc(p.join(' '))+' — IFRS classification brought in line with US GAAP';})()}.</p>`})()}
+   <div class="grid g4">${['growth','profitability','valuation','cash','solvency','efficiency','shareholder','liquidity'].map(fam).join('')}</div>
+   <div class="sec-title"><h2>Accounting filters</h2><p>Piotroski and Altman block a Buy rating; Beneish is a watch flag only (no effect on the rating)</p></div>
+   <div class="grid g3">
+     <div class="card"><div class="lab">Piotroski F-score</div><div class="score-ring"><b class="${isN(F.filters.piotroski)?(F.filters.piotroski>3?'ok':'ko'):''}">${fmt.i(F.filters.piotroski)}</b><span class="muted">/9 · alert ≤ 3</span></div>
+       <ul class="list" style="font-size:13px">${Object.entries(pio).map(([k,v])=>`<li class="${v?'ok':'ko'}">${v?'✓':'✗'} <span style="color:var(--ink)">${esc(PIO_EN[k]||k)}</span></li>`).join('')}</ul></div>
+     <div class="card"><div class="lab">Altman Z-score</div><div class="score-ring"><b class="${isN(F.filters.altman)?(F.filters.altman>=1.8?'ok':'ko'):''}">${fmt.n(F.filters.altman)}</b><span class="muted">distress zone &lt; 1.8</span></div><p class="note">Bankruptcy risk. Not applicable to banks and insurers.</p></div>
+     <div class="card"><div class="lab">Beneish M-score · watch only</div><div class="score-ring"><b style="${isN(F.filters.beneish)&&F.filters.beneish>-1.78?'color:var(--warn)':''}" class="${isN(F.filters.beneish)&&F.filters.beneish<=-1.78?'ok':''}">${fmt.n(F.filters.beneish)}</b><span class="muted">watch &gt; −1.78</span></div><p class="note">Earnings-manipulation model (8 accounting ratios). ${isN(F.filters.beneish)&&F.filters.beneish>5?'Value not meaningful (revenue too small or data anomaly). ':isN(F.filters.beneish)&&F.filters.beneish>-1.78?'Above the threshold: kept in mind, but it does not lower the rating — fast-growing companies often trip it (sales growth weighs 0.892 × growth index). ':''}Not applicable to banks and insurers.</p></div></div>
+   <div class="sec-title"><h2>Data checks</h2><p>Rule n°1: every figure is verified</p></div>
+   <div class="card"><ul class="list">${(F.checks||[]).map(c=>`<li class="${c.ok?'ok':'ko'}">${c.ok?'✓':'✗'} <span style="color:var(--ink)">${esc(c.test)}</span></li>`).join('')}
+     ${sec.revenue_sec?`<li class="${sec.revenue_ok?'ok':'ko'}">${sec.revenue_ok?'✓':'✗'} <span style="color:var(--ink)">Revenue matches official SEC filing ($${fmt.big(sec.revenue_sec)})</span></li><li class="${sec.net_income_ok?'ok':'ko'}">${sec.net_income_ok?'✓':'✗'} <span style="color:var(--ink)">Net income matches official SEC filing ($${fmt.big(sec.net_income_sec)})</span></li>`:'<li class="muted">No second official source for this company yet (SEC covers US filers).</li>'}
+     ${F.second?`<li class="${F.second.conflict?'ko':(F.second.revenue_ok&&F.second.net_income_ok?'ok':'muted')}">${F.second.conflict?'✗':(F.second.revenue_ok&&F.second.net_income_ok?'✓':'•')} <span style="color:var(--ink)">Second source (${esc(F.second.source)}, ${esc(F.second.checked)}): revenue ${F.second.revenue_ok===true?'matches':F.second.revenue_ok===false?'differs':'n/a'}, net income ${F.second.net_income_ok===true?'matches':F.second.net_income_ok===false?'differs':'n/a'}${F.second.note?' — '+esc(F.second.note):''}</span></li>`:''}
+     ${(F.flags||[]).map(f=>`<li class="flagline">⚠ ${esc(f)}</li>`).join('')}</ul></div>
+   <div class="sec-title"><h2>History</h2><p>${F.semiannual?'Semi-annual reporter: no quarterly statements':'Annual statements'}</p></div><div class="card">${histChart(F)}</div>`;
+  const ch=await load(chartFile(sym)).catch(()=>({})); priceChart($('#fpc'),$('#frsi'),ch[sym],F);
+}
+
+/* ================= PORTFOLIO ================= */
+async function renderPort(){
+  const [P,CORE]=await Promise.all([load('portfolio'),load('core').catch(()=>null)]); const O=P.optimization; const Rt=P.ratios;
+  /* Beneish M-score des lignes détenues : alerte « à surveiller », sans effet sur le rating (décision du 2/10/2026) */
+  const ben=t=>{const f=CORE&&CORE.fiches[t]; if(!f||!f.filters) return null; const b=f.filters.beneish; if(!isN(b)) return null;
+    const fin=['Financial Services','Real Estate'].includes(f.sector); const alert=f.filters.beneish_alert!==undefined?!!f.filters.beneish_alert:(!fin&&b>-1.78);
+    return {b,alert,na:alert&&b>5}};
+  const watchCell=t=>{const x=ben(t); if(!x||!x.alert) return '<td></td>';
+    return x.na?`<td><span class="chip t-neu" title="Beneish M-score ${fmt.n(x.b)}: not meaningful (revenue too small or data anomaly). No effect on the rating.">Beneish n/m</span></td>`
+      :`<td><span class="chip" style="background:var(--warn-soft);color:var(--warn)" title="Beneish M-score ${fmt.n(x.b)} above −1.78 (earnings-manipulation model). Watch only: no effect on the rating; fast-growing companies often trip it.">⚠ Beneish ${fmt.n(x.b)}</span></td>`};
+  const watched=P.positions.map(p=>({p,x:ben(p.ticker)})).filter(o=>o.x&&o.x.alert);
+  const earnCell=t=>{const f=CORE&&CORE.fiches[t]; const c=f&&f.catalysts; return `<td title="${c&&c.earnings_estimated?'Date not confirmed by the company; sources may differ by a day':''}">${c&&c.next_earnings?esc(earnTxt(c)):''}</td>`};
+  const by=k=>{const m={}; P.positions.forEach(p=>{const key=p[k]||(p.type!=='Stock'?p.type:'—'); m[key]=(m[key]||0)+p.weight}); return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const hb=arr=>`<div class="hbars">${arr.map(([k,v])=>`<div class="row"><span>${esc(k)}</span><div class="bar"><i style="width:${v*100/Math.max(...arr.map(x=>x[1]))}%"></i></div><span class="num">${fmt.pctu(v)}</span></div>`).join('')}</div>`;
+  const ratios=[['Sharpe','Sharpe',2],['Sortino','Sortino',2],['Treynor','Treynor','p'],['Alpha Jensen (an.)','Jensen alpha (annual)','p'],['Alpha p-value','Alpha p-value',3],['Information ratio','Information ratio',2],['Tracking error','Tracking error','p'],['M² (Modigliani)','M² (Modigliani)','p'],
+    ['Calmar','Calmar',2],['Sterling','Sterling',2],['Ulcer index','Ulcer index','p'],['Martin (UPI)','Martin ratio',2],['Omega (0%)','Omega',2],['Drawdown max','Max drawdown','p'],['Durée max DD (jours)','Longest drawdown (days)',0],
+    ['VaR 95% hist (1j)','VaR 95% (1 day)','p'],['CVaR 95% (1j)','CVaR 95% (1 day)','p'],['VaR 95% Cornish-Fisher','VaR 95% Cornish-Fisher','p'],['Beta','Beta vs S&P 500',2],['R²','R²',2],['Up capture','Up capture',2],['Down capture','Down capture',2],
+    ['Volatilité','Volatility (annual)','p'],['Skewness','Skewness',2],['Kurtosis','Kurtosis',2],['Taux de jours gagnants','Winning days','p'],['Gain/perte moyen','Avg gain / avg loss',2],['Tail ratio','Tail ratio',2]];
+  const pcols=['name','ticker','type','rating','watch','earn','score','shares_est','price_eur','value_eur','weight','cost_eur','pnl_eur','perf_since_buy','ret_ytd','stop','t1','t2','exit_estimate','rr','conviction','sector','zone','ccy_exposure','trend_w'];
+  const PL={name:'Line',ticker:'Ticker',type:'Type',rating:'Rating',watch:'Watch',earn:'Next earnings',score:'Score',shares_est:'Shares (est.)',price_eur:'Price €',value_eur:'Value €',weight:'Weight',cost_eur:'Cost basis €',pnl_eur:'Unrealised P&L €',perf_since_buy:'Since buy',ret_ytd:'YTD (stock)',stop:'Stop €',t1:'Target 1 €',t2:'Target 2 €',exit_estimate:'Exit estimate €',rr:'Gain/loss',conviction:'Conviction',sector:'Sector',zone:'Zone',ccy_exposure:'Currency',trend_w:'Weekly trend'};
+  const pf=(k,v)=>{switch(k){
+    case 'rating': return `<td>${chip(v)}</td>`; case 'score': return `<td class="n">${fmt.sc(v)}</td>`; case 'shares_est': return `<td class="n">${fmt.n(v,4)}</td>`;
+    case 'price_eur': case 'value_eur': case 'cost_eur': case 'stop': case 't1': case 't2': case 'exit_estimate': return `<td class="n">${fmt.n(v)}</td>`;
+    case 'weight': return `<td class="n">${fmt.pctu(v)}</td>`; case 'pnl_eur': return `<td class="n ${cls(v)}">${fmt.n(v)}</td>`;
+    case 'perf_since_buy': case 'ret_ytd': return `<td class="n ${cls(v)}">${fmt.pct(v)}</td>`; case 'rr': return `<td class="n">${rrf(v)}</td>`;
+    case 'conviction': return `<td>${isN(v)&&v>=0&&v<=3?'●'.repeat(v)+'○'.repeat(3-v):''}</td>`;
+    default: return `<td>${esc(v??'')}</td>`; }};
+  const names=Object.keys(O.portfolios); const PN={current:'Current',equal:'Equal weight',max_sharpe_hist:'Max Sharpe (Markowitz)',min_var:'Min variance',black_litterman:'Black-Litterman'};
+  const TR=P.tr_reported, inv=isN(P.invested_eur)?P.invested_eur:P.total_cost_eur, pnl=P.total_value_eur-inv;
+  const kcard=([a,b,c])=>`<div class="card"><div class="lab">${a}</div><div class="num" style="font-size:22px;margin-top:2px">${b}</div><div class="note">${esc(c)}</div></div>`;
+  const ccol=v=>{const a=Math.min(1,Math.abs(v)); return v>=0?`rgba(43,89,214,${a*0.85})`:`rgba(194,54,46,${a*0.85})`};
+  $('#port-body').innerHTML=`<div style="margin-top:18px">${statusBanner('Pro forma — real transaction history not imported yet',TR?`<b>Real figures</b> — invested (${fmt.eur(inv,0)}, the money you put in), since inception (${fmt.pct(TR.perf_max,2)}) and 1 year (${fmt.pct(TR.perf_1y,2)}) are your account figures as of ${dshort(TR.as_of)}; they stay fixed until the next update. The value is your holdings of ${esc(dshort(P.snapshot_date||''))} revalued every day at the close (${fmt.eur(P.total_value_eur)} vs ${fmt.eur(TR.total_eur)} on the account). <b>Pro forma</b> — the chart, YTD, risk ratios and factor exposures apply today's holdings to past prices: over one year that gives ${fmt.pct(P.perf_1y_proforma)} against ${fmt.pct(TR.perf_1y,2)} for real, because past trades are ignored. They switch to your real performance once your transaction history is imported (planned at the end of the project).`:`Value, amount invested and gain since inception come from your account values of ${esc(P.snapshot_date||'')}, revalued every day at the close. The chart, YTD, risk ratios and factor exposures are <b>pro forma</b>: today's holdings applied to past prices. They switch to your real time-weighted performance once your transaction history is imported (planned at the end of the project).`)}</div>
+   <div class="grid g5k kp2">
+     ${[['Value',fmt.eur(P.total_value_eur),'at the close of '+dshort(P.as_of)],['Invested',fmt.eur(inv,0),'P&L '+(pnl>=0?'+':'')+fmt.eur(pnl)+(isN(P.invested_eur)?' ('+fmt.pct(P.gain_on_invested)+')':'')],
+        TR?['Since inception',fmt.pct(TR.perf_max,2),'as of '+dshort(TR.as_of)]:['Since inception',fmt.pct(P.perf_since_inception_cost),'gain on invested capital'],
+        ...(TR&&isN(TR.perf_1y)?[['1 year',fmt.pct(TR.perf_1y,2),(isN(P.spx_1y)?'S&P 500 '+fmt.pct(P.spx_1y)+' · World '+fmt.pct(P.world_1y):'as of '+dshort(TR.as_of))]]:[]),
+        ['YTD (pro forma)',fmt.pct(P.perf_ytd_proforma),isN(P.spx_ytd)?'S&P 500 '+fmt.pct(P.spx_ytd)+' · World '+fmt.pct(P.world_ytd):'Nasdaq 100 '+fmt.pct(P.ndx_ytd)]].map(kcard).join('')}</div>
+   <div class="grid g4k kp2" style="margin-top:12px">
+     ${[['Sharpe',fmt.n(Rt['Sharpe']),'risk-free '+fmt.pctu(P.rf,2)],['Beta vs S&P 500',fmt.n(Rt['Beta']),'R² '+fmt.n(Rt['R²'])],['Jensen alpha',fmt.pct(Rt['Alpha Jensen (an.)']),'p-value '+fmt.n(Rt['Alpha p-value'],2)+(Rt['Alpha p-value']>0.05?' · not significant':'')],['Max drawdown',fmt.pct(Rt['Drawdown max']),'Calmar '+fmt.n(Rt['Calmar'])]]
+        .map(kcard).join('')}</div>
+   <div class="sec-title"><h2>Positions</h2><p>Shares estimated from your account values of ${esc(dshort(P.snapshot_date||P.as_of))}, valued at the close of ${esc(dshort(P.as_of))}; cost basis = snapshot value / (1 + performance since buy)${isN(P.invested_eur)?` — together ${fmt.eur(P.total_cost_eur,0)}, more than the ${fmt.eur(inv,0)} invested because part of today's lines was bought with reinvested gains`:''}</p></div>
+   <div class="tframe"><table class="dt"><thead><tr>${pcols.map(k=>`<th class="${['name','ticker','type','rating','watch','earn','sector','zone','ccy_exposure','trend_w','conviction'].includes(k)?'':'n'}">${PL[k]}</th>`).join('')}</tr></thead><tbody>
+     ${P.positions.map(p=>`<tr data-sym="${esc(p.ticker)}">${pcols.map(k=>k==='watch'?watchCell(p.ticker):k==='earn'?earnCell(p.ticker):pf(k,p[k])).join('')}</tr>`).join('')}</tbody></table></div>
+   ${watched.length?`<div class="card" style="margin-top:12px;border-left:3px solid var(--warn)"><div class="lab" style="margin-bottom:6px">Accounting watch · Beneish M-score</div><ul class="list">${watched.map(({p,x})=>`<li><b>${esc(p.name)}</b> <span class="muted">${esc(p.ticker)}</span> — ${x.na?`M-score ${fmt.n(x.b)}: not meaningful (revenue too small or data anomaly).`:`M-score ${fmt.n(x.b)}, above the −1.78 threshold.`}</li>`).join('')}</ul>
+     <p class="note" style="margin:6px 0 0">Kept in mind, no effect on the rating: the model flags possible earnings manipulation from 8 accounting ratios, and fast-growing companies often trip it (sales growth alone weighs 0.892 × the growth index). Piotroski and Altman, which do block a Buy, are on each company's Fundamentals page.</p></div>`:''}
+   <div class="grid g4" style="margin-top:22px">${[['Sector','sector'],['Zone','zone'],['Currency exposure','ccy_exposure'],['Instrument','type']].map(([l,k])=>`<div class="card"><div class="lab" style="margin-bottom:8px">${l}</div>${hb(by(k))}</div>`).join('')}</div>
+   <div class="sec-title"><h2>Performance & risk ratios</h2><p>Level 4 · since inception (pro forma) vs the S&amp;P 500 in EUR (iShares Core S&amp;P 500, dividends reinvested) · ${esc(P.ratios_basis||'daily returns')}</p></div>
+   <div class="card"><div class="grid g4" style="gap:10px 22px">${ratios.map(([k,l,t])=>`<div class="kv" style="grid-template-columns:minmax(0,1fr) auto"><span>${l}</span><span>${t==='p'?fmt.pct(Rt[k]):fmt.n(Rt[k],t)}</span></div>`).join('')}</div></div>
+   ${P.factors?(()=>{const FF=P.factors; const fs=['Mkt-RF','SMB','HML','RMW','CMA','Mom'];
+     const cell=b=>b?`<td class="n">${b.beta.toFixed(2)}<div class="muted" style="font-size:11px">t ${b.t.toFixed(1)}</div></td>`:'<td class="n muted">—</td>';
+     return `<div class="sec-title"><h2>Factor exposures</h2><p>Fama-French & Carhart models · ${esc(FF.freq)} · ${esc(FF.start)} → ${esc(FF.end)} (${FF.n_weeks} weeks, returns in ${esc(FF.currency)})</p></div>
+     <div class="tframe"><table class="dt"><thead><tr><th>Model</th><th class="n">Alpha (annual)</th>${fs.map(f=>`<th class="n" title="${esc(FF.labels[f])}">${{'Mkt-RF':'Market','SMB':'Size','HML':'Value','RMW':'Profitability','CMA':'Investment','Mom':'Momentum'}[f]}</th>`).join('')}<th class="n">R²</th></tr></thead><tbody>
+     ${FF.models.map(m=>`<tr><td><b>${esc(m.model)}</b></td><td class="n ${Math.abs(m.alpha_t)>=2?cls(m.alpha_ann):''}">${fmt.pct(m.alpha_ann)}<div class="muted" style="font-size:11px">t ${m.alpha_t.toFixed(2)} · p ${m.alpha_p.toFixed(2)}</div></td>${fs.map(f=>cell(m.betas[f])).join('')}<td class="n">${m.r2.toFixed(2)}</td></tr>`).join('')}</tbody></table></div>
+     <p class="note">Alpha = return not explained by the factors; it is statistically significant only if |t| ≥ 2. Factors: Market = US market minus T-bills; Size = small minus big; Value = high minus low book-to-market; Profitability = robust minus weak; Investment = conservative minus aggressive; Momentum = past winners minus losers. A positive loading means a tilt toward the first group, a negative loading toward the second. Source: ${esc(FF.source)}; factors are published monthly with a lag of 1-2 months.</p>`})():''}
+   <div class="sec-title"><h2>Portfolio construction</h2><p>15% cap per line · Markowitz, equal weight and Black-Litterman (views = rating model)</p></div>
+   <div class="tframe"><table class="dt"><thead><tr><th>Line</th>${names.map(n=>`<th class="n">${PN[n]}</th>`).join('')}<th class="n">Risk contribution</th></tr></thead><tbody>
+     ${O.tickers.map((t,i)=>`<tr><td>${esc(O.names[i])}</td>${names.map(n=>`<td class="n">${fmt.pctu(O.portfolios[n].weights[i])}</td>`).join('')}<td class="n">${fmt.pctu(O.risk_contrib[i])}</td></tr>`).join('')}
+     <tr><td><b>Expected return (BL)</b></td>${names.map(n=>`<td class="n"><b>${fmt.pct(O.portfolios[n].exp_return_bl)}</b></td>`).join('')}<td></td></tr>
+     <tr><td><b>Volatility</b></td>${names.map(n=>`<td class="n">${fmt.pctu(O.portfolios[n].vol)}</td>`).join('')}<td class="n">${fmt.pctu(O.vol_portfolio)}</td></tr>
+     <tr><td><b>Sharpe (BL views)</b></td>${names.map(n=>`<td class="n">${fmt.n(O.portfolios[n].sharpe_bl)}</td>`).join('')}<td></td></tr>
+     <tr><td><b>Sharpe (2-year history)</b></td>${names.map(n=>`<td class="n">${fmt.n(O.portfolios[n].sharpe_hist)}</td>`).join('')}<td></td></tr></tbody></table></div>
+   <p class="note">${esc(O.notes)}</p>
+   <div class="sec-title"><h2>Correlation matrix</h2><p>Weekly returns in EUR, 2 years (weekly data avoids the Europe / US closing-time gap)</p></div>
+   <div class="tframe" style="max-height:none"><table class="heat"><thead><tr><th></th>${O.tickers.map(t=>`<th>${esc(t)}</th>`).join('')}</tr></thead><tbody>
+     ${O.corr.map((r,i)=>`<tr><th style="text-align:right">${esc(O.tickers[i])}</th>${r.map(v=>`<td style="background:${ccol(v)};color:${Math.abs(v)>0.5?'#fff':'var(--ink)'}">${v.toFixed(2)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+   <div class="sec-title"><h2>Data checks</h2><p>Verification of the portfolio figures</p></div>
+   <div class="card"><ul class="list">${P.checks.map(c=>`<li class="${c.ok===true?'ok':c.ok===false?'ko':''}">${c.ok===true?'✓':c.ok===false?'✗':'•'} <span style="color:var(--ink)">${esc(c.test)} ${esc(c.detail||'')}</span></li>`).join('')}</ul>
+     <p class="note">History, YTD and the ratios above are pro forma (current holdings applied to past prices). Importing your transaction history will replace them with the real time-weighted performance.</p></div>`;
+  $$('#port-body tbody tr[data-sym]').forEach(tr=>tr.onclick=()=>{pendingSym=tr.dataset.sym; show('reco','lookup')});
+}
+
+/* ================= FOOTER ================= */
+async function footer(){
+  const m=await load('meta').catch(()=>({counts:{}}));
+  $('#foot').innerHTML=`<div class="grid g3"><div><div class="lab">Data</div><p style="margin:4px 0">Yahoo Finance (prices, statements, estimates), SEC EDGAR (official US filings), FRED — St. Louis Fed (official US macro series), Kenneth R. French Data Library (Fama-French factors), Alpha Vantage & Twelve Data (cross-checks), FT, CNBC and BFM Bourse newsletters.</p></div>
+    <div><div class="lab">Method</div><p style="margin:4px 0">Top-down (macro → sector → company) then portfolio construction, following the SKEMA FMI Portfolio Management course (Reilly & Brown). ${(m.counts.large||0).toLocaleString('en-US')} companies rated, ${m.counts.core||0} in the core universe.</p></div>
+    <div><div class="lab">Disclaimer</div><p style="margin:4px 0">Personal research, not investment advice. Ratings are model outputs; decisions remain with the investor. Last build ${esc(m.generated||'')}.</p></div></div>`;
+}
+
+const RENDER={news:renderNews,fund:renderFund,univ:renderUniv,reco:renderReco,port:renderPort};
+banner().catch(e=>console.error(e)); footer();
+const route=()=>{const h=(location.hash||'').slice(1); const [t,s]=h.split('-'); show(TABS.includes(t)?t:'news',s)};
+window.addEventListener('hashchange',route); route();
+})();
+</script>

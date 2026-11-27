@@ -1,0 +1,97 @@
+"""Contrôles avant publication (règle n°1 du projet : ne jamais publier un chiffre non vérifié).
+Usage : python3 verify.py [run.log]   -> affiche les contrôles, puis « VÉRIFICATION OK » ou « VÉRIFICATION ÉCHEC » (code retour 1)."""
+import json, os, sys, datetime as dt, math
+OUT = '../data/site'
+res = []
+def chk(test, ok, detail=''):
+    res.append((test, bool(ok), detail))
+
+def load(f):
+    try:
+        return json.load(open(f'{OUT}/{f}'))
+    except Exception as e:
+        chk(f'Fichier {f} lisible', False, str(e)[:120]); return None
+
+# 1. journal d'exécution
+if len(sys.argv) > 1 and os.path.exists(sys.argv[1]):
+    log = open(sys.argv[1], errors='ignore').read()
+    chk('Aucune étape en échec', 'ÉCHEC' not in log and 'Traceback' not in log)
+    chk('Pipeline terminé', 'TERMINÉ' in log)
+
+# 2. fichiers et tailles
+need = ['meta.json', 'universe_large.json', 'core.json', 'reco.json', 'portfolio.json', 'markets.json', 'news.json', 'track_record.json'] + [f'charts_{i}.json' for i in range(8)]
+for f in need:
+    p = f'{OUT}/{f}'
+    chk(f'{f} présent (< 15 Mo)', os.path.exists(p) and os.path.getsize(p) < 15e6, f'{os.path.getsize(p)/1e6:.1f} Mo' if os.path.exists(p) else 'absent')
+
+meta, U, core, reco, port, mk = (load(f) for f in ['meta.json', 'universe_large.json', 'core.json', 'reco.json', 'portfolio.json', 'markets.json'])
+today = dt.date.today()
+if meta:
+    c = meta.get('counts', {})
+    chk('Base large ≥ 9 000 sociétés', c.get('large', 0) >= 9000, str(c.get('large')))
+    chk('Univers serré ≥ 300 sociétés', c.get('core', 0) >= 300, str(c.get('core')))
+    pd_ = meta.get('prices_asof') or meta['asof']
+    age = (today - dt.date.fromisoformat(pd_)).days
+    chk('Cours récents (dernière clôture ≤ 5 jours)', age <= 5, f'clôture du {pd_}')
+if reco:
+    d = reco.get('distribution', {}); n = sum(d.values()) or 1
+    chk('Aucun rating > 70 % de la base', max(d.values()) / n < 0.70, json.dumps(d, ensure_ascii=False))
+    chk('Top achats présents', len(reco.get('top_buys', [])) >= 5, str(len(reco.get('top_buys', []))))
+if U:
+    cols = U['cols']; i_p = cols.index('price'); i_s = cols.index('score'); i_sym = cols.index('sym')
+    bad = [r[i_sym] for r in U['rows'] if r[i_p] is not None and (not isinstance(r[i_p], (int, float)) or r[i_p] <= 0 or math.isnan(r[i_p]))]
+    chk('Cours positifs dans toute la base', len(bad) == 0, ', '.join(bad[:5]))
+    sc = [r[i_s] for r in U['rows'] if isinstance(r[i_s], (int, float))]
+    chk('Scores entre 0 et 100', all(0 <= x <= 100 for x in sc), f'{len(sc)} scores')
+    P = {r[i_sym]: r[i_p] for r in U['rows']}
+    print('COURS DE CONTRÔLE (USD, dernière clôture) :', {s: P.get(s) for s in ['NVDA', 'AVGO', 'IBM']})
+if port:
+    pos = port['positions']
+    w = sum(p['weight'] for p in pos)
+    chk('Poids du portefeuille = 100 %', abs(w - 1) < 0.005, f'{w*100:.2f} %')
+    chk('Valeur totale > 0', port['total_value_eur'] > 0, f"{port['total_value_eur']:.2f} €")
+    chk('Valeur = somme des lignes (arrondis < 0,50 €)', abs(sum(p['value_eur'] for p in pos) - port['total_value_eur']) < 0.5)
+    for c in port.get('checks', []):
+        if c.get('ok') is False: chk('Portefeuille : ' + c['test'], False, c.get('detail', ''))
+    chk('Contrôles du portefeuille', not any(c.get('ok') is False for c in port.get('checks', [])))
+if reco:
+    rg = reco.get('regime', {}); nf = sum(1 for i in rg.get('indicators', []) if 'FRED' in (i.get('type') or ''))
+    print('INFO  Séries macro FRED affichées :', nf, '(les séries en échec de contrôle sont écartées automatiquement)')
+    for c in rg.get('checks', []):
+        if c.get('ok') is False: print('INFO  FRED écartée :', c['test'], '—', c.get('detail', ''))
+if port:
+    f = port.get('factors')
+    if f:
+        chk('Régressions Fama-French cohérentes (R² entre 0 et 1, ≥ 52 semaines)', all(0 <= m['r2'] <= 1 for m in f['models']) and f['n_weeks'] >= 52, f"{f['n_weeks']} semaines, jusqu'au {f['end']}")
+    else:
+        print('INFO  Régressions Fama-French non affichées (données indisponibles ou contrôle en échec)')
+T = None
+try: T = json.load(open(f'{OUT}/track.json'))
+except Exception: pass
+if T and meta:
+    pd_ = meta.get('prices_asof') or meta['asof']
+    if T.get('asof') != pd_: print('ATTENTION Track record pas à jour :', T.get('asof'), 'vs cours du', pd_)
+    else:
+        ms = T.get('model_stats', {}).get('long')
+        print('INFO  Track record à jour :', len(T['recos']['open']), 'recos ouvertes,', len(T['recos']['closed']), 'fermées ; portefeuille modèle',
+              (f"{ms['total']*100:+.1f} %" if ms else 'n/a'), 'depuis', T.get('start'))
+try:
+    DA = json.load(open('../data/data_alerts.json')) if os.path.exists('../data/data_alerts.json') else None
+    FC = json.load(open('../data/filled_closes.json')) if os.path.exists('../data/filled_closes.json') else None
+    if FC: print(f"INFO  Clôtures du {FC['expected_session']} absentes chez Yahoo : {FC['stale']} sociétés, {FC['filled']} complétées par la cotation horaire (test du 3/10/2026 sur 96 titres de 9 zones : écart avec la clôture officielle médian 0,11 %, 90 % < 0,43 %, max 1,4 % ; volume recalé, biais nul ; jours fériés non complétés)")
+    if DA: print(f"INFO  Alertes de données ({DA['date']}) : {DA['stale']} comptes anciens, {DA['price_jumps']} sauts de cours > 40 %, {DA['week_over_week']} écarts anormaux sur une semaine ({DA['week_compared']} sociétés comparées) — affichées sur les fiches")
+except Exception: pass
+try:
+    from deep import DEEP_VERSION
+    DR = json.load(open('../data/deep_raw.json')) if os.path.exists('../data/deep_raw.json') else {}
+    ok_v = [d for d in DR.values() if d and not d.get('error') and d.get('version') == DEEP_VERSION]
+    if DR: chk(f'Analyse approfondie calculée avec la méthode en vigueur (v{DEEP_VERSION}) — ≥ 95 % de l’univers serré', len(ok_v) >= 0.95 * len(DR), f'{len(ok_v)}/{len(DR)}')
+except Exception as e: print('ATTENTION contrôle de version de l’analyse approfondie non effectué :', e)
+if mk:
+    chk('Indicateurs de marché ≥ 15', len(mk.get('items', mk) if isinstance(mk, dict) else mk) >= 15)
+
+for t, ok, d in res:
+    print(('OK   ' if ok else 'ÉCHEC'), t, ('— ' + d) if d else '')
+fail = [t for t, ok, _ in res if not ok]
+print('VÉRIFICATION ÉCHEC : ' + ' | '.join(fail) if fail else 'VÉRIFICATION OK')
+sys.exit(1 if fail else 0)

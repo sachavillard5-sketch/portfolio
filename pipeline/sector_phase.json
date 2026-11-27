@@ -1,0 +1,91 @@
+{
+ "scores": {
+  "Expansion (growth up, inflation easing)": {
+   "Technology": 67.3,
+   "Financial Services": 50.5,
+   "Energy": 44.3,
+   "Healthcare": 52.3,
+   "Industrials": 66.4,
+   "Consumer Cyclical": 63.1,
+   "Consumer Defensive": 29.0,
+   "Utilities": 28.4,
+   "Basic Materials": 54.0,
+   "Real Estate": 39.6,
+   "Communication Services": 65.3
+  },
+  "Late expansion / overheating": {
+   "Technology": 51.6,
+   "Financial Services": 63.8,
+   "Energy": 71.6,
+   "Healthcare": 49.4,
+   "Industrials": 65.0,
+   "Consumer Cyclical": 46.0,
+   "Consumer Defensive": 35.1,
+   "Utilities": 38.7,
+   "Basic Materials": 62.0,
+   "Real Estate": 35.0,
+   "Communication Services": 43.3
+  },
+  "Slowdown with inflation pressure (stagflation risk)": {
+   "Technology": 36.9,
+   "Financial Services": 37.8,
+   "Energy": 52.4,
+   "Healthcare": 64.3,
+   "Industrials": 37.8,
+   "Consumer Cyclical": 43.2,
+   "Consumer Defensive": 67.2,
+   "Utilities": 67.6,
+   "Basic Materials": 44.4,
+   "Real Estate": 38.4,
+   "Communication Services": 51.2
+  },
+  "Slowdown / disinflation": {
+   "Technology": 61.3,
+   "Financial Services": 41.1,
+   "Energy": 29.8,
+   "Healthcare": 59.9,
+   "Industrials": 36.2,
+   "Consumer Cyclical": 56.1,
+   "Consumer Defensive": 63.6,
+   "Utilities": 62.0,
+   "Basic Materials": 36.5,
+   "Real Estate": 61.2,
+   "Communication Services": 56.4
+  }
+ },
+ "built": "2026-10-02",
+ "source": "bt_macro.py",
+ "evidence": {
+  "period": [
+   "2003-06-30",
+   "2026-09-30"
+  ],
+  "oos_top4_vs_avg": {
+   "months": 244,
+   "mean_m": -0.0003412296259019419,
+   "ann": -0.004094755510823302,
+   "t": -0.2628504446759735,
+   "hit": 0.48770491803278687
+  },
+  "oos_top_minus_bottom": {
+   "months": 244,
+   "mean_m": 0.0004508896148266496,
+   "ann": 0.0054106753779197955,
+   "t": 0.19151006098876633,
+   "hit": 0.5
+  },
+  "momentum_top4": {
+   "months": 244,
+   "mean_m": 0.00022915173908672927,
+   "ann": 0.0027498208690407513,
+   "t": 0.21489992874352312,
+   "hit": 0.4959016393442623
+  },
+  "phase_months": {
+   "Late expansion / overheating": 110,
+   "Expansion (growth up, inflation easing)": 80,
+   "Slowdown / disinflation": 68,
+   "Slowdown with inflation pressure (stagflation risk)": 22
+  }
+ }
+}
