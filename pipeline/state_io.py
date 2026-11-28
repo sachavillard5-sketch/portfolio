@@ -3,7 +3,7 @@ pour que chaque mise à jour automatique reparte de la précédente (les session
 import json, sys, os, glob
 D='../data'; S='../data/state'
 CODE=['indicators.py','chart_patterns.py','perf_ratios.py','deep.py','rating.py','features.py','build.py','export.py','portfolio.py','portfolio_opt.py',
-      'market_snapshot.py','screen_universe.py','dedup.py','collect_info.py','run.py','state_io.py','scoring.py','rescore.py','verify.py','watchdog.py','second_check.py','macro_fred.py','factors.py','regime.py','bt_macro.py','sector_phase.json','track.py','fxrates.py','datacheck.py','catalysts.py','i18n.py','ffdata.py','bt_topdown.py','topdown.py','netlify_deploy.py','ledger.py']
+      'market_snapshot.py','screen_universe.py','dedup.py','collect_info.py','run.py','state_io.py','scoring.py','rescore.py','verify.py','watchdog.py','second_check.py','macro_fred.py','factors.py','regime.py','bt_macro.py','sector_phase.json','track.py','fxrates.py','datacheck.py','catalysts.py','i18n.py','ffdata.py','bt_topdown.py','topdown.py','netlify_deploy.py','ledger.py','model_b.py']
 def rnd(v):
     if isinstance(v,float): return float(f'{v:.6g}')
     return v
@@ -47,7 +47,7 @@ def paths():
     """Fichiers publiés à relire pour restaurer l'état (les tâches planifiées appellent : python3 state_io.py paths)."""
     import datetime as dt
     st=['state/info_0.json','state/info_1.json','state/deep_cache.json','state/news.json','state/fx_usd.json','state/positions.json',
-        'state/second_source.json','state/ledger.json','state/track_model.json','state/track_recos.json','state/fund_prev.json','state/archive_index.json']+[f'state/track_snap_{y}.json' for y in range(2026,dt.date.today().year+1)]
+        'state/second_source.json','state/ledger.json','state/track_model.json','state/track_recos.json','state/track_model_b.json','state/fund_prev.json','state/archive_index.json']+[f'state/track_{k}_{y}.json' for k in ('snap','snapb') for y in range(2026,dt.date.today().year+1)]
     return st+['data/track_record.json']
 def publishmap(root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))):
     """Correspondance chemin publié -> fichier local pour une mise à jour des données (state/news.json exclu : il appartient aux tâches news)."""

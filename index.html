@@ -827,6 +827,49 @@ async function renderReco(sub){
      <div class="note" style="margin-top:6px">Levels — <b>Strong Buy</b>: score ≥ 80, gain/loss ratio ≥ 3, data verified (A). <b>Buy</b>: score ≥ 65, gain/loss ratio ≥ 2. <b>Hold</b>: score 45-64. <b>Reduce</b>: score below 45 — do not add, trim first if cash is needed (in the 2018-2026 backtest the 30-44 group lagged its region by about 0.3% a month). <b>Sell</b>: price above both our central value and the analyst consensus, or accounting filter alert (Altman / Piotroski). <b>Short</b>: score below 30 with a confirmed downtrend. The score is relative: 50 = universe average.</div></div>`;
   $$('#reco-summary tbody tr[data-sym]').forEach(tr=>tr.onclick=()=>{pendingSym=tr.dataset.sym; show('reco','lookup')});
 }
+/* Version B (28/11/2026) : testée en parallèle du modèle publié, sans effet sur les ratings ; comparaison en conditions réelles */
+function trackB(T,d,plus){
+  const B=T.b; if(!B||!B.dates||!B.dates.length) return '';
+  const st=B.stats||{}, n=B.dates.length, young=n<6, BR=B.by_rating||{}, AR=T.by_rating||{}, H=['1M','3M','6M','12M'], days={'1M':30,'3M':91,'6M':182,'12M':365};
+  const kp=k=>st[k]?fmt.pct(st[k].total,2):'—';
+  const LB=[['long','Model portfolio B (top 20)','#E07A1F'],['A','Current model portfolio (top 10)','#2B59D6'],['short','Short basket B','#C2362E'],['ACWI','World (MSCI ACWI)','#7E93B8'],['UNIV','Our universe (equal weight)','#13804B']];
+  const W=B.weights||{}, R=B.rules||{};
+  const wtxt=['momentum','value','cash','sentiment','macro'].filter(k=>isN(W[k])).map(k=>Math.round(W[k]*100)+'% '+({momentum:'momentum',value:'intrinsic value',cash:'cash quality',sentiment:'sentiment',macro:'macro'}[k])).join(' + ');
+  const row=(x,z)=>`<tr data-sym="${esc(x.sym)}"><td><b>${esc(x.name)}</b> <span class="muted">${esc(x.sym)}</span></td>${z?`<td>${esc(x.zone||'')}</td><td>${esc(x.sector||'')}</td>`:''}<td class="n">${fmt.sc(x.score_b)}</td><td>${chip(x.rating_b)}</td><td class="n">${fmt.sc(x.score_a)}</td><td>${chip(x.rating_a||'Not rated')}</td></tr>`;
+  const tbl=(rows,z)=>`<div class="tframe"><table class="dt" style="width:100%"><thead><tr><th>Stock</th>${z?'<th>Zone</th><th>Sector</th>':''}<th class="n">Score B</th><th>Rating B</th><th class="n">Current score</th><th>Current rating</th></tr></thead><tbody>${rows.map(x=>row(x,z)).join('')||'<tr><td class="muted" colspan="7">—</td></tr>'}</tbody></table></div>`;
+  const mix=k=>{const c={}; B.holdings.long.forEach(x=>{const v=x[k]||'—'; c[v]=(c[v]||0)+1}); return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([v,m])=>`${esc(v)} ${m}`).join(' · ')};
+  const noCoh=H.every(h=>!((BR[h]||{}).cohorts));
+  const icRow=(lab,X)=>`<tr><td>${lab}</td>${H.map(h=>`<td class="n">${X[h]&&isN(X[h].ic_mean)?X[h].ic_mean.toFixed(3):'—'}</td>`).join('')}</tr>`;
+  const exRow=(lab,X,r)=>`<tr><td>${lab}</td>${H.map(h=>{const x=(X[h]||{})[r]; return x?`<td class="n ${cls(x.excess)}">${fmt.pct(x.excess)}</td>`:'<td class="n muted">—</td>'}).join('')}</tr>`;
+  const dist=['Strong Buy','Buy','Hold','Reduce','Sell','Short'].map(r=>`${chip(r)} <span class="num">${fmt.i((B.distribution||{})[r]||0)}</span>`).join(' ');
+  return `<div class="sec-title"><h2>Version B — tested in parallel</h2><p>Since ${d(B.start)} · ratings B reviewed every Friday close (last ${B.last_review?d(B.last_review):'—'}, next ${B.next_review?d(B.next_review):'—'}) · no effect on the ratings shown elsewhere</p></div>
+   ${statusBanner('Live comparison — the published model is unchanged',`Version B follows what held up in the 2014-2026 backtest on point-in-time accounts: <b>score B = ${esc(wtxt)}</b> (intrinsic value from the accounts only, without analyst targets; chart, technical and the other ratio families weigh 0). Ratings B change once a week, a Buy B is kept while its score stays ≥ ${R.buy_keep||58} (entry ≥ ${R.buy_enter||65}), and model portfolio B holds ${R.n_long||20} liquid Buy B stocks, highest score first, kept while they stay in the top ${fmt.pctu(R.keep_pct||0.029,1)} of the universe. Both versions are measured on the same closes, with the same costs and no backfill: after 4 to 8 weeks you choose which one runs the site.`)}
+   <div class="grid g4k"><div class="card"><div class="lab">Model portfolio B · top ${R.n_long||20}</div><div class="num" style="font-size:22px;margin-top:2px">${kp('long')}</div><div class="note">current model ${kp('A')} · world ${kp('ACWI')} · our universe ${kp('UNIV')} (same period)</div></div>
+     <div class="card"><div class="lab">Short basket B · ${R.n_short||5} shorts</div><div class="num" style="font-size:22px;margin-top:2px">${kp('short')}</div><div class="note">positive when the shorted stocks fall</div></div>
+     <div class="card"><div class="lab">Long − short B</div><div class="num" style="font-size:22px;margin-top:2px">${kp('ls')}</div><div class="note">half long, half short</div></div>
+     <div class="card"><div class="lab">Overlap with the current model</div><div class="num" style="font-size:22px;margin-top:2px">${fmt.i(B.n_both)} / ${B.holdings.long.length}</div><div class="note">lines of portfolio B also rated Buy / Strong Buy today</div></div></div>
+   <div class="card" style="margin-top:16px"><div class="fiche-head"><div class="lab">Version B vs current model${young?'':' (base 100)'}</div>${young?'':`<div class="legend" style="color:var(--muted)">${LB.map(([k,l,c])=>`<span><i style="background:${c}"></i>${l}</span>`).join('')}</div>`}</div>
+     ${!young?'<div id="trkChartB" style="height:260px;margin-top:8px"></div>':`<div class="note" style="margin-block:6px 10px">${n<2?`First point on ${d(B.start)} (base 100): returns appear from the next session.`:`Return since ${d(B.start)} — the curves replace these bars after a week of data (around ${plus(B.start,8)}).`}</div>
+       <div class="hbars trk-bars">${(()=>{const L=LB.filter(([k])=>st[k]); const mx=Math.max(1e-4,...L.map(([k])=>Math.abs(st[k].total))); return L.map(([k,l,c])=>{const v=st[k].total, w=Math.abs(v)/mx*50; return `<div class="row"><span>${l}</span><div class="dbar"><i style="${v>=0?'left:50%':'right:50%'};width:${w}%;background:${c}"></i></div><span class="num ${cls(v)}">${fmt.pct(v,2)}</span></div>`}).join('')})()}</div>`}</div>
+   <div class="card" style="margin-top:12px"><div class="lab" style="margin-bottom:8px">Model portfolio B today · ${B.holdings.long.length} lines, equal weight</div>${tbl(B.holdings.long,true)}
+     <p class="note" style="margin:8px 0 0">Zones: ${mix('zone')}. Sectors: ${mix('sector')}. No zone or sector cap: in the backtest, capping sectors at 4 lines cut the gain from +4.6% to +1.0% a year (2014-2019) and from +10.3% to +4.4% (2020-2026).</p></div>
+   <div class="grid g2" style="margin-top:12px"><div class="card"><div class="lab" style="margin-bottom:8px">Your holdings · rating B vs current rating</div>${tbl(B.portfolio||[],false)}</div>
+     <div class="card"><div class="lab" style="margin-bottom:8px">Short basket B today</div>${tbl(B.holdings.short,false)}
+       <div class="lab" style="margin:12px 0 6px">Ratings B across the universe</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${dist}</div></div></div>
+   <div class="card" style="margin-top:12px"><div class="lab" style="margin-bottom:6px">Prediction quality · current model vs version B (same weekly photos)</div>
+     ${noCoh?`<p class="note" style="margin:0">Each Friday the ratings of both versions are photographed together. The first comparison appears around <b>${plus(B.start,30)}</b> (one month of hindsight), then after 3, 6 and 12 months. It will show the rank correlation between each score and the next return (IC) and how Buy ideas did vs the universe.</p>`:
+     `<div class="tframe"><table class="dt" style="width:100%"><thead><tr><th></th>${H.map(h=>`<th class="n">${h}</th>`).join('')}</tr></thead><tbody>${icRow('<b>IC</b> current score',AR)}${icRow('<b>IC</b> score B',BR)}${exRow('Buy vs universe · current',AR,'Buy')}${exRow('Buy vs universe · B',BR,'Buy')}${exRow('Short vs universe · current',AR,'Short')}${exRow('Short vs universe · B',BR,'Short')}</tbody></table></div>
+      <p class="note">${H.map(h=>(BR[h]||{}).cohorts?`${h}: ${BR[h].cohorts} weekly cohorts`:`${h}: first result around ${plus(B.start,days[h])}`).join(' · ')}. Higher IC = better ranking; a good Buy beats the universe, a good Short lags it.</p>`}</div>
+   ${(B.events||[]).length?`<div class="card" style="margin-top:12px"><div class="lab" style="margin-bottom:6px">Rating B changes between two weekly reviews</div><ul class="list">${B.events.map(e=>`<li><b>${d(e.date)}</b> — ${esc(e.sym)}: ${esc(e.from)} → ${esc(e.to)} (${esc(e.why)})</li>`).join('')}</ul></div>`:''}
+   <p class="note" style="margin-top:10px">${esc(B.method)}</p>`;
+}
+function chartB(T){
+  const B=T.b; if(!B||!B.dates||B.dates.length<6||!LC||!$('#trkChartB')) return;
+  const c=LC.createChart($('#trkChartB'),{autoSize:true,localization:{locale:'en-US'},layout:{background:{color:'transparent'},textColor:css('--muted'),fontFamily:'IBM Plex Mono'},grid:{vertLines:{color:'rgba(128,140,160,.12)'},horzLines:{color:'rgba(128,140,160,.12)'}},rightPriceScale:{borderColor:css('--line')},timeScale:{borderColor:css('--line')}});
+  const src=k=>k==='long'||k==='short'?B[k]:(B.ref||{})[k];
+  [['long','#E07A1F'],['A','#2B59D6'],['short','#C2362E'],['ACWI','#7E93B8'],['UNIV','#13804B']].forEach(([k,col])=>{const v=src(k); if(!v) return; const s=c.addLineSeries({color:col,lineWidth:k==='long'?2.5:1.5,priceLineVisible:false,lastValueVisible:k==='long'||k==='A',lineStyle:k==='UNIV'?2:0}); s.setData(B.dates.map((t,i)=>({time:t,value:v[i]})))});
+  c.timeScale().fitContent();
+}
 async function renderTrack(){
   const box=$('#reco-track'); const T=await load('track').catch(()=>null);
   if(!T){ box.innerHTML='<div class="empty" style="margin-top:16px">The track record starts with the next rating update.</div>'; return }
@@ -861,8 +904,9 @@ async function renderTrack(){
      ${RT.map(r=>`<tr><td>${chip(r)}</td>${H.map(h=>cellR(h,r)).join('')}</tr>`).join('')}
      <tr><td><b>IC</b> <span class="muted">score vs next return</span></td>${H.map(h=>`<td class="n">${BR[h]&&isN(BR[h].ic_mean)?BR[h].ic_mean.toFixed(3):'—'}</td>`).join('')}</tr></tbody></table></div>`}
    <p class="note">${noCoh?'':H.map(h=>(BR[h]||{}).cohorts?`${h}: ${BR[h].cohorts} weekly cohorts`:`${h}: first result around ${plus(T.start,days[h])}`).join(' · ')+'. '}A good model shows Strong Buy > Buy > Hold > Reduce and Sell > Short and a positive IC. Reduce and Sell exist since 3 Oct 2026 (one "Reduce / Sell" level before; in earlier snapshots it is counted as Reduce).</p>
-   <div class="grid g2" style="margin-top:6px"><div class="card"><div class="lab" style="margin-bottom:8px">Model portfolio today · long</div><div style="display:flex;gap:6px;flex-wrap:wrap">${T.holdings.long.map(x=>`<span class="chip t-pos" title="${esc(x.sym)}">${esc(x.name)}</span>`).join('')||'<span class="muted">—</span>'}</div></div>
-     <div class="card"><div class="lab" style="margin-bottom:8px">Short basket today</div><div style="display:flex;gap:6px;flex-wrap:wrap">${T.holdings.short.map(x=>`<span class="chip t-neg" title="${esc(x.sym)}">${esc(x.name)}</span>`).join('')||'<span class="muted">—</span>'}</div></div></div>
+   <div class="grid g2" style="margin-top:6px"><div class="card"><div class="lab" style="margin-bottom:8px">Model portfolio today · long</div><div style="display:flex;gap:6px;flex-wrap:wrap">${T.holdings.long.map(x=>`<span class="chip t-pos" title="${esc(x.name)} · ${esc(x.sym)}" style="max-width:100%;overflow:hidden;text-overflow:ellipsis">${esc(x.name)}</span>`).join('')||'<span class="muted">—</span>'}</div></div>
+     <div class="card"><div class="lab" style="margin-bottom:8px">Short basket today</div><div style="display:flex;gap:6px;flex-wrap:wrap">${T.holdings.short.map(x=>`<span class="chip t-neg" title="${esc(x.name)} · ${esc(x.sym)}" style="max-width:100%;overflow:hidden;text-overflow:ellipsis">${esc(x.name)}</span>`).join('')||'<span class="muted">—</span>'}</div></div></div>
+   ${trackB(T,d,plus)}
    <div class="sec-title"><h2>Every recommendation</h2><p>${T.recos.open.length} open · ${T.recos.closed.length} closed</p></div>
    <div class="tframe"><table class="dt"><thead><tr><th>Date</th><th>Stock</th><th>Side</th><th>Rating</th><th class="n">Entry</th><th class="n">Last / exit</th><th class="n">Return (USD)</th><th class="n">World, same period</th><th class="n">Target</th><th class="n">Stop</th><th class="n">Days</th><th>Status</th></tr></thead><tbody>${R.map(rrow).join('')}</tbody></table></div>
    ${(T.model_changes||[]).length?`<div class="card" style="margin-top:12px"><div class="lab" style="margin-bottom:6px">Model changes</div><ul class="list">${T.model_changes.map(c=>`<li><b>${d(c.date)}</b> — ${esc(c.text)}</li>`).join('')}</ul></div>`:''}
@@ -870,6 +914,7 @@ async function renderTrack(){
   $$('#reco-track tbody tr[data-sym]').forEach(tr=>tr.onclick=()=>{pendingSym=tr.dataset.sym; show('reco','lookup')});
   if(!young&&LC){ const c=LC.createChart($('#trkChart'),{autoSize:true,localization:{locale:'en-US'},layout:{background:{color:'transparent'},textColor:css('--muted'),fontFamily:'IBM Plex Mono'},grid:{vertLines:{color:'rgba(128,140,160,.12)'},horzLines:{color:'rgba(128,140,160,.12)'}},rightPriceScale:{borderColor:css('--line')},timeScale:{borderColor:css('--line')}});
     LS.forEach(([k,l,col])=>{ if(!M[k]) return; const s=c.addLineSeries({color:col,lineWidth:k==='long'?2.5:1.5,priceLineVisible:false,lastValueVisible:k==='long',lineStyle:k==='UNIV'?2:0}); s.setData(M.dates.map((t,i)=>({time:t,value:M[k][i]}))) }); c.timeScale().fitContent(); }
+  chartB(T);
 }
 async function renderBacktest(){
   const box=$('#reco-backtest'); const B=await load('backtest').catch(()=>null); const TDB=await load('topdown').catch(()=>null);

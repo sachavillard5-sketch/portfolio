@@ -77,9 +77,10 @@ def snapshots():
             out.append((d, df))
     return sorted(out, key=lambda x: x[0])
 
-def by_rating():
-    """Rendement en dollars de chaque catégorie de rating vs moyenne de l'univers, pour chaque horizon (cohortes hebdomadaires)."""
-    snaps = snapshots(); res = {}
+def by_rating(snaps=None):
+    """Rendement en dollars de chaque catégorie de rating vs moyenne de l'univers, pour chaque horizon (cohortes hebdomadaires).
+    snaps : photos à utiliser (par défaut celles du modèle publié ; model_b.py passe celles de la version B)."""
+    snaps = snapshots() if snaps is None else snaps; res = {}
     for h, days in HORIZONS.items():
         cohorts = []
         for k, (d0, a) in enumerate(snaps):

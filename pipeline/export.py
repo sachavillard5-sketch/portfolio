@@ -136,6 +136,13 @@ if __name__=='__main__':
         lc=[card(s) for s in buys.index]; sc_=[card(s) for s in shorts.index]
         xc=[card(s) for s in El.index[El.rating=='Strong Buy'] if s not in buys.index]
         TRK=track.update(prices_asof,snapdf,fxu,lc,sc_,xc,names=El.longName.to_dict())
+        # Version B (28/11/2026) : calculée en parallèle, affichée dans le track record, sans effet sur les ratings publiés
+        try:
+            import model_b
+            TRK['b']=model_b.update(prices_asof,E,S['RF'],snapdf,fxu,names=El.longName.to_dict(),port_syms=[p['ticker'] for p in port['positions']],
+                                    ratings_a={s:recs[s]['rating'] for s in El.index if s in recs})
+        except Exception as ex:
+            import traceback; traceback.print_exc(); print('ATTENTION version B non mise à jour :',ex)
         dump('track.json',TRK)
     except Exception as ex:
         import traceback; traceback.print_exc(); print('ATTENTION track record non mis à jour :',ex)  # n'empêche pas la publication des ratings

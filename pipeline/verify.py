@@ -75,6 +75,25 @@ if T and meta:
         ms = T.get('model_stats', {}).get('long')
         print('INFO  Track record à jour :', len(T['recos']['open']), 'recos ouvertes,', len(T['recos']['closed']), 'fermées ; portefeuille modèle',
               (f"{ms['total']*100:+.1f} %" if ms else 'n/a'), 'depuis', T.get('start'))
+    # Version B (en parallèle, 28/11/2026) : contrôles de cohérence ; un échec bloque la publication comme le reste
+    Bv = T.get('b')
+    if Bv is None: print('ATTENTION version B absente du track record (voir export.py)')
+    else:
+        import math
+        hl = Bv['holdings']['long']; hs = Bv['holdings']['short']
+        chk('Version B à jour (même clôture que le track record)', Bv.get('asof') == T.get('asof'), f"{Bv.get('asof')} vs {T.get('asof')}")
+        chk('Version B : portefeuille ≤ 20 lignes, short ≤ 5, sans doublon, scores entre 0 et 100',
+            len(hl) <= 20 and len(hs) <= 5 and len({x['sym'] for x in hl}) == len(hl) and all(x['score_b'] is not None and 0 <= x['score_b'] <= 100 for x in hl + hs),
+            f'{len(hl)} long, {len(hs)} short')
+        chk('Version B : lignes long notées Buy / Strong Buy B, shorts notés Short B',
+            all(x['rating_b'] in ('Strong Buy', 'Buy') for x in hl) and all(x['rating_b'] == 'Short' for x in hs))
+        nav = [v for k in ('long', 'short', 'ls') for v in Bv[k]]
+        chk('Version B : valeurs liquidatives finies et positives', nav and all(math.isfinite(v) and v > 0 for v in nav) and len(Bv['dates']) == len(Bv['long']))
+        jumps = [abs(b / a - 1) for a, b in zip(Bv['long'][:-1], Bv['long'][1:])]
+        chk('Version B : aucune variation quotidienne du portefeuille > 15 %', all(j < 0.15 for j in jumps), f"max {max(jumps)*100:.1f} %" if jumps else 'premier point')
+        sb = Bv['stats'].get('long'); sa = Bv['stats'].get('A')
+        print('INFO  Version B :', len(Bv['dates']), 'séances depuis', Bv['start'], '; portefeuille B', (f"{sb['total']*100:+.1f} %" if sb else 'n/a'),
+              'vs modèle actuel', (f"{sa['total']*100:+.1f} %" if sa else 'n/a'), '; revue', Bv.get('last_review'), '; lignes en commun', Bv.get('n_both'))
 try:
     DA = json.load(open('../data/data_alerts.json')) if os.path.exists('../data/data_alerts.json') else None
     FC = json.load(open('../data/filled_closes.json')) if os.path.exists('../data/filled_closes.json') else None

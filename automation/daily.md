@@ -45,4 +45,5 @@ ROOT = absolute path of this repository (`git rev-parse --show-toplevel`). Run t
    published): report the Netlify error in the final message.
 7. Final message, in French, 6 lines max: date of the data, macro phase, rating distribution, portfolio value and YTD, any rating
    change on a portfolio line (compare with the previous entry of data/track_record.json "portfolio"), the track record line
-   printed by verify.py (INFO Track record …), and the Netlify result (OK / skipped / error).
+   printed by verify.py (INFO Track record …), the version B line (INFO Version B …: model portfolio B vs current model,
+   tested in parallel since 27 Nov 2026, no effect on the published ratings), and the Netlify result (OK / skipped / error).
