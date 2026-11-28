@@ -1,28 +1,26 @@
 """Version B du modèle de rating — calculée EN PARALLÈLE du modèle publié, sans aucun effet sur les ratings du site.
 Décision de Sacha du 28/11/2026 (« lance tout ») : comparer les deux versions en conditions réelles pendant 4 à 8 semaines, puis choisir.
 
-Pourquoi : banc de test 2014-2026 sur les comptes SEC point-in-time (research/bt_fund.py, bt_fund_grid.py, bt_b_variants.py,
-bt_b_signals.py ; frais 0,3 %) — dans un portefeuille concentré, le score actuel perd contre l'univers (top 10 : -9,2 %/an puis -1,6 %/an).
-Version 1 (27/11) : momentum + valeur + qualité du cash, top 20 : +4,6 %/an (2014-2019) et +10,3 %/an (2020-2026).
-Version 2 (28/11, en vigueur) : + dilution (variation du nombre d'actions sur 12 mois, bas = mieux) : +7,7 à +9,1 %/an et +22,8 à +24,1 %/an
-  pour un poids de 10 à 15 % ; tous les poids de 5 à 30 % gagnent sur les deux périodes ; avec les gains mensuels plafonnés à +50 % par action,
-  +4,4 / +13,1 %/an (contre +1,6 / +3,3 pour la version 1) ; meilleure que la version 1 neuf années sur treize.
-Écartés (perdent sur au moins une période) : plafonds par secteur, pondération par le risque, filtre de marché, rentabilité, croissance,
-  marge brute / actif, qualité des bénéfices, top 25 ou 30.
+Pourquoi : le score actuel perd contre l'univers dans nos backtests et en réel (portefeuille modèle −20,7 % du 1/10 au 27/11/2026, univers
+−8,3 %). La version B est une alternative plus simple, fondée sur des signaux bien documentés (momentum, valeur, émissions d'actions).
+ATTENTION (28/11/2026, research/bt_survivorship.py) : le backtest US, construit avec les sociétés cotées aujourd'hui, est faussé par le biais
+des survivants ; ses gains apparents (+4,6 / +10,3 %/an, puis +9 / +24 %/an avec la dilution) venaient surtout de ce biais. Une fois corrigé,
+aucune version ne bat l'univers de façon fiable : le choix se fera sur plusieurs mois de résultats RÉELS (décision de Sacha du 28/11/2026,
+sans achat de base de données). Une donnée manquante compte comme moyenne (50) : ignorer un bloc manquant classait sur le seul momentum
+les sociétés sans comptes exploitables, ce qui captait justement ce biais.
 
 Score B = 35 % momentum + 35 % valeur intrinsèque + 12,5 % dilution + 7,5 % qualité du cash + 5 % sentiment + 5 % macro ;
   valeur = DCF + multiples de pairs, SANS l'objectif des analystes (comme dans le backtest : pas d'historique du consensus) ;
   dilution = percentile sectoriel de la variation du nombre d'actions sur 12 mois (shares.py) ; graphique, technique et autres familles
-  de ratios à 0 (toujours affichés sur les fiches). Échelle : moyenne 50, écart-type 15.
+  de ratios à 0 (toujours affichés sur les fiches) ; bloc manquant (valeur, dilution, cash, sentiment) = 50. Échelle : moyenne 50, écart-type 15.
 Rating B : revu une fois par semaine (clôture du vendredi, ou 7 jours après la revue précédente) ; entre deux revues, il ne change
   que sur alerte comptable ou si le score B perd 15 points.
   Strong Buy : score ≥ 80, filtres comptables au vert, données vérifiées (A) · Buy : ≥ 65, conservé tant que ≥ 58 (hystérésis)
   · Hold : 45-64 · Reduce : < 45 · Sell : filtre comptable en alerte (Altman / Piotroski)
   · Short : < 30, tendance baissière jour et semaine, valeur B sous le cours, short interest < 20 % (conservé tant que < 37) — signal
-    d'évitement, pas de vente à découvert (décision du 28/11/2026 : le panier short perd 25 à 30 %/an dans le backtest).
+    d'évitement, pas de vente à découvert (décision du 28/11/2026).
 Portefeuille modèle B : 20 lignes équipondérées parmi les Buy / Strong Buy B liquides (≥ 5,5 M$ échangés par jour), score B
-  décroissant ; une ligne reste tant qu'elle est Buy B et dans le top 2,9 % de l'univers (= top 40 sur ~1 400 sociétés dans le
-  backtest) ; rebalancement à chaque revue hebdomadaire (entre deux revues, une ligne ne sort que si son rating B change : alerte
+  décroissant ; une ligne reste tant qu'elle est Buy B et dans le top 2,9 % de l'univers (équivalent d'un top 40 sur ~1 400 sociétés) ; rebalancement à chaque revue hebdomadaire (entre deux revues, une ligne ne sort que si son rating B change : alerte
   comptable ou chute de 15 points), frais 0,10 % par aller (comme le portefeuille modèle actuel), en dollars.
   Short B : les 5 scores B les plus bas notés Short B, mêmes règles en miroir — suivi pour information, non investi.
 État : ../data/track/model_b.json et snapb_<année>.json (publiés dans state/track_*.json comme le reste du track record)."""
@@ -32,7 +30,7 @@ from rating import row_wavg, block_value, pct_rank
 import track
 
 W_B = {'momentum': .35, 'value': .35, 'dilution': .125, 'cash': .075, 'sentiment': .05, 'macro': .05}
-VERSION = 2               # 1 = 27/11/2026 (sans dilution) ; 2 = 28/11/2026 (avec dilution)
+VERSION = 2               # 1 = 27/11/2026 (sans dilution, blocs manquants ignorés) ; 2 = 28/11/2026 (dilution, blocs manquants = 50)
 RESET_MAX = 5             # changement de version pendant la phase de lancement (≤ 5 séances) : l'historique B repart de zéro
 N_LONG, N_SHORT = 20, 5
 KEEP_PCT = 0.029          # top 40 d'un univers de ~1 380 sociétés (médiane du backtest) -> même règle en centile
@@ -54,7 +52,9 @@ def scores(E, RF):
     dil = pd.Series({s: shares.value(cache.get(s), today) for s in X.index}, dtype=float)
     sdil = pct_rank(dil, False, X['sector'].fillna('Unknown'))      # moins de nouvelles actions = mieux (rachats en tête)
     B = pd.DataFrame({'momentum': X.b_momentum, 'value': vb, 'dilution': sdil, 'cash': X.f_cash, 'sentiment': X.b_sentiment, 'macro': X.b_macro})
-    raw, cov = row_wavg(B, W_B)
+    cov = B.notna().mul(pd.Series(W_B)).sum(axis=1) / sum(W_B.values())   # part du score fondée sur des données réelles
+    for c in ('value', 'dilution', 'cash', 'sentiment'): B[c] = B[c].fillna(50.0)   # manquant = moyenne (pas d'avantage aux sociétés sans données)
+    raw, _ = row_wavg(B, W_B)
     raw = raw.where(B.momentum.notna())
     z = (raw - raw.mean()) / raw.std()
     out = pd.DataFrame({'score_b': (50 + 15 * z).clip(0, 100), 'value_b': vb, 'exp_ret_b': exp_ret, 'cov_b': cov, 'dilution': dil, 'dilution_pct': sdil})
@@ -277,7 +277,7 @@ def export(ST, X, sc, names, port_syms, ratings_a):
                        'Model portfolio B: 20 equal-weight Buy B stocks trading at least $5.5M a day, highest score first; a line stays while it is '
                        'Buy B and in the top 2.9% of the universe; rebalanced weekly (in between, a line leaves only if its rating B changes), 0.10% '
                        'cost per trade, in US dollars. Short B: the 5 lowest Short B scores, same rules mirrored, tracked for information only. '
-                       'Backtest 2014-2026 on point-in-time SEC accounts (US, 0.3% costs): with share dilution weighing 10-15%, top 20 beat the universe '
-                       'by about 8-9% a year in 2014-2019 and 23-24% a year in 2020-2026 (4.4% and 13.1% with each stock\'s monthly gain capped at 50%); '
-                       'every dilution weight from 5% to 30% won in both periods. Version 2 (with dilution) since 28 Nov 2026. '
+                       'A missing block (no usable accounts, no share history) counts as average (50), so stocks without data get no edge. '
+                       'Why a live test: our US backtest uses the companies listed today, so the failures of 2014-2026 are missing (survivorship bias); '
+                       'it flattered version B and cannot decide. The choice will be made on several months of live results. Version 2 since 28 Nov 2026. '
                        'Live record since ' + ST['start'] + ' (no backfill).')}
