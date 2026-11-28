@@ -40,7 +40,9 @@ ROOT = absolute path of this repository (`git rev-parse --show-toplevel`). Run t
 6b. Copy the site to Netlify, only after step 6 succeeded. Bash:
    `cd ROOT/pipeline && NETLIFY_TOKEN=proxy-injected DEPLOY_TITLE="Daily data update" python3 netlify_deploy.py fd54d8a5-747e-4a54-be2c-6d1954a39536 ../index.html --dir ../data/site --exclude news.json`
    The real Netlify key is added by the network proxy of the "portfolio" environment: never ask for it, never write a key anywhere.
-   It must print a line starting with "Netlify OK" or "Netlify : rien à envoyer". On a 401/403, report "clé Netlify refusée".
+   It must print a line starting with "Netlify OK" or "Netlify : rien à envoyer". If it prints "Account credit usage exceeded", do not
+   retry: report "crédits Netlify du mois épuisés — copie Netlify non mise à jour" (the free plan allows about 20 deploys a month).
+   On another 401/403, report "clé Netlify refusée".
    On another error, retry once; if it still fails, do not block and change nothing else (the claude.ai site is already
    published): report the Netlify error in the final message.
 7. Final message, in French, 6 lines max: date of the data, macro phase, rating distribution, portfolio value and YTD, any rating

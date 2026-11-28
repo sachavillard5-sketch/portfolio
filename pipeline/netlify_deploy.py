@@ -56,7 +56,9 @@ def deploy(site, files, title=''):
     changed = [k for k, v in files.items() if online.get(k) != sha1(v)]
     if not changed:
         print(f'Netlify : rien à envoyer (site déjà à jour) — {url}'); return url
-    d = s.post(f'{API}/sites/{site}/deploys', json={'files': digest, 'title': title or 'Mise à jour automatique'}); d.raise_for_status(); d = d.json()
+    d = s.post(f'{API}/sites/{site}/deploys', json={'files': digest, 'title': title or 'Mise à jour automatique'})
+    if not d.ok: sys.exit(f'ÉCHEC Netlify : création du déploiement refusée (HTTP {d.status_code}) — réponse : {d.text[:300]}')
+    d = d.json()
     need = set(d.get('required') or []); by_sha = {}
     for k, v in files.items(): by_sha.setdefault(sha1(v), (k, v))
     for h in need:
