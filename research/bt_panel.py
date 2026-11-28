@@ -10,7 +10,7 @@ from features import price_features
 OUT = '../data/research'
 KEEP = ['mom12_1', 'mom6_1', 'mom_riskadj', 'dist_52wh', 'ret_1m', 'vol_1y', 'cvar95', 'atr', 'rsi', 'above_sma200',
         'g_mtf', 'g_pattern', 'g_sr', 'g_channel', 'g_div', 'tech_score', 'trend_d', 'trend_w', 'trend_m']
-DATES = pd.date_range('2018-01-31', '2026-10-31', freq='ME')
+DATES = pd.date_range(os.environ.get('PANEL_START', '2018-01-31'), '2026-10-31', freq='ME')
 
 def one(args):
     sym, d = args
@@ -30,11 +30,12 @@ def one(args):
     return rows
 
 if __name__ == '__main__':
-    P = pd.read_pickle(f'{OUT}/prices.pkl')
+    src = sys.argv[1] if len(sys.argv) > 1 else 'prices.pkl'; dst = sys.argv[2] if len(sys.argv) > 2 else 'panel_price.pkl'
+    P = pd.read_pickle(f'{OUT}/{src}')
     t = time.time(); rows = []
     with ProcessPoolExecutor(4) as ex:
         for i, r in enumerate(ex.map(one, P.items(), chunksize=4)):
             rows += r
             if i % 100 == 0: print(f'{i}/{len(P)} actions — {len(rows)} lignes — {time.time() - t:.0f} s', flush=True)
-    pd.DataFrame(rows).to_pickle(f'{OUT}/panel_price.pkl')
+    pd.DataFrame(rows).to_pickle(f'{OUT}/{dst}')
     print('TERMINÉ', len(rows), f'{time.time() - t:.0f} s')
