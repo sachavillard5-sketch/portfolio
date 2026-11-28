@@ -5,7 +5,7 @@ eligible), the fiches of the new companies, a full deep analysis of the tight un
 of the non-US Strong Buy candidates.
 
 Context, ROOT, project rule n°1 and the reference site: see automation/daily.md (same site, same artifact url
-https://claude.ai/artifact/AqdzhVbPMrvdY54EjpsXpx, same Netlify site). No user interaction: decide alone, report at the end.
+https://claude.ai/artifact/AqdzhVbPMrvdY54EjpsXpx). No user interaction: decide alone, report at the end.
 
 1-2. Setup and restore the state exactly as steps 1 and 2 of automation/daily.md.
 3. Run, detached: `cd ROOT/pipeline && (setsid nohup python3 run.py weekly > run.log 2>&1 &)`, then wait for "TERMINÉ" in run.log as
@@ -20,7 +20,6 @@ https://claude.ai/artifact/AqdzhVbPMrvdY54EjpsXpx, same Netlify site). No user i
    second source; amounts in units of the reporting currency, e.g. 98681000000). Never invent a figure: if the page cannot be read,
    skip the company. If at least one company was added: `python3 rescore.py && python3 export.py && python3 verify.py run.log`
    (must end with "VÉRIFICATION OK").
-6. Save the state, publish and copy to Netlify exactly as steps 5, 6 and 6b of automation/daily.md, with
-   DEPLOY_TITLE="Weekly rebuild".
+6. Save the state and publish exactly as steps 5 and 6 of automation/daily.md.
 7. Final message, in French, 6 lines max: date of the data, number of new companies, macro phase, rating distribution, portfolio
-   value and YTD, second-source checks done (confirmed / conflicts), and the Netlify result (OK / skipped / error).
+   value and YTD, second-source checks done (confirmed / conflicts).

@@ -3,8 +3,8 @@
 Schedule: Saturday, 09:05 (Dubai). Covers the week that just ended, Monday to Friday.
 
 You maintain "Sacha's Portfolio", Sacha Villard's website, published as the claude.ai Artifact
-https://claude.ai/artifact/AqdzhVbPMrvdY54EjpsXpx (its published files hold the data and the state) and copied to Netlify,
-Sacha's public address https://sacha-villard-portfolio.netlify.app (step 6b). The code is this repository.
+https://claude.ai/artifact/AqdzhVbPMrvdY54EjpsXpx (its published files hold the data and the state).
+The code is this repository.
 Project rule n°1: every figure is verified; never publish anything that failed a check. Write in English AND French.
 ROOT = absolute path of this repository (`git rev-parse --show-toplevel`).
 
@@ -38,10 +38,5 @@ TASK: weekly News summary (the week that just ended, Monday to Friday).
    "ROOT/data/news.json"} (absolute paths; all other published files are kept). If the publish is refused because the artifact
    must be read first, do an Artifact read with only the url, then publish again. On a version conflict, re-read state/news.json,
    merge and publish again.
-6b. Copy the update to Netlify, only after step 6 succeeded (only news.json changes; the rest of the Netlify site is kept):
-   `cd ROOT/pipeline && NETLIFY_TOKEN=proxy-injected DEPLOY_TITLE="Weekly news summary" python3 netlify_deploy.py fd54d8a5-747e-4a54-be2c-6d1954a39536 ../index.html data/news.json=ROOT/data/news.json`
-   The real Netlify key is added by the network proxy of the "portfolio" environment: never ask for it, never write a key anywhere.
-   It must print a line starting with "Netlify OK" or "Netlify : rien à envoyer". If it fails, retry once; if it still fails, do
-   not block (the claude.ai site is already published) and mention it in the final message.
 7. Final message: 3 lines in French — the week in three points, with the portfolio's weekly performance vs the S&P 500 and the
-   MSCI World — plus one line with the Netlify result (OK / skipped / error).
+   MSCI World.

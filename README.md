@@ -3,15 +3,15 @@
 Site qui note chaque jour environ 10 000 actions cotées dans le monde, en tire des recommandations et suit le portefeuille
 réel de Sacha face au S&P 500 et au MSCI World.
 
-- Site de référence (claude.ai) : https://claude.ai/artifact/AqdzhVbPMrvdY54EjpsXpx
-- Copie publique (Netlify) : https://sacha-villard-portfolio.netlify.app
+- Site (claude.ai, lien partageable) : https://claude.ai/artifact/AqdzhVbPMrvdY54EjpsXpx
+  (la copie Netlify n'est plus mise à jour depuis le 28/11/2026 : crédits gratuits insuffisants ; `pipeline/netlify_deploy.py` est gardé si besoin)
 
 ## Contenu du dépôt
 
 | Dossier / fichier | Rôle |
 |---|---|
 | `index.html` | la page du site (onglets News, Fundamentals, Universe, Recommendations, Portfolio) |
-| `pipeline/` | le programme Python de mise à jour : collecte, calculs, contrôles, export, envoi sur Netlify |
+| `pipeline/` | le programme Python de mise à jour : collecte, calculs, contrôles, export |
 | `pipeline/rating.py`, `pipeline/scoring.py` | **le moteur de rating** (poids des blocs, filtres, objectifs, stops, règles des ratings) |
 | `automation/` | les instructions suivies par les 5 tâches planifiées, et `setup.sh` qui prépare une session |
 
@@ -29,12 +29,11 @@ publiés du site claude.ai. Chaque tâche les restaure, fait sa mise à jour, co
 | Samedi | 9h05 | synthèse de la semaine | `automation/news_weekly.md` |
 
 Les tâches tournent dans l'environnement Claude Code « portfolio », qui autorise les sources de données (Yahoo Finance, FRED,
-SEC, Kenneth French, Shiller, BFM Bourse, stockanalysis.com) et Netlify.
+SEC, Kenneth French, Shiller, BFM Bourse, stockanalysis.com).
 
 ## Réglages qui ne sont pas dans le code
 
-- **Clé Netlify** : enregistrée comme « network secret » de l'environnement « portfolio » pour `api.netlify.com`. Le proxy
-  l'ajoute aux envois ; elle n'est écrite ni dans le code, ni dans les tâches.
+- **Clé Netlify** (plus utilisée) : « network secret » de l'environnement « portfolio » pour `api.netlify.com`, jamais écrite dans le code.
 - **Contact SEC** : la SEC exige un nom et un e-mail dans les requêtes. Ils sont lus dans la variable d'environnement
   `SEC_USER_AGENT` (ex. `Prénom Nom adresse@exemple.com`), à régler dans l'environnement « portfolio ». Sans elle, le
   recoupement SEC des sociétés américaines est sauté.
