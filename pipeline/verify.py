@@ -91,9 +91,12 @@ if T and meta:
         chk('Version B : valeurs liquidatives finies et positives', nav and all(math.isfinite(v) and v > 0 for v in nav) and len(Bv['dates']) == len(Bv['long']))
         jumps = [abs(b / a - 1) for a, b in zip(Bv['long'][:-1], Bv['long'][1:])]
         chk('Version B : aucune variation quotidienne du portefeuille > 15 %', all(j < 0.15 for j in jumps), f"max {max(jumps)*100:.1f} %" if jumps else 'premier point')
+        cv = (Bv.get('coverage') or {}).get('dilution')
+        if cv is not None and cv < 0.6: print(f'ATTENTION version B : dilution connue pour {cv:.0%} des sociétés seulement (shares.py) — score B calculé sans elle pour les autres')
         sb = Bv['stats'].get('long'); sa = Bv['stats'].get('A')
         print('INFO  Version B :', len(Bv['dates']), 'séances depuis', Bv['start'], '; portefeuille B', (f"{sb['total']*100:+.1f} %" if sb else 'n/a'),
-              'vs modèle actuel', (f"{sa['total']*100:+.1f} %" if sa else 'n/a'), '; revue', Bv.get('last_review'), '; lignes en commun', Bv.get('n_both'))
+              'vs modèle actuel', (f"{sa['total']*100:+.1f} %" if sa else 'n/a'), '; revue', Bv.get('last_review'), '; lignes en commun', Bv.get('n_both'),
+              '; version', Bv.get('version'), '; dilution connue', (f"{cv:.0%}" if cv is not None else 'n/a'))
 try:
     DA = json.load(open('../data/data_alerts.json')) if os.path.exists('../data/data_alerts.json') else None
     FC = json.load(open('../data/filled_closes.json')) if os.path.exists('../data/filled_closes.json') else None

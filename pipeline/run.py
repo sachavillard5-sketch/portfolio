@@ -52,6 +52,8 @@ if os.path.exists(tmp):
     print(f'fiches rafraîchies {n}, dont {part} partielles complétées par la version précédente',flush=True)
 with open(f'{D}/universe_info.jsonl','w') as f:
     for r in seen.values(): f.write(json.dumps(r,default=str)+'\n')
+# Nombre d'actions sur 12 mois (dilution, version B du 28/11/2026) : même tranche que les fiches ; un échec n'arrête rien (ancienne valeur gardée)
+sh('python3 shares.py',timeout=2700,fatal=False)
 sh('python3 market_snapshot.py',timeout=900)
 sh('python3 portfolio.py',timeout=900)
 env='MODE=full' if mode=='weekly' else 'MODE=daily'
