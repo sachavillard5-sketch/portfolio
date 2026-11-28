@@ -5,11 +5,19 @@ from perf_ratios import perf
 P=json.load(open('positions.json'))
 import os
 LG=json.load(open('ledger.json')) if os.path.exists('ledger.json') else None   # historique réel du compte (ledger.py), depuis le 27/11/2026
-def real_figures(LG,px,eurusd,hist_index,tot):
+def real_figures(LG,px,eurusd,hist_index,tot,peur=None):
     """Performance réelle à partir du registre des opérations (décision de Sacha du 27/11/2026) : TWR depuis l'origine / 1 an / YTD,
     TRI, argent investi net (versements - paiements carte). Retourne (indice TWR aux dates de cotation, champs, contrôles)."""
     import ledger
-    end=hist_index[-1]; R=ledger.replay(LG,end=end); chk=[]
+    end=hist_index[-1]; chk=[]
+    # cours de l'historique : ceux du pipeline pour les lignes actuelles (clôtures manquantes chez Yahoo complétées par la cotation horaire,
+    # EUR/USD officiel), ceux de ledger.eur_prices pour les lignes passées (correction du 28/11/2026 : sans cela, le dernier jour manquait)
+    PL=ledger.eur_prices(LG['instruments'],pd.Timestamp(LG['trades'][0][0])-pd.Timedelta(days=7),end)
+    if peur is not None:
+        for t in peur.columns:
+            s_=peur[t].dropna(); s_=s_.reindex(PL.index.union(s_.index)).ffill().reindex(PL.index)
+            PL[t]=s_.combine_first(PL[t]) if t in PL else s_
+    R=ledger.replay(LG,P=PL,end=end)
     twr=R['twr']; t0=pd.Timestamp(LG['trades'][0][0]); idx=hist_index[hist_index>=t0]
     ti=twr.reindex(twr.index.union(idx)).ffill().reindex(idx)
     # point de départ = dernière séance avant le premier ordre, indice 1 : « depuis l'origine » du graphique = TWR depuis l'origine
@@ -94,7 +102,7 @@ def run(today=None):
     real=None
     if LG:
         # Historique réel : indice de performance pondérée dans le temps (TWR), ramené à la valeur du jour ; ratios et YTD calculés dessus
-        ti,real,realchk=real_figures(LG,px,eurusd,peur.index,tot)
+        ti,real,realchk=real_figures(LG,px,eurusd,peur.index,tot,peur)
         hist=(ti/ti.iloc[-1]*tot).dropna()
     def rebased(t):
         s=px[t].ffill().reindex(hist.index).ffill(); return s/s.iloc[0]*hist.iloc[0]
@@ -108,10 +116,18 @@ def run(today=None):
     bench_chk=[]
     for etf,ref,nm in [('SXR8.DE',px['^SP500TR']/eurusd,'S&P 500'),('EUNL.DE',px['URTH']/eurusd,'MSCI World')]:
         try:
-            a=px[etf].dropna(); b_=ref.dropna(); d1_=min(a.index[-2],b_.index[-2]); d0_=d1_-pd.DateOffset(years=1)
-            ra=float(a[a.index<=d1_].iloc[-1]/a[a.index>=d0_].iloc[0]-1); rb=float(b_[b_.index<=d1_].iloc[-1]/b_[b_.index>=d0_].iloc[0]-1)
-            bench_chk.append({'test':f'Benchmark {nm} ({etf}) vs indice','ok':bool(abs(ra-rb)<0.02),
-                              'detail':f"1 an au {d1_.date()} : {ra*100:+.2f} % pour l'ETF vs {rb*100:+.2f} % pour la référence convertie en euros (écart {abs(ra-rb)*100:.2f} pt)"})
+            # Écart médian sur les 10 dernières fenêtres d'un an (corrigé le 28/11/2026) : sur une seule fenêtre, le décalage des clôtures
+            # (Xetra 17h30, New York 22h) fait varier l'écart de -2 à +2 pt d'un jour à l'autre, en même temps sur les deux ETF (bruit) ;
+            # une vraie erreur (mauvais ETF, dividendes manquants) donne un écart durable, que la médiane garde
+            a=px[etf].dropna(); b_=ref.dropna(); common=a.index.intersection(b_.index); ends=common[-11:-1]   # jusqu'à la veille
+            gaps=[]
+            for d1_ in ends:
+                d0_=d1_-pd.DateOffset(years=1)
+                ra=float(a[a.index<=d1_].iloc[-1]/a[a.index>=d0_].iloc[0]-1); rb=float(b_[b_.index<=d1_].iloc[-1]/b_[b_.index>=d0_].iloc[0]-1)
+                gaps.append(ra-rb)
+            med=float(np.median(gaps))
+            bench_chk.append({'test':f'Benchmark {nm} ({etf}) vs indice','ok':bool(abs(med)<0.02),
+                              'detail':f"1 an au {ends[-1].date()} : {ra*100:+.2f} % pour l'ETF vs {rb*100:+.2f} % pour la référence convertie en euros ; écart médian sur les 10 dernières séances {med*100:+.2f} pt (de {min(gaps)*100:+.2f} à {max(gaps)*100:+.2f} pt selon le jour)"})
         except Exception as e: bench_chk.append({'test':f'Benchmark {nm}','ok':None,'detail':'contrôle indisponible'})
     rf=float(px['^IRX'].dropna().iloc[-1])/100
     r=hist.pct_change().dropna(); b=px['SXR8.DE'].ffill().reindex(hist.index).pct_change().dropna()

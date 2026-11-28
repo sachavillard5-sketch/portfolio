@@ -68,6 +68,8 @@ CHK_RX = [
     (r'^Benchmark (.+) \((\S+)\) vs indice$', lambda m: f'Benchmark {m[1]} ({m[2]}) vs index'),
     (r'^1 an au (\S+) : (\S+) % pour l\'ETF vs (\S+) % pour la référence convertie en euros \(écart (\S+) pt\)$',
      lambda m: f'1 year to {m[1]}: {m[2]}% for the ETF vs {m[3]}% for the reference converted to euros (gap {m[4]} pt)'),
+    (r'^1 an au (\S+) : (\S+) % pour l\'ETF vs (\S+) % pour la référence convertie en euros ; écart médian sur les 10 dernières séances (\S+) pt \(de (\S+) à (\S+) pt selon le jour\)$',
+     lambda m: f'1 year to {m[1]}: {m[2]}% for the ETF vs {m[3]}% for the reference converted to euros; median gap over the last 10 sessions {m[4]} pt (from {m[5]} to {m[6]} pt depending on the day)'),
 ]
 def en_check(c):
     """{'test','ok','detail'} -> même dictionnaire en anglais."""
