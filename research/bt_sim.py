@@ -13,7 +13,10 @@ H = pd.DataFrame({s: d.High for s, d in PR.items()}).reindex(C.index)
 L = pd.DataFrame({s: d.Low for s, d in PR.items()}).reindex(C.index)
 C = C[C.index >= '2017-01-01']; H = H.reindex(C.index); L = L.reindex(C.index)
 Cf = C.ffill(limit=5)
-ret = Cf.pct_change(fill_method=None).clip(-0.5, 1.0)
+# rendements mesurés en euros (scores en devise locale, comme en production)
+from bt_fx import to_eur
+Ce = to_eur(Cf, S['ccy'])
+ret = Ce.pct_change(fill_method=None).clip(-0.5, 1.0)
 # --- caractéristiques quotidiennes (mêmes définitions que features.price_features)
 m12 = Cf.shift(21) / Cf.shift(252) - 1; m6 = Cf.shift(21) / Cf.shift(126) - 1
 vol = ret.rolling(252, min_periods=200).std() * np.sqrt(252); radj = m12 / vol
@@ -89,7 +92,9 @@ def simulate(SC, enter=65, exit_=65, cadence='daily', stop='none', start='2018-0
     e, u = pd.Series(eq, index=idx), pd.Series(uni, index=idx)
     yrs = (idx[-1] - idx[0]).days / 365.25
     ex = (e.pct_change() - u.pct_change()).dropna()
+    dd = float((e / e.cummax() - 1).min()); du = float((u / u.cummax() - 1).min())
     return {'excess_ann': round(float((e.iloc[-1] / u.iloc[-1]) ** (1 / yrs) - 1), 4), 'ir': round(float(ex.mean() / ex.std() * np.sqrt(252)), 2),
+            'ret_ann': round(float(e.iloc[-1] ** (1 / yrs) - 1), 4), 'maxdd': round(dd, 4), 'maxdd_universe': round(du, 4),
             'trades_per_year': round(trades / yrs), 'avg_hold_days': round(float(np.mean(holds)) if holds else 0, 1), 'stops_per_year': round(stops / yrs),
             'avg_names': round(float(np.mean(nn)), 1)}
 
@@ -105,6 +110,8 @@ if __name__ == '__main__':
                 ('G hebdo, 65/58, stop 4 ATR', dict(enter=65, exit_=58, cadence='weekly', stop='atr4')),
                 ('H hebdo, 65/58, sans stop', dict(enter=65, exit_=58, cadence='weekly', stop='none')),
                 ('I quotidien, 65/58, stop 3 ATR', dict(enter=65, exit_=58, cadence='daily', stop='atr3'))]
+    if len(sys.argv) > 1 and sys.argv[1] == 'dd':
+        SC = {'current': SC['current']}; variants = [v for v in variants if v[0][0] in 'ACDGH']
     for sname, sc in SC.items():
         for vname, kw in variants:
             res = {p: simulate(sc, **kw, start=a, end=b) for p, (a, b) in {'2018-2021': ('2018-07-01', '2021-12-31'), '2022-2026': ('2022-01-01', '2026-11-30')}.items()}
@@ -112,5 +119,8 @@ if __name__ == '__main__':
             a, b = res['2018-2021'], res['2022-2026']
             print(f"{sname:9s} {vname:38s} | 18-21 excès {a['excess_ann']*100:+5.1f}%/an IR {a['ir']:+.2f} trades/an {a['trades_per_year']:5d} durée {a['avg_hold_days']:5.1f} j stops/an {a['stops_per_year']:4d}"
                   f" | 22-26 excès {b['excess_ann']*100:+5.1f}%/an IR {b['ir']:+.2f} trades/an {b['trades_per_year']:5d} durée {b['avg_hold_days']:5.1f} j stops/an {b['stops_per_year']:4d}", flush=True)
-    json.dump(out, open(f'{R}/sim.json', 'w'), indent=1)
+    if len(sys.argv) > 1 and sys.argv[1] == 'dd':
+        for k, v in out.items():
+            print(k, {p: (f"{x['ret_ann']*100:+.1f}%/an, perte max {x['maxdd']*100:.1f}% (univers {x['maxdd_universe']*100:.1f}%)") for p, x in v.items()})
+    json.dump(out, open(f'{R}/sim' + ('_dd' if len(sys.argv) > 1 else '') + '.json', 'w'), indent=1)
     print('TERMINÉ')

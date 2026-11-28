@@ -12,6 +12,10 @@ S = json.load(open(f'{R}/sample.json'))
 P = pd.read_pickle(f'{R}/panel_price.pkl')
 P['sector'] = P.sym.map(S['sector']).fillna('Unknown'); P['zone'] = P.sym.map(S['zone']).fillna('Other')
 P = P.sort_values(['sym', 'date'])
+# rendements futurs en euros (les scores restent en devise locale, comme en production)
+from bt_fx import to_eur
+_C = P.pivot_table(index='date', columns='sym', values='close'); _E = to_eur(_C, S['ccy'])
+P['close'] = P.set_index(['date', 'sym']).index.map(_E.stack().to_dict())
 P['fwd1'] = P.groupby('sym').close.shift(-1) / P.close - 1
 P['fwd3'] = P.groupby('sym').close.shift(-3) / P.close - 1
 gap = (P.groupby('sym').date.shift(-1) - P.date).dt.days
