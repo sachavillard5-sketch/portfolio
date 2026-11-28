@@ -135,6 +135,10 @@ if __name__=='__main__':
         fxu=json.load(open(f'{D}/fx_usd.json'))
         lc=[card(s) for s in buys.index]; sc_=[card(s) for s in shorts.index]
         xc=[card(s) for s in El.index[El.rating=='Strong Buy'] if s not in buys.index]
+        # journal des changements de méthode (idempotent : une seule entrée par texte et par date)
+        track.log_change('2026-11-28',"Short rating = the strongest avoid signal (do not buy, sell if held), no longer a short-sale idea (decision of 28 Nov 2026): "
+                         "in the 2014-2026 backtest on point-in-time US accounts, short-selling the 5 weakest stocks lost 25-30% a year, with drawdowns of 90-95%. "
+                         "The short basket is still tracked for information. Ratings and scores are unchanged.")
         TRK=track.update(prices_asof,snapdf,fxu,lc,sc_,xc,names=El.longName.to_dict())
         # Version B (28/11/2026) : calculée en parallèle, affichée dans le track record, sans effet sur les ratings publiés
         try:
