@@ -17,6 +17,7 @@ DECODE = {v: k for k, v in CODE.items()}
 COST = 0.001          # frais par aller (0,10 %)
 HORIZONS = {'1M': 30, '3M': 91, '6M': 182, '12M': 365}
 BENCH = {'ACWI': 'MSCI ACWI (world, USD)', 'SPY': 'S&P 500 (USD)', 'QQQ': 'Nasdaq 100 (USD)'}  # SPY ajouté le 3/10/2026 (demande de Sacha)
+SWITCH = '2026-12-03'   # bascule sur le modèle B offensif : ses recommandations n'ont ni stop ni objectif de sortie (sortie = perte du rating Buy)
 
 def _load(name, default):
     p = f'{TD}/{name}'
@@ -184,8 +185,9 @@ def update_recos(date, snap, cards, fx, B):
         else:
             o['last'] = _f(px); o['last_date'] = date; o['missing'] = 0
             long = o['side'] == 'long'
-            if o.get('stop') and ((long and px <= o['stop']) or (not long and px >= o['stop'])): reason = 'stop hit'
-            elif o.get('target') and ((long and px >= o['target']) or (not long and px <= o['target'])): reason = 'target reached'
+            levels = o['date'] < SWITCH   # stop et objectif : seulement pour les recommandations de l'ancien modèle
+            if levels and o.get('stop') and ((long and px <= o['stop']) or (not long and px >= o['stop'])): reason = 'stop hit'
+            elif levels and o.get('target') and ((long and px >= o['target']) or (not long and px <= o['target'])): reason = 'target reached'
             elif (long and rating not in ('Strong Buy', 'Buy')) or (not long and rating != 'Short'): reason = f'rating changed to {rating}'
             elif (dt.date.fromisoformat(date) - dt.date.fromisoformat(o['date'])).days >= 365: reason = '12-month horizon reached'
         if reason:
@@ -244,8 +246,9 @@ def update(date, snap, fx, long_cards, short_cards, extra_cards=(), names=None):
             'model_stats': model_stats(M), 'holdings': {'long': hold(M['hold_long']), 'short': hold(M['hold_short'])},
             'recos': {'open': sorted(R['open'], key=lambda x: x['date'], reverse=True), 'closed': sorted(R['closed'], key=lambda x: x.get('exit_date', ''), reverse=True)[:500]},
             'reco_stats': reco_stats(R), 'by_rating': by_rating(), 'bench_names': BENCH, 'cost': COST, 'model_changes': M.get('changes', []),
-            'method': ('Model portfolios: equal-weight top 10 buy ideas (long) and top 5 short ideas, rebalanced at every rating update at the closing price, '
-                       '0.10% cost per trade, in US dollars. Recommendations: entry at the close of the recommendation day; closed when the close crosses the target or '
-                       'the stop, when the rating changes, or after 12 months. Ratings: weekly photo of every rating in the universe; USD return of each rating '
+            'method': ('Model portfolios: equal-weight top 10 buy ideas (long) and the 5 stocks to avoid (tracked as if shorted, not traded), at the closing '
+                       'price, 0.10% cost per trade, in US dollars — since 3 Dec 2026 they follow model B offensive (10 large liquid Buy stocks, reviewed weekly); '
+                       'before, the former model (rebalanced at every update). Recommendations: entry at the close of the recommendation day; since 3 Dec 2026 '
+                       'closed when the stock loses its Buy rating or after 12 months (no stop or target); earlier ones also closed at their target or stop. Ratings: weekly photo of every rating in the universe; USD return of each rating '
                        'group vs the universe average over 1, 3, 6 and 12 months; hit rate = share of stocks beating the universe median; IC = rank correlation '
                        'between the score and the next return. Live record since ' + M['start'] + ' (no backfill).')}

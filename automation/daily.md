@@ -39,5 +39,5 @@ ROOT = absolute path of this repository (`git rev-parse --show-toplevel`). Run t
    conflict, publish again with the same files (your data files are newer).
 7. Final message, in French, 6 lines max: date of the data, macro phase, rating distribution, portfolio value and YTD, any rating
    change on a portfolio line (compare with the previous entry of data/track_record.json "portfolio"), the track record line
-   printed by verify.py (INFO Track record …), the version B line (INFO Version B …: model portfolio B vs current model,
-   tested in parallel since 27 Nov 2026, no effect on the published ratings).
+   printed by verify.py (INFO Track record …), and the published-model line (INFO Modèle B offensif …: the published model
+   since 3 Dec 2026 vs the former model tracked alongside, weekly review date).

@@ -47,7 +47,7 @@ def paths():
     """Fichiers publiés à relire pour restaurer l'état (les tâches planifiées appellent : python3 state_io.py paths)."""
     import datetime as dt
     st=['state/info_0.json','state/info_1.json','state/deep_cache.json','state/news.json','state/fx_usd.json','state/positions.json',
-        'state/second_source.json','state/ledger.json','state/track_model.json','state/track_recos.json','state/track_model_b.json','state/fund_prev.json','state/archive_index.json','state/shares_hist.json']+[f'state/track_{k}_{y}.json' for k in ('snap','snapb') for y in range(2026,dt.date.today().year+1)]
+        'state/second_source.json','state/ledger.json','state/track_model.json','state/track_recos.json','state/track_model_b.json','state/fund_prev.json','state/archive_index.json','state/shares_hist.json']+[f'state/track_{k}_{y}.json' for k in ('snap','snapalt') for y in range(2026,dt.date.today().year+1)]
     return st+['data/track_record.json']
 def publishmap(root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))):
     """Correspondance chemin publié -> fichier local pour une mise à jour des données (state/news.json exclu : il appartient aux tâches news)."""

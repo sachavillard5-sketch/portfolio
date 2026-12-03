@@ -12,7 +12,10 @@ réel de Sacha face au S&P 500 et au MSCI World.
 |---|---|
 | `index.html` | la page du site (onglets News, Fundamentals, Universe, Recommendations, Portfolio) |
 | `pipeline/` | le programme Python de mise à jour : collecte, calculs, contrôles, export |
-| `pipeline/rating.py`, `pipeline/scoring.py` | **le moteur de rating** (poids des blocs, filtres, objectifs, stops, règles des ratings) |
+| `pipeline/model_b.py` | **le moteur de rating publié depuis le 3/12/2026 : modèle B offensif** (50 % momentum, 25 % valeur, 15 % nombre d'actions, 10 % qualité du cash ; ratings hebdomadaires ; portefeuille modèle de 10 grandes sociétés liquides ; ancien modèle suivi en parallèle) |
+| `pipeline/shares.py` | nombre d'actions sur 12 mois (rachats / émissions), avec correction des divisions d'actions |
+| `pipeline/rating.py`, `pipeline/scoring.py` | l'ancien moteur de rating (7 blocs), toujours calculé : comparaison, filtres comptables, niveaux indicatifs |
+| `research/` | le banc de test (backtests, dont la base sans biais des survivants de Kenneth French) |
 | `automation/` | les instructions suivies par les 5 tâches planifiées, et `setup.sh` qui prépare une session |
 
 Les données ne sont pas dans le dépôt : l'état du pipeline (`state/*`) et les données du site (`data/*`) vivent dans les fichiers

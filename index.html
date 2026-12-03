@@ -324,8 +324,8 @@ const rrf=(v,suf='')=>isN(v)?(v<0?'<span class="muted" title="12-month central v
 const RCLS={'Strong Buy':'r-sb','Buy':'r-b','Hold':'r-h','Reduce':'r-rd','Sell':'r-rs','Reduce / Sell':'r-rs','Short':'r-s','Not rated':'r-nr'};
 const chip=r=>`<span class="chip ${RCLS[r]||'r-nr'}">${esc(r||'Not rated')}</span>`;
 const rel=r=>r?`<span class="rel ${r}" title="Data reliability: A = two sources agree, B = one source, plausible, C = inconsistent">${r}</span>`:'';
-const BLOCKN={ratios:'Fundamental ratios',momentum:'Price & earnings momentum',graph:'Chart analysis',value:'Intrinsic value & alpha',tech:'Technical indicators',macro:'Macro & sector',sentiment:'Sentiment & flows'};
-const BLOCKW={ratios:20,momentum:20,graph:15,value:15,tech:10,macro:10,sentiment:10};
+const BLOCKN={momentum:'Price & earnings momentum',value:'Intrinsic value',dilution:'Share count (buybacks)',cash:'Cash quality'};   /* modèle B offensif (3/12/2026) */
+const BLOCKW={momentum:50,value:25,dilution:15,cash:10};
 const FAMN={growth:'Growth',profitability:'Profitability',valuation:'Valuation',cash:'Cash quality',solvency:'Solvency',efficiency:'Efficiency',shareholder:'Shareholder yield',liquidity:'Liquidity'};
 
 /* ================= ROUTING ================= */
@@ -414,7 +414,8 @@ const COLS={
  exp_ret:{l:'Expected return',t:'pct'}, rr:{l:'Gain/loss ratio',t:'num'}, target_central:{l:'Target (12M)',t:'num'}, stop:{l:'Stop',t:'num'}, t1:{l:'Target 1',t:'num'},
  trend_d:{l:'Trend D',t:'cat'}, trend_w:{l:'Trend W',t:'cat'}, trend_m:{l:'Trend M',t:'cat'},
  b_ratios:{l:'Ratios',t:'sc'}, b_momentum:{l:'Momentum',t:'sc'}, b_graph:{l:'Chart',t:'sc'}, b_value:{l:'Value',t:'sc'}, b_tech:{l:'Technical',t:'sc'}, b_macro:{l:'Macro/sector',t:'sc'}, b_sentiment:{l:'Sentiment',t:'sc'},
- coverage:{l:'Data coverage',t:'pctu'}, reliability:{l:'Reliability',t:'cat'}, core:{l:'Core',t:'bool'}, port:{l:'Held',t:'bool'}, exchange:{l:'Exchange',t:'cat'}, website:{l:'Website',t:'text'}, flags:{l:'Data corrections',t:'text'}
+ b_value_b:{l:'Value (model)',t:'sc'}, b_dilution:{l:'Share count score',t:'sc'}, dilution_12m:{l:'Shares 12M',t:'pct'}, f_cash:{l:'Cash quality',t:'sc'},
+ score_a:{l:'Former score',t:'sc'}, rating_a:{l:'Former rating',t:'rating'}, coverage:{l:'Data coverage',t:'pctu'}, reliability:{l:'Reliability',t:'cat'}, core:{l:'Core',t:'bool'}, port:{l:'Held',t:'bool'}, exchange:{l:'Exchange',t:'cat'}, website:{l:'Website',t:'text'}, flags:{l:'Data corrections',t:'text'}
 };
 function cell(k,v,row){
   const c=COLS[k]||{t:'text'};
@@ -496,8 +497,8 @@ const NOTE_BIG='Big numbers: filter in millions (e.g. Mkt cap min 1000 = $1B). P
 /* ================= UNIVERSE ================= */
 let UNIV=null;
 async function univRows(){ if(UNIV) return UNIV; const U=await load('universe_large'); UNIV=U.rows.map(a=>Object.fromEntries(U.cols.map((c,i)=>[c,a[i]]))); return UNIV; }
-const UNIV_COLS=['name','sym','sector','industry','zone','country','desc','mcap_usd','rating','score','price','ccy','ret_ytd','ret_1y','ret_3m','pe','fpe','peg','ev_ebitda','ps','pb','fcf_yield','div_yield','gross_m','op_m','net_m','roe','roa','rev_g','eps_g','de','nd_ebitda','current','beta','vol_1y','maxdd_1y','upside_cons','n_analysts','reco_mean','short_pct','insiders','institutions','adv_usd','employees','exp_ret','rr','target_central','stop','t1','trend_d','trend_w','trend_m','b_ratios','b_momentum','b_graph','b_value','b_tech','b_macro','b_sentiment','coverage','reliability','core','port','exchange','website','flags'];
-const UNIV_VIS=['name','sym','sector','industry','zone','country','desc','mcap_usd','rating','score','price','ccy','ret_ytd','ret_1y','pe','fpe','ev_ebitda','ps','fcf_yield','div_yield','gross_m','op_m','net_m','roe','rev_g','eps_g','de','nd_ebitda','beta','upside_cons','n_analysts','short_pct','adv_usd'];
+const UNIV_COLS=['name','sym','sector','industry','zone','country','desc','mcap_usd','rating','score','price','ccy','ret_ytd','ret_1y','ret_3m','pe','fpe','peg','ev_ebitda','ps','pb','fcf_yield','div_yield','gross_m','op_m','net_m','roe','roa','rev_g','eps_g','de','nd_ebitda','current','beta','vol_1y','maxdd_1y','upside_cons','n_analysts','reco_mean','short_pct','insiders','institutions','adv_usd','employees','exp_ret','rr','target_central','stop','t1','trend_d','trend_w','trend_m','b_momentum','b_value_b','b_dilution','dilution_12m','f_cash','score_a','rating_a','b_ratios','b_graph','b_value','b_tech','b_macro','b_sentiment','coverage','reliability','core','port','exchange','website','flags'];
+const UNIV_VIS=['name','sym','sector','industry','zone','country','desc','mcap_usd','rating','score','dilution_12m','price','ccy','ret_ytd','ret_1y','pe','fpe','ev_ebitda','ps','fcf_yield','div_yield','gross_m','op_m','net_m','roe','rev_g','eps_g','de','nd_ebitda','beta','upside_cons','n_analysts','short_pct','adv_usd'];
 async function renderUniv(sub){
   const rows=await univRows(); const box=$('#univ-table');
   const set={large:rows,core:rows.filter(r=>r.core),portfolio:rows.filter(r=>r.port)}[sub]||rows;
@@ -677,7 +678,7 @@ function priceChart(el,rsiEl,S,f){
       ${isN(vr)?`<li><b>Volume</b>: ${fmt.big(S.v[n-1])} shares on the last day, ${fmt.pct(vr,0)} vs the 20-day average (${fmt.big(v20[n-1])}). A breakout on above-average volume is more reliable.</li>`:''}
       ${isN(rsi)?`<li><b>RSI</b> ${rsi.toFixed(1)}: ${rsi>70?'overbought — the rise is stretched':rsi<30?'oversold — the fall is stretched':rsi>=50?'neutral, upward momentum':'neutral, downward momentum'}.</li>`:''}
       ${pats?`<li><b>Patterns detected by the model</b><ul class="list" style="margin-top:4px">${pats}</ul></li>`:''}</ul>
-    <p class="note">Supports and resistances are clusters of past turning points (swings of at least 2 average daily ranges); trendlines are fitted through the last 4 swing highs and lows. In the 2018-2026 backtest, chart patterns and technical indicators showed no measurable edge on their own, so they weigh only 10% and 5% of the score; use them for timing and risk, not as a reason to buy.</p>`;
+    <p class="note">Supports and resistances are clusters of past turning points (swings of at least 2 average daily ranges); trendlines are fitted through the last 4 swing highs and lows. In the 2018-2026 backtest, chart patterns and technical indicators showed no measurable edge on their own, so they no longer count in the score (model B offensive since 3 Dec 2026); use them for timing and risk, not as a reason to buy.</p>`;
 }
 
 /* ================= FICHE (recommendation) ================= */
@@ -687,7 +688,7 @@ async function ficheHtml(sym){
   if(RW&&RW.weights&&RW.weights.blocks) for(const k in RW.weights.blocks) BLOCKW[k]=Math.round(RW.weights.blocks[k]*100);
   if(!F&&!r) return `<div class="empty">No data for ${esc(sym)}.</div>`;
   const name=F?F.name:r.name, rating=F?F.rating:r.rating, score=F?F.score:r.score;
-  const B=F?F.blocks:{ratios:r.b_ratios,momentum:r.b_momentum,graph:r.b_graph,value:r.b_value,tech:r.b_tech,macro:r.b_macro,sentiment:r.b_sentiment};
+  const B=F?F.blocks:{momentum:r.b_momentum,value:r.b_value_b,dilution:r.b_dilution,cash:r.f_cash};
   const lv=F?F.levels:{stop:r.stop,t1:r.t1,t2:r.target_central,rr:r.rr};
   const price=F?F.price:r.price, ccy=F?F.ccy:r.ccy;
   let h=`<div class="card"><div class="fiche-head"><div><div class="lab">${esc(sym)} · ${esc((F||r).sector||'')} · ${esc((F||r).country||'')}</div><h2>${esc(name)}</h2>
@@ -697,14 +698,17 @@ async function ficheHtml(sym){
      ${F&&F.catalysts&&catLine(F.catalysts)?`<div class="mini" style="margin-top:8px">${catLine(F.catalysts)}</div>`:''}
      ${F&&F.note?`<div class="flagline" style="margin-top:8px">${esc(F.note)}</div>`:''}
      ${F&&F.filters&&F.filters.beneish_alert&&isN(F.filters.beneish)&&F.filters.beneish<=5?`<div class="flagline" style="margin-top:8px">⚠ Watch: Beneish M-score ${fmt.n(F.filters.beneish)} (above −1.78). Kept in mind, no effect on the rating — often a false positive for fast-growing companies.</div>`:''}
-     ${!F?`<div class="note" style="margin-top:8px">Large-universe rating: accounting filters (Piotroski, Altman, Beneish), statement-based ratios and the second data source are checked when the stock enters the core universe (top 5%). A “Buy” here is preliminary until then.</div>`:''}
+     ${!F?`<div class="note" style="margin-top:8px">Large-universe rating: accounting filters (Piotroski, Altman, Beneish), statement-based ratios and the second data source are checked when the stock enters the core universe (top 5% of the former score, or one of the 150 best scores among large liquid companies). Until then a Buy cannot be a Strong Buy.</div>`:''}
    </div>`;
   h+=`<div class="grid g2" style="margin-top:16px"><div class="card"><div class="lab" style="margin-bottom:10px">Score by block (weight)</div>${blocksHtml(B)}
-     <div class="lab" style="margin-block:14px 6px">Why this rating</div><ul class="list">${((F&&F.why)||[]).map(w=>`<li>${esc(w)}</li>`).join('')||'<li class="muted">Rules applied to the score, gain/loss ratio, trend and filters.</li>'}</ul></div>
-     <div class="card"><div class="lab" style="margin-bottom:10px">Trading plan (${esc(ccy)})</div><div class="kv">
+     <div class="lab" style="margin-block:14px 6px">Why this rating</div><ul class="list">${((F&&F.why)||[]).map(w=>`<li>${esc(w)}</li>`).join('')||'<li class="muted">Rules applied to the score and the accounting filters.</li>'}</ul>
+     ${(F&&F.rating_a)||(r&&r.rating_a)?`<div class="note" style="margin-top:8px">Former model (published until 2 Dec 2026, still tracked): ${chip((F||r).rating_a)} score ${fmt.sc(F?F.score_a:r.score_a)}</div>`:''}</div>
+     <div class="card"><div class="lab" style="margin-bottom:10px">Trading plan (${esc(ccy)})</div>
+     <div class="note" style="margin-bottom:8px">The model has no stop or exit target: a line is sold when it loses its Buy rating at a weekly review. The levels below are indicative.</div><div class="kv">
        <span>Price</span><span>${fmt.n(price)}</span>
+       <span>Share count, 12 months</span><span class="${cls(-((F?F.dilution_12m:r.dilution_12m)??NaN))}">${fmt.pct(F?F.dilution_12m:r.dilution_12m)}</span>
        ${F?`<span>Entry zone</span><span>${fmt.n(lv.entry_low)} – ${fmt.n(lv.entry_high)}</span>`:''}
-       <span>Stop-loss</span><span>${fmt.n(lv.stop)} ${isN(lv.stop)&&price?'<span class="muted">('+fmt.pct(lv.stop/price-1)+')</span>':''}</span>
+       <span>Indicative stop</span><span>${fmt.n(lv.stop)} ${isN(lv.stop)&&price?'<span class="muted">('+fmt.pct(lv.stop/price-1)+')</span>':''}</span>
        <span>Target 1 (next resistance)</span><span>${fmt.n(lv.t1)} ${isN(lv.t1)&&price?'<span class="muted">('+fmt.pct(lv.t1/price-1)+')</span>':''}</span>
        <span>Target 2 (12-month central)</span><span>${fmt.n(lv.t2)} ${isN(lv.t2)&&price?'<span class="muted">('+fmt.pct(lv.t2/price-1)+')</span>':''}</span>
        <span>Gain / loss ratio</span><span>${rrf(lv.rr,' : 1')}</span>
@@ -779,14 +783,14 @@ function topdownHtml(T){
 /* ================= RECOMMENDATIONS ================= */
 async function renderReco(sub){
   if(sub==='all'){ const rows=await univRows();
-    DataTable($('#reco-all'),{rows,cols:UNIV_COLS,visible:['name','sym','rating','score','sector','zone','price','ccy','exp_ret','rr','stop','t1','target_central','b_ratios','b_momentum','b_graph','b_value','b_tech','b_macro','b_sentiment','trend_w','reliability','core','port'],id:'rall',onRow:s=>{pendingSym=s; show('reco','lookup')}});
+    DataTable($('#reco-all'),{rows,cols:UNIV_COLS,visible:['name','sym','rating','score','sector','zone','mcap_usd','price','ccy','b_momentum','b_value_b','b_dilution','dilution_12m','f_cash','rating_a','score_a','trend_w','reliability','core','port'],id:'rall',onRow:s=>{pendingSym=s; show('reco','lookup')}});
     return; }
   if(sub==='lookup'){ return renderLookup(); }
   if(sub==='track'){ return renderTrack(); }
   if(sub==='backtest'){ return renderBacktest(); }
   const R=await load('reco'); const TD=await load('topdown').catch(()=>null);
   const card=c=>`<div class="card idea"><div class="top"><div><div class="lab">${esc(c.sym)} · ${esc(c.sector||'')} · ${esc(c.zone||'')}</div><h3>${esc(c.name)}</h3></div>${chip(c.rating)}</div>
-     <div class="mini"><span>Score <b>${fmt.sc(c.score)}</b></span><span>Exp. return <b class="${cls(c.exp_ret)}">${fmt.pct(c.exp_ret)}</b></span><span>Gain/loss <b>${rrf(c.rr)}</b></span><span>Size <b>${fmt.pctu(c.kelly)}</b></span><span>Data ${rel(c.reliability)}</span></div>
+     <div class="mini"><span>Score <b>${fmt.sc(c.score)}</b></span><span>Exp. return <b class="${cls(c.exp_ret)}">${fmt.pct(c.exp_ret)}</b></span><span>Shares 12 m <b class="${cls(-(c.dilution_12m??NaN))}">${fmt.pct(c.dilution_12m)}</b></span><span>Mkt cap <b>$${fmt.big(c.mcap_usd)}</b></span><span>Data ${rel(c.reliability)}</span></div>
      ${c.note?`<div class="flagline">${esc(c.note)}</div>`:''}
      <ul class="list" style="font-size:13px">${c.pros.slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}${c.cons.slice(0,1).map(x=>`<li class="muted">${esc(x)}</li>`).join('')}</ul>
      <a href="#" data-goto="reco|lookup|${esc(c.sym)}">Open full analysis →</a></div>`;
@@ -794,7 +798,7 @@ async function renderReco(sub){
   const g=R.regime;
   const dist=Object.entries(R.distribution); const tot=dist.reduce((a,[,n])=>a+n,0);
   $('#reco-summary').innerHTML=`
-   <div class="sec-title" style="margin-top:6px"><h2>Top 10 buy ideas</h2><p>From ${tot.toLocaleString('en-US')} rated companies · Strong Buy first, then Buy by score</p></div>
+   <div class="sec-title" style="margin-top:6px"><h2>Model portfolio — top 10 buy ideas</h2><p>Model B offensive · Buy stocks among large liquid companies (market cap ≥ $2B, ≥ $10M a day), highest score first · equal weight · reviewed every Friday · from ${tot.toLocaleString('en-US')} rated companies</p></div>
    <div class="grid g3">${R.top_buys.map(card).join('')||'<div class="empty">No stock meets the Buy rules today.</div>'}</div>
    <div class="sec-title"><h2>Top 5 stocks to avoid (Short)</h2><p>Score < 30, bearish daily and weekly trend, negative revisions, target below price. The strongest avoid signal: do not buy, sell if held. Not a short-sale recommendation (decision of 28 Nov 2026): shorting single stocks risks unlimited losses.</p></div>
    <div class="grid g3">${R.top_shorts.map(card).join('')||'<div class="empty">No stock meets all the Short rules today.</div>'}</div>
@@ -823,51 +827,54 @@ async function renderReco(sub){
    <div class="sec-title"><h2>Rating distribution</h2><p>Whole large universe</p></div>
    <div class="card"><div style="display:flex;height:18px;border-radius:6px;overflow:hidden">${['Strong Buy','Buy','Hold','Reduce','Sell','Short','Not rated'].map(k=>R.distribution[k]?`<span class="${RCLS[k]}" style="width:${R.distribution[k]/tot*100}%" title="${k}: ${R.distribution[k]}"></span>`:'').join('')}</div>
      <div class="mini" style="margin-top:8px">${['Strong Buy','Buy','Hold','Reduce','Sell','Short','Not rated'].map(k=>`<span>${k} <b>${(R.distribution[k]||0).toLocaleString('en-US')}</b></span>`).join('')}</div>
-     <div class="note" style="margin-top:10px">Score = ${(()=>{const W=(R.weights&&R.weights.blocks)||{}; const L={ratios:'ratios',momentum:'momentum',graph:'chart analysis',value:'intrinsic value',tech:'technical',macro:'macro/sector',sentiment:'sentiment'}; return Object.keys(L).filter(k=>isN(W[k])).sort((a,b)=>W[b]-W[a]).map(k=>Math.round(W[k]*100)+'% '+L[k]).join(' + ')})()}. Risk-free rate ${fmt.pctu(R.rf,2)}, equity risk premium ${fmt.pctu(R.erp,0)}.</div>
-     <div class="note" style="margin-top:6px">Levels — <b>Strong Buy</b>: score ≥ 80, gain/loss ratio ≥ 3, data verified (A). <b>Buy</b>: score ≥ 65, gain/loss ratio ≥ 2. <b>Hold</b>: score 45-64. <b>Reduce</b>: score below 45 — do not add, trim first if cash is needed (in the 2018-2026 backtest the 30-44 group lagged its region by about 0.3% a month). <b>Sell</b>: price above both our central value and the analyst consensus, or accounting filter alert (Altman / Piotroski). <b>Short</b>: score below 30 with a confirmed downtrend — the strongest avoid signal (do not buy, sell if held), not a short-sale recommendation. The score is relative: 50 = universe average.</div></div>`;
+     <div class="note" style="margin-top:10px">Score = ${(()=>{const W=(R.weights&&R.weights.blocks)||{}; const L={momentum:'momentum',value:'intrinsic value',dilution:'share count (buybacks)',cash:'cash quality'}; return Object.keys(L).filter(k=>isN(W[k])).sort((a,b)=>W[b]-W[a]).map(k=>Math.round(W[k]*100)+'% '+L[k]).join(' + ')})()}. Risk-free rate ${fmt.pctu(R.rf,2)}, equity risk premium ${fmt.pctu(R.erp,0)}.</div>
+     <div class="note" style="margin-top:6px">Levels — <b>Strong Buy</b>: score ≥ 80, accounting filters green, data verified (A). <b>Buy</b>: score ≥ 65, kept while ≥ 58. <b>Hold</b>: score 45-64. <b>Reduce</b>: score below 45 — do not add, trim first if cash is needed. <b>Sell</b>: accounting filter alert (Altman / Piotroski). <b>Short</b>: score below 30 with a daily and weekly downtrend — the strongest avoid signal, not a short-sale recommendation. Ratings are reviewed every Friday; in between they change only on an accounting alert or a 15-point score drop. The score is relative: 50 = universe average. Model B offensive since 3 Dec 2026; the former model is still tracked in the Track record tab.</div></div>`;
   $$('#reco-summary tbody tr[data-sym]').forEach(tr=>tr.onclick=()=>{pendingSym=tr.dataset.sym; show('reco','lookup')});
 }
-/* Version B (28/11/2026) : testée en parallèle du modèle publié, sans effet sur les ratings ; comparaison en conditions réelles */
+/* Modèle publié B offensif (3/12/2026), comparé à l'ancien modèle suivi en parallèle */
 function trackB(T,d,plus){
   const B=T.b; if(!B||!B.dates||!B.dates.length) return '';
-  const st=B.stats||{}, n=B.dates.length, young=n<6, BR=B.by_rating||{}, AR=T.by_rating||{}, H=['1M','3M','6M','12M'], days={'1M':30,'3M':91,'6M':182,'12M':365};
+  const st=B.stats||{}, n=B.dates.length, young=n<6, BA=B.by_rating_alt||{}, BP=B.by_rating_pub||{}, H=['1M','3M','6M','12M'], days={'1M':30,'3M':91,'6M':182,'12M':365};
   const kp=k=>st[k]?fmt.pct(st[k].total,2):'—';
-  const LB=[['long','Model portfolio B (top 20)','#E07A1F'],['A','Current model portfolio (top 10)','#2B59D6'],['short','Short basket B','#C2362E'],['ACWI','World (MSCI ACWI)','#7E93B8'],['UNIV','Our universe (equal weight)','#13804B']];
+  const LB=[['long','Model B offensive (10 lines)','#E07A1F'],['alt','Former model (top 10)','#2B59D6'],['ACWI','World (MSCI ACWI)','#7E93B8'],['UNIV','Our universe (equal weight)','#13804B']];
   const W=B.weights||{}, R=B.rules||{};
-  const wtxt=['momentum','value','dilution','cash','sentiment','macro'].filter(k=>isN(W[k])).map(k=>(+(W[k]*100).toFixed(1))+'% '+({momentum:'momentum',value:'intrinsic value',dilution:'share dilution',cash:'cash quality',sentiment:'sentiment',macro:'macro'}[k])).join(' + ');
-  const row=(x,z)=>`<tr data-sym="${esc(x.sym)}"><td><b>${esc(x.name)}</b> <span class="muted">${esc(x.sym)}</span></td>${z?`<td>${esc(x.zone||'')}</td><td>${esc(x.sector||'')}</td>`:''}<td class="n">${fmt.sc(x.score_b)}</td><td class="n ${cls(-((B.dilution||{})[x.sym]??NaN))}">${fmt.pct((B.dilution||{})[x.sym])}</td><td>${chip(x.rating_b)}</td><td class="n">${fmt.sc(x.score_a)}</td><td>${chip(x.rating_a||'Not rated')}</td></tr>`;
-  const tbl=(rows,z)=>`<div class="tframe"><table class="dt" style="width:100%"><thead><tr><th>Stock</th>${z?'<th>Zone</th><th>Sector</th>':''}<th class="n">Score B</th><th class="n" title="Change in the number of shares over 12 months (negative = buybacks)">Shares, 12 m</th><th>Rating B</th><th class="n">Current score</th><th>Current rating</th></tr></thead><tbody>${rows.map(x=>row(x,z)).join('')||'<tr><td class="muted" colspan="8">—</td></tr>'}</tbody></table></div>`;
+  const wtxt=['momentum','value','dilution','cash'].filter(k=>isN(W[k])).map(k=>(+(W[k]*100).toFixed(1))+'% '+({momentum:'momentum',value:'intrinsic value',dilution:'share count',cash:'cash quality'}[k])).join(' + ');
+  const dil=s=>(B.dilution||{})[s];
+  const row=(x,z)=>`<tr data-sym="${esc(x.sym)}"><td><b>${esc(x.name)}</b> <span class="muted">${esc(x.sym)}</span></td>${z?`<td>${esc(x.zone||'')}</td><td>${esc(x.sector||'')}</td><td class="n">${fmt.big(x.mcap_usd)}</td>`:''}<td class="n">${fmt.sc(x.score_b)}</td><td class="n ${cls(-(dil(x.sym)??NaN))}">${fmt.pct(dil(x.sym))}</td><td>${chip(x.rating_b)}</td><td>${chip(x.rating_a||'Not rated')}</td><td class="n">${fmt.sc(x.score_a)}</td></tr>`;
+  const tbl=(rows,z)=>`<div class="tframe"><table class="dt" style="width:100%"><thead><tr><th>Stock</th>${z?'<th>Zone</th><th>Sector</th><th class="n">Mkt cap ($)</th>':''}<th class="n">Score</th><th class="n" title="Change in the number of shares over 12 months (negative = buybacks)">Shares, 12 m</th><th>Rating</th><th>Former rating</th><th class="n">Former score</th></tr></thead><tbody>${rows.map(x=>row(x,z)).join('')||'<tr><td class="muted" colspan="9">—</td></tr>'}</tbody></table></div>`;
   const mix=k=>{const c={}; B.holdings.long.forEach(x=>{const v=x[k]||'—'; c[v]=(c[v]||0)+1}); return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([v,m])=>`${esc(v)} ${m}`).join(' · ')};
-  const noCoh=H.every(h=>!((BR[h]||{}).cohorts));
+  const noCoh=H.every(h=>!((BA[h]||{}).cohorts)&&!((BP[h]||{}).cohorts));
   const icRow=(lab,X)=>`<tr><td>${lab}</td>${H.map(h=>`<td class="n">${X[h]&&isN(X[h].ic_mean)?X[h].ic_mean.toFixed(3):'—'}</td>`).join('')}</tr>`;
   const exRow=(lab,X,r)=>`<tr><td>${lab}</td>${H.map(h=>{const x=(X[h]||{})[r]; return x?`<td class="n ${cls(x.excess)}">${fmt.pct(x.excess)}</td>`:'<td class="n muted">—</td>'}).join('')}</tr>`;
   const dist=['Strong Buy','Buy','Hold','Reduce','Sell','Short'].map(r=>`${chip(r)} <span class="num">${fmt.i((B.distribution||{})[r]||0)}</span>`).join(' ');
-  return `<div class="sec-title"><h2>Version B — tested in parallel</h2><p>Since ${d(B.start)} · ratings B reviewed every Friday close (last ${B.last_review?d(B.last_review):'—'}, next ${B.next_review?d(B.next_review):'—'}) · no effect on the ratings shown elsewhere</p></div>
-   ${statusBanner('Live comparison — the published model is unchanged',`Version B is a simpler candidate built on well-documented signals: <b>score B = ${esc(wtxt)}</b> (intrinsic value from the accounts only, without analyst targets; share dilution = change in the number of shares over 12 months, companies buying back their shares rank high and heavy issuers low; chart, technical and the other ratio families weigh 0; a missing block counts as average). Ratings B change once a week, a Buy B is kept while its score stays ≥ ${R.buy_keep||58} (entry ≥ ${R.buy_enter||65}), and model portfolio B holds ${R.n_long||20} liquid Buy B stocks, highest score first, kept while they stay in the top ${fmt.pctu(R.keep_pct||0.029,1)} of the universe. Both versions are measured on the same closes, with the same costs and no backfill. The choice will be made on several months of live results: our US backtest uses the companies listed today, so the failures of 2014-2026 are missing (survivorship bias), which flattered version B — it cannot decide.`)}
-   <div class="grid g4k"><div class="card"><div class="lab">Model portfolio B · top ${R.n_long||20}</div><div class="num" style="font-size:22px;margin-top:2px">${kp('long')}</div><div class="note">current model ${kp('A')} · world ${kp('ACWI')} · our universe ${kp('UNIV')} (same period)</div></div>
-     <div class="card"><div class="lab">Short basket B · tracked, not traded</div><div class="num" style="font-size:22px;margin-top:2px">${kp('short')}</div><div class="note">${R.n_short||5} lowest Short B scores, as if shorted: positive when they fall</div></div>
-     <div class="card"><div class="lab">Long − short B</div><div class="num" style="font-size:22px;margin-top:2px">${kp('ls')}</div><div class="note">half long, half short</div></div>
-     <div class="card"><div class="lab">Overlap with the current model</div><div class="num" style="font-size:22px;margin-top:2px">${fmt.i(B.n_both)} / ${B.holdings.long.length}</div><div class="note">lines of portfolio B also rated Buy / Strong Buy today</div></div></div>
-   <div class="card" style="margin-top:16px"><div class="fiche-head"><div class="lab">Version B vs current model${young?'':' (base 100)'}</div>${young?'':`<div class="legend" style="color:var(--muted)">${LB.map(([k,l,c])=>`<span><i style="background:${c}"></i>${l}</span>`).join('')}</div>`}</div>
+  const alt=(B.holdings.alt||[]).map(x=>`<span class="chip t-neu" title="${esc(x.name)} · ${esc(x.sym)}" style="max-width:100%;overflow:hidden;text-overflow:ellipsis">${esc(x.name)}</span>`).join('')||'<span class="muted">—</span>';
+  return `<div class="sec-title"><h2>Model B offensive vs former model</h2><p>Published since ${d(B.switch||B.start)} · record since ${d(B.start)} · ratings reviewed every Friday close (last ${B.last_review?d(B.last_review):'—'}, next ${B.next_review?d(B.next_review):'—'})</p></div>
+   ${statusBanner('Model switch on 3 Dec 2026',`The site now publishes <b>model B offensive</b>: <b>score = ${esc(wtxt)}</b>, each compared with the sector (intrinsic value from DCF and peer multiples, without analyst targets; share count = change in the number of shares over 12 months, companies buying back their shares rank high; a missing block counts as average). Chart analysis, technical indicators, the other ratio families, macro and sentiment no longer count in the score (still shown on the stock pages). Ratings change once a week; a Buy is kept while its score stays ≥ ${R.buy_keep||58} (entry ≥ ${R.buy_enter||65}). The model portfolio holds ${R.n_long||10} large liquid Buy stocks (market cap ≥ $${fmt.big(R.mcap_min_usd||2e9)}, ≥ $${fmt.big(R.adv_min_usd||1e7)} traded a day), highest score first, with no stop or exit target: a line leaves when it loses its Buy rating or drops out of the top ${fmt.pctu(R.keep_pct||0.0145,2)} of the universe. Evidence: on survivorship-free US data 1963-2026 its ingredients averaged +17.4% a year vs +12.1% for the market and beat it in 74% of 12-month windows (55% since 2014) — an average is not a promise: the worst 12 months were −47%. The former model keeps being tracked below for an honest comparison.`)}
+   <div class="grid g4k"><div class="card"><div class="lab">Model B offensive · ${R.n_long||10} lines</div><div class="num" style="font-size:22px;margin-top:2px">${kp('long')}</div><div class="note">former model ${kp('alt')} · world ${kp('ACWI')} · our universe ${kp('UNIV')} (same period)</div></div>
+     <div class="card"><div class="lab">Former model · top 10</div><div class="num" style="font-size:22px;margin-top:2px">${kp('alt')}</div><div class="note">rebalanced at every update, as before the switch</div></div>
+     <div class="card"><div class="lab">Stocks to avoid · tracked, not traded</div><div class="num" style="font-size:22px;margin-top:2px">${kp('short')}</div><div class="note">${R.n_short||5} lowest Short scores, as if shorted: positive when they fall</div></div>
+     <div class="card"><div class="lab">Overlap with the former top 10</div><div class="num" style="font-size:22px;margin-top:2px">${fmt.i(B.n_both)} / ${B.holdings.long.length}</div><div class="note">lines held by both models today</div></div></div>
+   <div class="card" style="margin-top:16px"><div class="fiche-head"><div class="lab">Model B offensive vs former model${young?'':' (base 100)'}</div>${young?'':`<div class="legend" style="color:var(--muted)">${LB.map(([k,l,c])=>`<span><i style="background:${c}"></i>${l}</span>`).join('')}</div>`}</div>
      ${!young?'<div id="trkChartB" style="height:260px;margin-top:8px"></div>':`<div class="note" style="margin-block:6px 10px">${n<2?`First point on ${d(B.start)} (base 100): returns appear from the next session.`:`Return since ${d(B.start)} — the curves replace these bars after a week of data (around ${plus(B.start,8)}).`}</div>
        <div class="hbars trk-bars">${(()=>{const L=LB.filter(([k])=>st[k]); const mx=Math.max(1e-4,...L.map(([k])=>Math.abs(st[k].total))); return L.map(([k,l,c])=>{const v=st[k].total, w=Math.abs(v)/mx*50; return `<div class="row"><span>${l}</span><div class="dbar"><i style="${v>=0?'left:50%':'right:50%'};width:${w}%;background:${c}"></i></div><span class="num ${cls(v)}">${fmt.pct(v,2)}</span></div>`}).join('')})()}</div>`}</div>
-   <div class="card" style="margin-top:12px"><div class="lab" style="margin-bottom:8px">Model portfolio B today · ${B.holdings.long.length} lines, equal weight</div>${tbl(B.holdings.long,true)}
-     <p class="note" style="margin:8px 0 0">Zones: ${mix('zone')}. Sectors: ${mix('sector')}. No zone or sector cap.</p></div>
-   <div class="grid g2" style="margin-top:12px"><div class="card"><div class="lab" style="margin-bottom:8px">Your holdings · rating B vs current rating</div>${tbl(B.portfolio||[],false)}</div>
-     <div class="card"><div class="lab" style="margin-bottom:8px">Short basket B today · tracked, not traded</div>${tbl(B.holdings.short,false)}
-       <div class="lab" style="margin:12px 0 6px">Ratings B across the universe</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${dist}</div></div></div>
-   <div class="card" style="margin-top:12px"><div class="lab" style="margin-bottom:6px">Prediction quality · current model vs version B (same weekly photos)</div>
-     ${noCoh?`<p class="note" style="margin:0">Each Friday the ratings of both versions are photographed together. The first comparison appears around <b>${plus(B.start,30)}</b> (one month of hindsight), then after 3, 6 and 12 months. It will show the rank correlation between each score and the next return (IC) and how Buy ideas did vs the universe.</p>`:
-     `<div class="tframe"><table class="dt" style="width:100%"><thead><tr><th></th>${H.map(h=>`<th class="n">${h}</th>`).join('')}</tr></thead><tbody>${icRow('<b>IC</b> current score',AR)}${icRow('<b>IC</b> score B',BR)}${exRow('Buy vs universe · current',AR,'Buy')}${exRow('Buy vs universe · B',BR,'Buy')}${exRow('Short vs universe · current',AR,'Short')}${exRow('Short vs universe · B',BR,'Short')}</tbody></table></div>
-      <p class="note">${H.map(h=>(BR[h]||{}).cohorts?`${h}: ${BR[h].cohorts} weekly cohorts`:`${h}: first result around ${plus(B.start,days[h])}`).join(' · ')}. Higher IC = better ranking; a good Buy beats the universe, a good Short lags it.</p>`}</div>
-   ${(B.events||[]).length?`<div class="card" style="margin-top:12px"><div class="lab" style="margin-bottom:6px">Rating B changes between two weekly reviews</div><ul class="list">${B.events.map(e=>`<li><b>${d(e.date)}</b> — ${esc(e.sym)}: ${esc(e.from)} → ${esc(e.to)} (${esc(e.why)})</li>`).join('')}</ul></div>`:''}
+   <div class="card" style="margin-top:12px"><div class="lab" style="margin-bottom:8px">Model portfolio today · ${B.holdings.long.length} lines, equal weight</div>${tbl(B.holdings.long,true)}
+     <p class="note" style="margin:8px 0 0">Zones: ${mix('zone')}. Sectors: ${mix('sector')}.</p></div>
+   <div class="grid g2" style="margin-top:12px"><div class="card"><div class="lab" style="margin-bottom:8px">Your holdings · rating vs former rating</div>${tbl(B.portfolio||[],false)}</div>
+     <div class="card"><div class="lab" style="margin-bottom:8px">Stocks to avoid today · tracked, not traded</div>${tbl(B.holdings.short,false)}
+       <div class="lab" style="margin:12px 0 6px">Former model's top 10 today</div><div style="display:flex;gap:6px;flex-wrap:wrap">${alt}</div>
+       <div class="lab" style="margin:12px 0 6px">Ratings across the universe</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${dist}</div></div></div>
+   <div class="card" style="margin-top:12px"><div class="lab" style="margin-bottom:6px">Prediction quality · model B offensive vs former model (same weekly photos, since the switch)</div>
+     ${noCoh?`<p class="note" style="margin:0">Each Friday the ratings of both models are photographed together. The first comparison appears around <b>${plus(B.switch||B.start,30)}</b> (one month of hindsight), then after 3, 6 and 12 months: the rank correlation between each score and the next return (IC) and how Buy ideas did vs the universe.</p>`:
+     `<div class="tframe"><table class="dt" style="width:100%"><thead><tr><th></th>${H.map(h=>`<th class="n">${h}</th>`).join('')}</tr></thead><tbody>${icRow('<b>IC</b> model B offensive',BP)}${icRow('<b>IC</b> former model',BA)}${exRow('Buy vs universe · B offensive',BP,'Buy')}${exRow('Buy vs universe · former',BA,'Buy')}${exRow('Short vs universe · B offensive',BP,'Short')}${exRow('Short vs universe · former',BA,'Short')}</tbody></table></div>
+      <p class="note">${H.map(h=>(BP[h]||{}).cohorts?`${h}: ${BP[h].cohorts} weekly cohorts`:`${h}: first result around ${plus(B.switch||B.start,days[h])}`).join(' · ')}. Higher IC = better ranking; a good Buy beats the universe, a good Short lags it.</p>`}</div>
+   ${(B.events||[]).length?`<div class="card" style="margin-top:12px"><div class="lab" style="margin-bottom:6px">Rating changes between two weekly reviews</div><ul class="list">${B.events.map(e=>`<li><b>${d(e.date)}</b> — ${esc(e.sym)}: ${esc(e.from)} → ${esc(e.to)} (${esc(e.why)})</li>`).join('')}</ul></div>`:''}
    <p class="note" style="margin-top:10px">${esc(B.method)}</p>`;
 }
 function chartB(T){
   const B=T.b; if(!B||!B.dates||B.dates.length<6||!LC||!$('#trkChartB')) return;
   const c=LC.createChart($('#trkChartB'),{autoSize:true,localization:{locale:'en-US'},layout:{background:{color:'transparent'},textColor:css('--muted'),fontFamily:'IBM Plex Mono'},grid:{vertLines:{color:'rgba(128,140,160,.12)'},horzLines:{color:'rgba(128,140,160,.12)'}},rightPriceScale:{borderColor:css('--line')},timeScale:{borderColor:css('--line')}});
-  const src=k=>k==='long'||k==='short'?B[k]:(B.ref||{})[k];
-  [['long','#E07A1F'],['A','#2B59D6'],['short','#C2362E'],['ACWI','#7E93B8'],['UNIV','#13804B']].forEach(([k,col])=>{const v=src(k); if(!v) return; const s=c.addLineSeries({color:col,lineWidth:k==='long'?2.5:1.5,priceLineVisible:false,lastValueVisible:k==='long'||k==='A',lineStyle:k==='UNIV'?2:0}); s.setData(B.dates.map((t,i)=>({time:t,value:v[i]})))});
+  const src=k=>k==='long'||k==='alt'?B[k]:(B.ref||{})[k];
+  [['long','#E07A1F'],['alt','#2B59D6'],['ACWI','#7E93B8'],['UNIV','#13804B']].forEach(([k,col])=>{const v=src(k); if(!v) return; const s=c.addLineSeries({color:col,lineWidth:k==='long'?2.5:1.5,priceLineVisible:false,lastValueVisible:k==='long'||k==='alt',lineStyle:k==='UNIV'?2:0}); s.setData(B.dates.map((t,i)=>({time:t,value:v[i]})))});
   c.timeScale().fitContent();
 }
 async function renderTrack(){
@@ -877,7 +884,7 @@ async function renderTrack(){
   const d=s=>new Date(s+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
   const plus=(s,k)=>{const t=new Date(s+'T12:00:00'); t.setDate(t.getDate()+k); return t.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
   const kp=k=>st[k]?fmt.pct(st[k].total):'—';
-  const kpi=[['Model portfolio · top 10 buys',kp('long'),`World ${kp('ACWI')} · S&P 500 ${kp('SPY')} · Nasdaq 100 ${kp('QQQ')} · our universe ${kp('UNIV')}`],
+  const kpi=[['Model portfolio · top 10 buys (B offensive since 3 Dec)',kp('long'),`World ${kp('ACWI')} · S&P 500 ${kp('SPY')} · Nasdaq 100 ${kp('QQQ')} · our universe ${kp('UNIV')}`],
     ['Short basket · tracked, not traded',kp('short'),'top 5 Short ratings, as if shorted: positive when they fall'],
     ['Long − short',kp('ls'),'half long, half short'],
     ['Closed recommendations',rs.closed&&rs.closed.n?fmt.pctu(rs.closed.hit,0)+' winners':'—',rs.closed&&rs.closed.n?`${rs.closed.n} closed · average ${fmt.pct(rs.closed.avg)} · win/loss ${isN(rs.closed.win_loss)?rs.closed.win_loss.toFixed(2):'—'}`:'none closed yet'],
@@ -987,7 +994,7 @@ async function renderLookup(){
   const rows=await univRows(); const box=$('#reco-lookup');
   if(!box.dataset.init){ box.dataset.init=1;
     box.innerHTML=`<div class="ac" style="max-width:720px"><input class="bigsearch" id="lk" placeholder="Type a company or ticker — e.g. Airbus, NVDA, Toyota…" autocomplete="off" aria-label="Search a stock"><div class="sugg" id="lks" hidden></div></div>
-      <div class="note" style="margin-top:6px">${rows.length.toLocaleString('en-US')} companies rated. Every stock gets the same 7-block analysis; core-universe stocks add full statements, accounting filters and the price chart.</div><div id="lkout" style="margin-top:16px"></div>`;
+      <div class="note" style="margin-top:6px">${rows.length.toLocaleString('en-US')} companies rated. Every stock gets the same 4-block score (model B offensive: momentum, intrinsic value, share count, cash quality); core-universe stocks add full statements, accounting filters and the price chart.</div><div id="lkout" style="margin-top:16px"></div>`;
     const inp=$('#lk'), sg=$('#lks'); let hits=[], idx=0;
     const pick=s=>{sg.hidden=true; inp.value=''; openFiche(s)};
     inp.addEventListener('input',()=>{const q=inp.value.trim().toLowerCase(); if(q.length<1){sg.hidden=true;return}

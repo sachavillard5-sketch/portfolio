@@ -339,10 +339,18 @@ if __name__=='__main__':
         except Exception as e: log(f'Style value / growth non calculé (inclinaison neutre) : {e}')
     E,views=score_all(df,RF,REGIME)
     log(f'Scores préliminaires : {E.score.notna().sum()} sociétés')
-    # Univers serré = top 5 % des scores + portefeuille
+    # Univers serré = top 5 % des scores de l'ancien modèle + 150 meilleurs scores du modèle publié (B offensif, 3/12/2026) parmi les grandes
+    # sociétés liquides (le vivier de son portefeuille modèle : fiche complète, filtres comptables, seconde source) + portefeuille
     thr=E.score.quantile(0.95)
-    core=sorted(set(E.index[(E.score>=thr)&(E.coverage>=0.6)])|set(s for s in port_syms if s in E.index))
-    log(f'Univers serré : {len(core)} sociétés (seuil score {thr:.1f})')
+    core_b=set()
+    try:
+        import model_b
+        sb=model_b.scores(E,RF).score_b
+        inv=[s for s in sb.index if model_b.investable(s,E)]
+        core_b=set(sb.reindex(inv).dropna().nlargest(150).index)
+    except Exception as e: log(f'ATTENTION univers serré : scores B offensif non calculés ({e}) — ancien critère seul')
+    core=sorted(set(E.index[(E.score>=thr)&(E.coverage>=0.6)])|core_b|set(s for s in port_syms if s in E.index))
+    log(f'Univers serré : {len(core)} sociétés (seuil score {thr:.1f} ; {len(core_b)} meilleurs scores B offensif parmi les grandes sociétés liquides)')
     MODE=os.environ.get('MODE','full')
     SECOND=json.load(open(f'{D}/second_source.json')) if os.path.exists(f'{D}/second_source.json') else {}
     cache_p=f'{D}/deep_cache.json'; cache=json.load(open(cache_p)) if os.path.exists(cache_p) else {}
