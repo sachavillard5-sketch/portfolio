@@ -296,7 +296,9 @@ def alert_3m(ST, ref):
     Inactive tant que le modèle n'a pas 3 mois d'historique (comparaison depuis le départ affichée en attendant)."""
     import bisect
     d = ST.get('dates') or []; w = ref.get('ACWI'); u = ref.get('UNIV')
-    if len(d) < 2 or not w: return {'status': 'waiting', 'active_from': None, 'threshold': ALERT_GAP}
+    if len(d) < 2 or not w:
+        return {'status': 'waiting', 'threshold': ALERT_GAP,
+                'active_from': str(dt.date.fromisoformat(d[0]) + dt.timedelta(days=ALERT_DAYS)) if d else None}
     end = dt.date.fromisoformat(d[-1]); first = dt.date.fromisoformat(d[0])
     start = end - dt.timedelta(days=ALERT_DAYS)
     full = first <= start

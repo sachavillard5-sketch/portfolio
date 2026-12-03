@@ -72,7 +72,8 @@ def build():
     L = [f"Revue hebdomadaire du modèle B offensif — clôture du {fdate(rev['date'])}", ""]
     L.append("ENTRÉES DANS LE PORTEFEUILLE MODÈLE" if rev['in'] else "ENTRÉES : aucune")
     for s in rev['in']:
-        x = info.get(s, {}); L.append(f"  + {nm(s)} ({s}) — score {x.get('score', 0) or 0:.0f}, {x.get('sector') or ''}, {x.get('zone') or ''}, actions sur 12 mois {pct(dil.get(s))}")
+        x = info.get(s, {}); parts = [f"score {x.get('score', 0) or 0:.0f}"] + [v for v in (x.get('sector'), x.get('zone')) if v] + [f"actions sur 12 mois {pct(dil.get(s))}"]
+        L.append(f"  + {nm(s)} ({s}) — " + ", ".join(parts))
     L.append("SORTIES" if rev['out'] else "SORTIES : aucune")
     for s, wy in rev['out']: L.append(f"  − {nm(s)} ({s}) — {why_fr(wy)}")
     L += ["", f"PORTEFEUILLE MODÈLE ({len(rev['hold'])} lignes à poids égal)"]
@@ -95,7 +96,7 @@ def build():
     color = {'alert': '#C2362E', 'watch': '#B9862C', 'ok': '#13804B', 'waiting': '#6B7280'}.get(al.get('status'), '#6B7280')
     H = [f"<h2 style='font-family:sans-serif'>Revue du modèle B offensif — clôture du {e(fdate(rev['date']))}</h2>",
          f"<p style='font-family:sans-serif;color:{color}'><b>{e(alert_txt)}</b></p>",
-         "<h3 style='font-family:sans-serif'>Entrées</h3>" + li([f"<b>{e(nm(s))}</b> ({e(s)}) — score {(info.get(s, {}).get('score') or 0):.0f}, {e(info.get(s, {}).get('sector') or '')}, actions 12 mois {e(pct(dil.get(s)))}" for s in rev['in']]),
+         "<h3 style='font-family:sans-serif'>Entrées</h3>" + li([f"<b>{e(nm(s))}</b> ({e(s)}) — " + e(", ".join([f"score {(info.get(s, {}).get('score') or 0):.0f}"] + [v for v in (info.get(s, {}).get('sector'),) if v] + [f"actions 12 mois {pct(dil.get(s))}"])) for s in rev['in']]),
          "<h3 style='font-family:sans-serif'>Sorties</h3>" + li([f"<b>{e(nm(s))}</b> ({e(s)}) — {e(why_fr(wy))}" for s, wy in rev['out']]),
          f"<h3 style='font-family:sans-serif'>Portefeuille modèle ({len(rev['hold'])} lignes à poids égal)</h3>" + li([f"{e(nm(s))} ({e(s)}) — {e(RFR.get(info.get(s, {}).get('rating'), ''))}" for s in rev['hold']]),
          "<h3 style='font-family:sans-serif'>Tes lignes</h3>" + li([f"<b>{e(nm(s))}</b> : {e(RFR.get(a, a))} → {e(RFR.get(b, b))}" for s, a, b in changes] or
