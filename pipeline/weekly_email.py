@@ -1,8 +1,9 @@
 """E-mail hebdomadaire après la revue du modèle publié (demande de Sacha du 3/12/2026) : entrées et sorties du portefeuille modèle,
-changements de rating sur les lignes de Sacha, performance de la semaine, alerte de sous-performance sur 3 mois.
+changements de rating sur les lignes de Sacha, performance de la semaine, alerte de sous-performance sur 3 mois, signal de marché
+(moyenne de 200 jours, market_signal.py). Un e-mail court part aussi le jour où ce signal change (décision de fin de mois).
 La revue se fait sur la clôture du vendredi ; l'e-mail part avec la mise à jour qui la traite (samedi matin, heure de Dubaï).
 L'adresse n'est jamais écrite dans le dépôt (public) : la tâche planifiée la lit dans la variable d'environnement REPORT_EMAIL.
-Usage : python3 weekly_email.py build        -> ../data/email/weekly.json si une revue a eu lieu et n'a pas encore été envoyée
+Usage : python3 weekly_email.py build        -> ../data/email/weekly.json si une revue (ou un changement du signal 200 jours) n'a pas encore été envoyée
         python3 weekly_email.py sent <date>  -> note l'envoi (../data/email_log.json, sauvegardé dans l'état)"""
 import json, os, sys, html, datetime as dt
 
@@ -131,7 +132,7 @@ def render_html(x):
             f"<div style='font-size:11px;letter-spacing:.12em;color:#9CA3AF;text-transform:uppercase'>Revue hebdomadaire · modèle B offensif</div>"
             f"<div style='font-size:26px;font-weight:800;color:#FFFFFF;margin-top:6px'>Sacha's <span style='color:{C['gold']}'>Portfolio</span></div>"
             f"<div style='font-size:14px;color:#D1D5DB;margin-top:6px'>Clôture du {e(fdate(rev['date']))}</div></td></tr>"
-            + alert +
+            + x.get('sig_row', '') + alert +
             f"<tr><td style='padding:18px 20px 0 20px'>{kpis}</td></tr>"
             + _section('Mouvements de la semaine', moves, f"{len(rev['in'])} entrée{'s' if len(rev['in']) > 1 else ''} · {len(rev['out'])} sortie{'s' if len(rev['out']) > 1 else ''}")
             + _section(f"Portefeuille modèle · {len(rev['hold'])} lignes à poids égal", port)
@@ -144,7 +145,95 @@ def render_html(x):
               f"Performances en dollars, frais compris. Message automatique du site Sacha's Portfolio : information, pas un conseil en investissement personnalisé.</td></tr>"
             + "</table></td></tr></table></body></html>")
 
-def build():
+
+# ---------------------------------------------------------------- signal de marché : moyenne de 200 jours (3/12/2026, market_signal.py)
+def ecart(x):
+    if x is None: return '—'
+    return f"{abs(x) * 100:.1f} %".replace('.', ',') + (' au-dessus de sa moyenne' if x >= 0 else ' sous sa moyenne')
+
+SIG_WHY = ("Pourquoi : sur les données US sans biais 1963-2026, cette règle a ramené la pire baisse du modèle de −55 % à −33 % et sa pire année "
+           "de −48 % à −26 %, pour environ 0,8 point de rendement en moins par an (elle coûte surtout lors des fausses alertes, comme en 2018-19). "
+           "Le portefeuille modèle du site reste investi à 100 % : ce signal concerne ton exposition réelle.")
+
+def signal_due(SIG):
+    """Clé d'un changement de signal pas encore envoyé (décision prise après la mise en service), sinon None."""
+    if not SIG or not SIG.get('changed') or SIG['decision_date'] <= SIG.get('live', ''): return None
+    k = 'signal:' + SIG['decision_date']
+    return None if k in sent_dates() else k
+
+def signal_text(SIG):
+    """(niveau reduce / watch / ok, titre, texte) en français."""
+    nm, dd, nx = SIG['index_name'], fdate(SIG['decision_date']), fdate(SIG['next_decision'])
+    g, gd, wg = SIG['gap'], SIG['decision_gap'], (SIG.get('world') or {}).get('gap')
+    new = SIG.get('changed') and SIG['decision_date'] > SIG.get('live', '')
+    if SIG['status'] == 'reduce':
+        lvl = 'reduce'
+        title = "SIGNAL DE MARCHÉ : RÉDUIRE L'EXPOSITION À 50 %" if new else f"SIGNAL DE MARCHÉ : EXPOSITION RÉDUITE (50 %) DEPUIS LE {fdate(SIG['since']).upper()}"
+        txt = (f"Le {nm} a terminé le mois {ecart(gd)} des 200 dernières séances (clôture du {dd}). La règle conseille de garder environ la moitié "
+               f"du portefeuille en actions et le reste en liquidités, jusqu'à ce que le {nm} termine un mois au-dessus de sa moyenne. Prochaine décision : {nx}.")
+        if g >= 0: txt += f" Le {nm} est repassé au-dessus : s'il y est encore à la clôture du {nx}, le signal reviendra à 100 %."
+    else:
+        lvl = 'watch' if (g < 0 or SIG.get('near')) else 'ok'
+        title = ("SIGNAL DE MARCHÉ : RETOUR À L'EXPOSITION NORMALE (100 %)" if new else
+                 "SIGNAL DE MARCHÉ : EXPOSITION NORMALE (100 %)" + (' — À SURVEILLER' if g < 0 else ' — PROCHE DE LA LIGNE' if SIG.get('near') else ''))
+        txt = (f"Le {nm} a terminé le mois {ecart(gd)} des 200 dernières séances (clôture du {dd})" +
+               (" : la règle repasse à 100 % en actions." if new else " : exposition normale conseillée.") + f" Prochaine décision : {nx}.")
+        if g < 0: txt += f" À surveiller : s'il est encore sous sa moyenne à la clôture du {nx}, le signal passera à 50 % en actions."
+        elif SIG.get('near'): txt += " Il en est tout près : un changement reste possible à la prochaine décision."
+    txt += f" Dernière clôture ({fdate(SIG['asof'])}) : {nm} {ecart(g)}, marché mondial {ecart(wg)} (pour information)."
+    return lvl, title, txt
+
+def _signal_row(SIG):
+    if not SIG: return ''
+    lvl, title, txt = signal_text(SIG)
+    col = {'reduce': C['neg'], 'watch': C['warn'], 'ok': C['pos']}[lvl]; bg = {'reduce': '#FDECEC', 'watch': '#FFF6E0', 'ok': '#E9F6EE'}[lvl]
+    return (f"<tr><td style='padding:18px 20px 0 20px'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' "
+            f"style='background:{bg};border-left:4px solid {col};border-radius:6px'><tr><td style='padding:12px 14px;{FONT}'>"
+            f"<div style='font-size:11px;letter-spacing:.08em;font-weight:700;color:{col}'>{html.escape(title)}</div>"
+            f"<div style='font-size:13px;color:{C['text']};margin-top:4px;line-height:19px'>{html.escape(txt)}</div></td></tr></table></td></tr>")
+
+def build_signal(SIG, key):
+    """E-mail court envoyé le jour où le signal change (décision de fin de mois), si aucune revue n'est envoyée ce jour-là."""
+    lvl, title, txt = signal_text(SIG); dd = fdate(SIG['decision_date'])
+    subject = (f"Portfolio — SIGNAL DE MARCHÉ : réduire l'exposition à 50 % (clôture du {dd})" if SIG['status'] == 'reduce'
+               else f"Portfolio — signal de marché : retour à l'exposition normale (clôture du {dd})")
+    hist = SIG.get('history', [])[-6:]
+    body = "\n".join([title, "", txt, "", SIG_WHY, "", "DERNIÈRES DÉCISIONS (fin de mois)"] +
+                     [f"  {fdate(h['date'])} : {SIG['index_name']} {ecart(h['gap'])} → {'50 %' if h['status'] == 'reduce' else '100 %'}" for h in hist] +
+                     ["", f"Site : {URL}", "", "Message automatique du site Sacha's Portfolio — information, pas un conseil en investissement personnalisé."])
+    e = html.escape
+    rows = ''.join(f"<tr><td style='padding:7px 8px;{FONT};font-size:13px;color:{C['text']};border-bottom:1px solid {C['line']}'>{e(fdate(h['date']))}</td>"
+                   f"<td style='padding:7px 8px;{FONT};font-size:13px;text-align:right;border-bottom:1px solid {C['line']}'>{_pc(h['gap'])}</td>"
+                   f"<td style='padding:7px 8px;{FONT};font-size:13px;text-align:right;font-weight:600;border-bottom:1px solid {C['line']};"
+                   f"color:{C['neg'] if h['status'] == 'reduce' else C['pos']}'>{'50 %' if h['status'] == 'reduce' else '100 %'}</td></tr>" for h in hist)
+    th = lambda t, a='right': f"<th style='padding:8px;{FONT};font-size:11px;font-weight:600;color:{C['muted']};text-align:{a};border-bottom:1px solid {C['line']}'>{t}</th>"
+    table = (f"<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='border:1px solid {C['line']};border-radius:8px;border-collapse:separate'>"
+             f"<tr>{th('Fin de mois', 'left')}{th(e(SIG['index_name']) + ' vs moyenne 200 j')}{th('Exposition')}</tr>{rows}</table>")
+    test = TEST_NOTE
+    H = (f"<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'></head>"
+         f"<body style='margin:0;padding:0;background:{C['bg']}'>"
+         f"<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='background:{C['bg']}'><tr><td align='center' style='padding:16px 4px'>"
+         f"<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='max-width:600px;background:{C['card']};border-radius:12px;overflow:hidden'>"
+         + (f"<tr><td style='padding:10px 20px;background:#FFF4D6;{FONT};font-size:13px;color:#7A5A00'><b>E-mail de test.</b> {e(test)}</td></tr>" if test else '') +
+         f"<tr><td style='background:{C['ink']};padding:24px 20px;{FONT}'>"
+         f"<div style='font-size:11px;letter-spacing:.12em;color:#9CA3AF;text-transform:uppercase'>Signal de marché · moyenne de 200 jours</div>"
+         f"<div style='font-size:26px;font-weight:800;color:#FFFFFF;margin-top:6px'>Sacha's <span style='color:{C['gold']}'>Portfolio</span></div>"
+         f"<div style='font-size:14px;color:#D1D5DB;margin-top:6px'>Décision de fin de mois · clôture du {e(dd)}</div></td></tr>"
+         + _signal_row(SIG)
+         + _section('Dernières décisions', table)
+         + f"<tr><td style='padding:14px 20px 0 20px;{FONT};font-size:12px;line-height:18px;color:{C['muted']}'>{e(SIG_WHY)}</td></tr>"
+         + f"<tr><td align='center' style='padding:22px 20px 8px 20px'><table role='presentation' cellpadding='0' cellspacing='0'><tr>"
+           f"<td style='background:{C['gold']};border-radius:8px'><a href='{URL}' style='display:inline-block;padding:12px 26px;{FONT};font-size:15px;"
+           f"font-weight:700;color:{C['ink']};text-decoration:none'>Ouvrir le site →</a></td></tr></table></td></tr>"
+         + f"<tr><td style='padding:18px 20px 24px 20px;{FONT};font-size:11px;line-height:16px;color:#9CA3AF;border-top:1px solid {C['line']}'>"
+           f"Message automatique du site Sacha's Portfolio : information, pas un conseil en investissement personnalisé.</td></tr>"
+         + "</table></td></tr></table></body></html>")
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    msg = {'review_date': key, 'signal_key': key, 'subject': subject, 'body': body, 'html': H}
+    json.dump(msg, open(OUT, 'w'), ensure_ascii=False, indent=1)
+    return msg
+
+def build_weekly(SIG=None):
     T = load(f'{SITE}/track.json'); U = load(f'{SITE}/universe_large.json')
     if not T or not T.get('b'): return None, "pas de bloc du modèle publié dans track.json"
     B = T['b']; rl = B.get('review_log') or []
@@ -180,8 +269,12 @@ def build():
     n_in, n_out = len(rev['in']), len(rev['out'])
     subject = (f"Portfolio — revue du {fdate(rev['date'])} : {n_in} entrée{'s' if n_in > 1 else ''}, {n_out} sortie{'s' if n_out > 1 else ''}"
                + (" — ALERTE sous-performance" if al.get('status') == 'alert' else ""))
+    sk = signal_due(SIG)
+    if SIG and SIG['status'] == 'reduce': subject += " — SIGNAL MARCHÉ : exposition 50 %"
+    elif sk: subject += " — signal marché : retour à 100 %"
     # --- texte brut
     L = [f"Revue hebdomadaire du modèle B offensif — clôture du {fdate(rev['date'])}", ""]
+    if SIG: L += list(signal_text(SIG)[1:]) + [""]
     L.append("ENTRÉES DANS LE PORTEFEUILLE MODÈLE" if rev['in'] else "ENTRÉES : aucune")
     for s in rev['in']:
         x = info.get(s, {}); parts = [f"score {x.get('score', 0) or 0:.0f}"] + [v for v in (x.get('sector'), x.get('zone')) if v] + [f"actions sur 12 mois {pct(dil.get(s))}"]
@@ -204,16 +297,26 @@ def build():
     body = "\n".join(L)
     # --- HTML (mise en page aux couleurs du site)
     H = render_html({'info': info, 'nm': nm, 'dil': dil, 'rev': rev, 'prev': prev, 'al': al, 'B': B, 'alert_txt': alert_txt, 'week': week,
-                     'since': since, 'changes': changes, 'flagged': flagged, 'events': events, 'test_note': TEST_NOTE})
+                     'since': since, 'changes': changes, 'flagged': flagged, 'events': events, 'test_note': TEST_NOTE, 'sig_row': _signal_row(SIG)})
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    msg = {'review_date': rev['date'], 'subject': subject, 'body': body, 'html': H}
+    msg = {'review_date': rev['date'], 'signal_key': sk, 'subject': subject, 'body': body, 'html': H}
     json.dump(msg, open(OUT, 'w'), ensure_ascii=False, indent=1)
     return msg, None
+
+def build():
+    SIG = load(f'{SITE}/signal.json')
+    msg, why = build_weekly(SIG)
+    if msg: return msg, None
+    k = signal_due(SIG)
+    if k: return build_signal(SIG, k), None
+    return None, why
 
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == 'sent':
         d = sys.argv[2]; S = load(LOG, {}) or {}; S.setdefault('sent', [])
-        if d not in S['sent']: S['sent'].append(d)
+        sk = (load(OUT, {}) or {}).get('signal_key')   # changement du signal 200 jours inclus dans cet e-mail
+        for k in (d, sk):
+            if k and k not in S['sent']: S['sent'].append(k)
         S['sent'] = S['sent'][-104:]; json.dump(S, open(LOG, 'w')); print('envoi noté pour la revue du', d)
     else:
         if os.path.exists(OUT): os.remove(OUT)

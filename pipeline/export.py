@@ -190,6 +190,12 @@ if __name__=='__main__':
         dump('track.json',TRK)
     except Exception as ex:
         import traceback; traceback.print_exc(); print('ATTENTION track record non mis à jour :',ex)  # n'empêche pas la publication des ratings
+    # ---------- signal de marché (moyenne 200 jours, demande du 3/12/2026) : alerte d'exposition pour Sacha, sans effet sur le modèle ni le track record
+    try:
+        import market_signal
+        SIG=market_signal.compute(prices_asof); dump('signal.json',SIG); print('INFO',market_signal.summary_fr(SIG))
+    except Exception as ex:
+        print('ATTENTION signal de marché (moyenne 200 jours) non mis à jour :',ex)
     n5=dump('reco.json',{'asof':asof,'regime':regime,'sectors':vt('sector'),'zones':vt('region_name'),'top_buys':[card(s) for s in buys.index],'top_shorts':[card(s) for s in shorts.index],
              'portfolio_actions':pact,'distribution':dist,'weights':{'blocks':model_b.W_B,'families':W_FAM,'former_blocks':W_BLOCKS},'model':model_b.NAME,'switch':model_b.SWITCH,
              'rules':{'buy_enter':model_b.ENTER,'buy_keep':model_b.EXIT,'n_long':model_b.N_LONG,'mcap_min_usd':model_b.MCAP_MIN,'adv_min_usd':model_b.ADV_MIN},'rf':S['RF'],'erp':ERP})

@@ -101,6 +101,21 @@ if T and meta:
         print('INFO  Modèle B offensif (publié depuis le', Bv.get('switch'), ') :', len(Bv['dates']), 'séance(s) depuis', Bv['start'], '; portefeuille',
               (f"{sb['total']*100:+.1f} %" if sb else 'n/a'), 'vs ancien modèle', (f"{sa['total']*100:+.1f} %" if sa else 'n/a'), '; revue', Bv.get('last_review'),
               '; lignes en commun avec l\'ancien top 10 :', Bv.get('n_both'), '; dilution connue', (f"{cv:.0%}" if cv is not None else 'n/a'))
+try:   # signal de marché (moyenne 200 jours, 3/12/2026) : alerte d'exposition, sans effet sur le modèle
+    SG = json.load(open(f'{OUT}/signal.json')) if os.path.exists(f'{OUT}/signal.json') else None
+    if not SG: print('ATTENTION signal de marché (moyenne 200 jours) non calculé : le site garde le précédent, avec sa date')
+    else:
+        import market_signal as MS
+        hist = SG.get('history') or []
+        chk('Signal 200 jours cohérent (décision = signe de l\'écart, exposition, historique ordonné, cours / moyenne plausibles)',
+            (SG['status'] == ('reduce' if SG['decision_gap'] < 0 else 'normal') or abs(SG['decision_gap']) < 1e-4) and SG['exposure'] == (MS.REDUCED if SG['status'] == 'reduce' else 1.0)
+            and hist and hist[-1]['date'] == SG['decision_date'] and all(a['date'] < b['date'] for a, b in zip(hist[:-1], hist[1:]))
+            and all((h['status'] == 'reduce') == (h['gap'] < 0) or abs(h['gap']) < 1e-4 for h in hist) and 0.6 < SG['price'] / SG['ma'] < 1.4 and SG['decision_date'] <= SG['asof'] < SG['next_decision'],
+            f"{SG['status']} depuis {SG['since']}")
+        mt = load('meta.json') or {}; pa = mt.get('prices_asof') or mt.get('asof')
+        if pa and SG['asof'] != pa: print(f"ATTENTION signal 200 jours calculé sur la clôture du {SG['asof']} (cours du site : {pa})")
+        print(('ATTENTION ' if SG['status'] == 'reduce' or SG.get('watch') else 'INFO  ') + MS.summary_fr(SG))
+except Exception as e: print('ATTENTION contrôle du signal 200 jours non effectué :', e)
 try:
     DA = json.load(open('../data/data_alerts.json')) if os.path.exists('../data/data_alerts.json') else None
     FC = json.load(open('../data/filled_closes.json')) if os.path.exists('../data/filled_closes.json') else None

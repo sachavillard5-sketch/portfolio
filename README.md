@@ -43,6 +43,12 @@ SEC, Kenneth French, Shiller, BFM Bourse, stockanalysis.com).
   alerte de sous-performance) ; les revues envoyées sont notées dans `state/email_log.json` (jamais deux fois le même e-mail).
 - **Alerte de sous-performance** : affichée en tête de l'onglet Track record (modèle vs marché mondial sur 3 mois, alerte au-delà de
   10 points de retard, « à surveiller » au-delà de 5) ; active quand le modèle a 3 mois d'historique.
+- **Signal de marché (moyenne de 200 jours)** : `pipeline/market_signal.py`, testé dans `research/bt_regime200.py` (données sans biais
+  1927-2026, critères fixés avant le test). À la dernière clôture de chaque mois, si le S&P 500 (rendement total) termine sous sa moyenne
+  des 200 dernières séances, l'exposition conseillée passe à 50 % en actions jusqu'à la décision suivante. Alerte seulement : le portefeuille
+  modèle et son track record restent investis à 100 %. Affiché en tête des onglets Recommendations et Portfolio (bandeau en haut du site
+  quand il faut surveiller ou réduire) et dans l'e-mail du samedi ; un e-mail court part le jour où la décision change. Décisions notées une
+  fois pour toutes dans `state/signal_log.json`.
 - **Contact SEC** : la SEC exige un nom et un e-mail dans les requêtes. Ils sont lus dans la variable d'environnement
   `SEC_USER_AGENT` (ex. `Prénom Nom adresse@exemple.com`), à régler dans l'environnement « portfolio ». Sans elle, le
   recoupement SEC des sociétés américaines est sauté.

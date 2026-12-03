@@ -34,7 +34,9 @@ over ROOT/index.html, never edit it. Never commit, never push, never change the 
    Then cross-check with a second source: Twelve Data get_quote for NVDA, AVGO and IBM; compare their last close with the
    "COURS DE CONTRÔLE" line printed by verify.py. Each difference must be < 2% (if a quote is unavailable, use Alpha Vantage
    GLOBAL_QUOTE). If any difference ≥ 2%, investigate (date of the last bar, split) and do not publish unless explained and fixed.
-4b. Weekly email (only once step 4 has passed). Bash: `cd ROOT/pipeline && python3 weekly_email.py build`.
+4b. Weekly email (only once step 4 has passed). Bash: `cd ROOT/pipeline && python3 weekly_email.py build`. The same command also
+   prepares a short email on the day the 200-day market signal changes (month-end decision, REVIEW_DATE then looks like
+   signal:YYYY-MM-DD): handle it exactly the same way.
    If it prints a line starting with "PAS D'E-MAIL", skip this step. If it prints "E-MAIL À ENVOYER", read the JSON file it names
    (keys subject, body, html, review_date). Recipient: Bash `printenv REPORT_EMAIL` (Sacha's own address, kept only in the
    environment settings: never write it in a file, a commit or a message, use it only in the Gmail call). If it is empty, use the
@@ -48,8 +50,8 @@ over ROOT/index.html, never edit it. Never commit, never push, never change the 
    url above, file_path "ROOT/index.html" (absolute path), files = exactly that map. If the publish is refused because the
    artifact must be read first, do an Artifact read with only the url, then publish again with the same arguments. On a version
    conflict, publish again with the same files (your data files are newer).
-7. Final message, in French, 6 lines max: date of the data, macro phase, rating distribution, portfolio value and YTD, any rating
+7. Final message, in French, 7 lines max: date of the data, macro phase, rating distribution, portfolio value and YTD, any rating
    change on a portfolio line (compare with the previous entry of data/track_record.json "portfolio"), the track record line
    printed by verify.py (INFO Track record …), and the published-model line (INFO Modèle B offensif …: the published model
-   since 3 Dec 2026 vs the former model tracked alongside, weekly review date, underperformance alert status), and whether the
-   weekly email was sent (sent / not a review day / error).
+   since 3 Dec 2026 vs the former model tracked alongside, weekly review date, underperformance alert status), the 200-day market
+   signal line (INFO or ATTENTION Signal 200 jours …), and whether an email was sent (weekly review / signal change / none / error).

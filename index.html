@@ -252,6 +252,7 @@ footer{border-top:1px solid var(--line);padding-block:26px;color:var(--muted);fo
 </nav>
 
 <main class="wrap">
+  <div id="sigStrip"></div>
   <!-- NEWS -->
   <section class="panel" id="p-news">
     <div class="subtabs" data-group="news"><button data-s="day" class="on">Day</button><button data-s="week">Week</button><button data-s="month">Month</button><button data-s="year">Year</button></div>
@@ -788,7 +789,7 @@ async function renderReco(sub){
   if(sub==='lookup'){ return renderLookup(); }
   if(sub==='track'){ return renderTrack(); }
   if(sub==='backtest'){ return renderBacktest(); }
-  const R=await load('reco'); const TD=await load('topdown').catch(()=>null);
+  const R=await load('reco'); const TD=await load('topdown').catch(()=>null); const [SIG,META]=await Promise.all([load('signal').catch(()=>null),load('meta').catch(()=>null)]);
   const card=c=>`<div class="card idea"><div class="top"><div><div class="lab">${esc(c.sym)} · ${esc(c.sector||'')} · ${esc(c.zone||'')}</div><h3>${esc(c.name)}</h3></div>${chip(c.rating)}</div>
      <div class="mini"><span>Score <b>${fmt.sc(c.score)}</b></span><span>Exp. return <b class="${cls(c.exp_ret)}">${fmt.pct(c.exp_ret)}</b></span><span>Shares 12 m <b class="${cls(-(c.dilution_12m??NaN))}">${fmt.pct(c.dilution_12m)}</b></span><span>Mkt cap <b>$${fmt.big(c.mcap_usd)}</b></span><span>Data ${rel(c.reliability)}</span></div>
      ${c.note?`<div class="flagline">${esc(c.note)}</div>`:''}
@@ -797,7 +798,7 @@ async function renderReco(sub){
   const vchip=v=>`<span class="chip ${v==='Overweight'?'t-pos':v==='Underweight'?'t-neg':'t-neu'}">${v}</span>`;
   const g=R.regime;
   const dist=Object.entries(R.distribution); const tot=dist.reduce((a,[,n])=>a+n,0);
-  $('#reco-summary').innerHTML=`
+  $('#reco-summary').innerHTML=`${signalCard(SIG,META)}
    <div class="sec-title" style="margin-top:6px"><h2>Model portfolio — top 10 buy ideas</h2><p>Model B offensive · Buy stocks among large liquid companies (market cap ≥ $2B, ≥ $10M a day), highest score first · equal weight · reviewed every Friday · from ${tot.toLocaleString('en-US')} rated companies</p></div>
    <div class="grid g3">${R.top_buys.map(card).join('')||'<div class="empty">No stock meets the Buy rules today.</div>'}</div>
    <div class="sec-title"><h2>Top 5 stocks to avoid (Short)</h2><p>Score < 30, bearish daily and weekly trend, negative revisions, target below price. The strongest avoid signal: do not buy, sell if held. Not a short-sale recommendation (decision of 28 Nov 2026): shorting single stocks risks unlimited losses.</p></div>
@@ -876,6 +877,40 @@ function chartB(T){
   const src=k=>k==='long'||k==='alt'?B[k]:(B.ref||{})[k];
   [['long','#E07A1F'],['alt','#2B59D6'],['ACWI','#7E93B8'],['UNIV','#13804B']].forEach(([k,col])=>{const v=src(k); if(!v) return; const s=c.addLineSeries({color:col,lineWidth:k==='long'?2.5:1.5,priceLineVisible:false,lastValueVisible:k==='long'||k==='alt',lineStyle:k==='UNIV'?2:0}); s.setData(B.dates.map((t,i)=>({time:t,value:v[i]})))});
   c.timeScale().fitContent();
+}
+/* Signal de marché (3/12/2026, market_signal.py) : moyenne de 200 jours du S&P 500, décision à chaque fin de mois — alerte d'exposition, le modèle reste investi à 100 % */
+function sigState(S){
+  if(S.status==='reduce') return {lvl:'reduce',col:'var(--neg)',title:'Market signal: reduce exposure to 50%'};
+  if(S.gap<0) return {lvl:'watch',col:'var(--warn)',title:'Market signal: normal exposure — to watch'};
+  if(S.near) return {lvl:'watch',col:'var(--warn)',title:'Market signal: normal exposure — close to the line'};
+  return {lvl:'ok',col:'var(--pos)',title:'Market signal: normal exposure (100%)'};
+}
+function signalCard(S,meta){
+  if(!S) return '';
+  const d=s=>new Date(s+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  const pos=x=>`<b class="${cls(x)}">${(Math.abs(x)*100).toFixed(1)}%</b> ${x>=0?'above':'below'}`;
+  const st=sigState(S), T=S.test||{}, P=T.p1963||{};
+  const stale=meta&&meta.prices_asof&&S.asof<meta.prices_asof?` <span class="flagline">Signal not refreshed since ${d(S.asof)}.</span>`:'';
+  let txt=`At the month-end close of <b>${d(S.decision_date)}</b>, the ${esc(S.index_name)} was ${pos(S.decision_gap)} its 200-day average`
+    +(S.status==='reduce'?`: keep about <b>half</b> of the portfolio in stocks and the rest in cash, until the ${esc(S.index_name)} ends a month back above its average.`:': normal exposure.')
+    +` Latest close (${d(S.asof)}): ${pos(S.gap)}; world index (ACWI) ${S.world&&isN(S.world.gap)?pos(S.world.gap):'—'} (information only). Next decision: <b>${d(S.next_decision)}</b>.`;
+  if(S.status!=='reduce'&&S.gap<0) txt+=` <b>To watch:</b> if the ${esc(S.index_name)} is still below its average at that close, the signal switches to 50% in stocks.`;
+  else if(S.status==='reduce'&&S.gap>=0) txt+=` The ${esc(S.index_name)} is back above: if it still is at that close, the signal returns to 100%.`;
+  else if(S.status!=='reduce'&&S.near) txt+=` It is within 2% of the line: a switch is possible at the next decision.`;
+  const dots=(S.history||[]).slice(-12).map(h=>`<span title="${d(h.date)}: ${fmt.pct(h.gap)} vs average → ${h.status==='reduce'?'50%':'100%'}" style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:3px;background:${h.status==='reduce'?'var(--neg)':'var(--pos)'}"></span>`).join('');
+  const why=isN(P.base_maxdd)?`Why: on survivorship-free US data 1963-2026 this rule cut the model's worst fall from ${fmt.pct(P.base_maxdd,0)} to ${fmt.pct(P.filt_maxdd,0)} and its worst year from ${fmt.pct(P.base_worst12,0)} to ${fmt.pct(P.filt_worst12,0)}, for about ${((P.base_ann-P.filt_ann)*100).toFixed(1)} point of return a year (it costs most on false alarms, e.g. 2018-19: ${fmt.pct(-0.141,0)} vs ${fmt.pct(-0.043,0)}). The model portfolio and its track record stay fully invested: this signal is for your own exposure.`:'';
+  return `<div class="card" style="margin-top:10px;border-left:4px solid ${st.col}"><div class="lab" style="color:${st.col}">${st.title}</div><p style="margin:6px 0 0">${txt}${stale}</p>
+    ${dots?`<div class="note" style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>Last 12 month-ends</span><span>${dots}</span><span class="muted">green 100% · red 50%</span></div>`:''}
+    ${why?`<div class="note" style="margin-top:6px">${why}</div>`:''}</div>`;
+}
+async function sigStrip(){
+  const [S,meta]=await Promise.all([load('signal').catch(()=>null),load('meta').catch(()=>null)]); if(!S) return;
+  const st=sigState(S); if(st.lvl==='ok') return;
+  const d=s=>new Date(s+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  const msg=S.status==='reduce'?`stock exposure 50% since ${d(S.since)} (the ${esc(S.index_name)} ended the month below its 200-day average)`
+    :S.gap<0?`the ${esc(S.index_name)} is ${(Math.abs(S.gap)*100).toFixed(1)}% below its 200-day average — the signal switches to 50% if it still is at the close of ${d(S.next_decision)}`
+    :`the ${esc(S.index_name)} is only ${(S.gap*100).toFixed(1)}% above its 200-day average — next decision ${d(S.next_decision)}`;
+  $('#sigStrip').innerHTML=`<div class="card" style="margin-top:14px;border-left:4px solid ${st.col};padding-block:10px"><b style="color:${st.col}">${S.status==='reduce'?'Market signal: reduce exposure':'Market signal'}</b> — ${msg}. <a href="#" data-goto="reco|summary">Details →</a></div>`;
 }
 /* Alerte de sous-performance (3/12/2026) : portefeuille modèle publié vs marché mondial sur 3 mois */
 function alertCard(T){
@@ -1112,7 +1147,7 @@ async function renderFund(sub){
 
 /* ================= PORTFOLIO ================= */
 async function renderPort(){
-  const [P,CORE]=await Promise.all([load('portfolio'),load('core').catch(()=>null)]); const O=P.optimization; const Rt=P.ratios;
+  const [P,CORE,SIG,META]=await Promise.all([load('portfolio'),load('core').catch(()=>null),load('signal').catch(()=>null),load('meta').catch(()=>null)]); const O=P.optimization; const Rt=P.ratios;
   /* Beneish M-score des lignes détenues : alerte « à surveiller », sans effet sur le rating (décision du 2/10/2026) */
   const ben=t=>{const f=CORE&&CORE.fiches[t]; if(!f||!f.filters) return null; const b=f.filters.beneish; if(!isN(b)) return null;
     const fin=['Financial Services','Real Estate'].includes(f.sector); const alert=f.filters.beneish_alert!==undefined?!!f.filters.beneish_alert:(!fin&&b>-1.78);
@@ -1141,7 +1176,7 @@ async function renderPort(){
   const RL=P.real, TR=RL?null:P.tr_reported, inv=isN(P.invested_eur)?P.invested_eur:P.total_cost_eur, pnl=RL?RL.gain_eur:P.total_value_eur-inv;
   const kcard=([a,b,c])=>`<div class="card"><div class="lab">${a}</div><div class="num" style="font-size:22px;margin-top:2px">${b}</div><div class="note">${esc(c)}</div></div>`;
   const ccol=v=>{const a=Math.min(1,Math.abs(v)); return v>=0?`rgba(43,89,214,${a*0.85})`:`rgba(194,54,46,${a*0.85})`};
-  $('#port-body').innerHTML=`<div style="margin-top:18px">${RL?statusBanner('Real figures — from your account history',`Holdings, cost basis and performance are rebuilt from every transaction of your account statement (${esc(dshort(RL.ledger_as_of))}) and revalued every day at the close. Buys and sells made after that date appear once the next statement is imported. <b>Since inception, 1 year and YTD</b> are time-weighted (the standard used by fund managers: deposits and card spending do not distort them); <b>return on your money</b> (money-weighted, which accounts for when you put money in and took it out): ${fmt.pct(RL.irr_annual)} a year. <b>Invested</b> = deposits (${fmt.eur(RL.deposits_eur,0)}) minus card spending (${fmt.eur(RL.withdrawals_eur,0)}).`):statusBanner('Pro forma — real transaction history not imported yet',TR?`<b>Real figures</b> — invested (${fmt.eur(inv,0)}, the money you put in), since inception (${fmt.pct(TR.perf_max,2)}) and 1 year (${fmt.pct(TR.perf_1y,2)}) are your account figures as of ${dshort(TR.as_of)}; they stay fixed until the next update. The value is your holdings of ${esc(dshort(P.snapshot_date||''))} revalued every day at the close (${fmt.eur(P.total_value_eur)} vs ${fmt.eur(TR.total_eur)} on the account). <b>Pro forma</b> — the chart, YTD, risk ratios and factor exposures apply today's holdings to past prices: over one year that gives ${fmt.pct(P.perf_1y_proforma)} against ${fmt.pct(TR.perf_1y,2)} for real, because past trades are ignored. They switch to your real performance once your transaction history is imported (planned at the end of the project).`:`Value, amount invested and gain since inception come from your account values of ${esc(P.snapshot_date||'')}, revalued every day at the close. The chart, YTD, risk ratios and factor exposures are <b>pro forma</b>: today's holdings applied to past prices. They switch to your real time-weighted performance once your transaction history is imported (planned at the end of the project).`)}</div>
+  $('#port-body').innerHTML=`<div style="margin-top:18px">${RL?statusBanner('Real figures — from your account history',`Holdings, cost basis and performance are rebuilt from every transaction of your account statement (${esc(dshort(RL.ledger_as_of))}) and revalued every day at the close. Buys and sells made after that date appear once the next statement is imported. <b>Since inception, 1 year and YTD</b> are time-weighted (the standard used by fund managers: deposits and card spending do not distort them); <b>return on your money</b> (money-weighted, which accounts for when you put money in and took it out): ${fmt.pct(RL.irr_annual)} a year. <b>Invested</b> = deposits (${fmt.eur(RL.deposits_eur,0)}) minus card spending (${fmt.eur(RL.withdrawals_eur,0)}).`):statusBanner('Pro forma — real transaction history not imported yet',TR?`<b>Real figures</b> — invested (${fmt.eur(inv,0)}, the money you put in), since inception (${fmt.pct(TR.perf_max,2)}) and 1 year (${fmt.pct(TR.perf_1y,2)}) are your account figures as of ${dshort(TR.as_of)}; they stay fixed until the next update. The value is your holdings of ${esc(dshort(P.snapshot_date||''))} revalued every day at the close (${fmt.eur(P.total_value_eur)} vs ${fmt.eur(TR.total_eur)} on the account). <b>Pro forma</b> — the chart, YTD, risk ratios and factor exposures apply today's holdings to past prices: over one year that gives ${fmt.pct(P.perf_1y_proforma)} against ${fmt.pct(TR.perf_1y,2)} for real, because past trades are ignored. They switch to your real performance once your transaction history is imported (planned at the end of the project).`:`Value, amount invested and gain since inception come from your account values of ${esc(P.snapshot_date||'')}, revalued every day at the close. The chart, YTD, risk ratios and factor exposures are <b>pro forma</b>: today's holdings applied to past prices. They switch to your real time-weighted performance once your transaction history is imported (planned at the end of the project).`)}</div>${signalCard(SIG,META)}
    <div class="grid g5k kp2">
      ${(RL?[['Value',fmt.eur(P.total_value_eur),'at the close of '+dshort(P.as_of)+(RL.cash_eur>=0.5?' · cash '+fmt.eur(RL.cash_eur):'')],['Invested',fmt.eur(inv,0),'P&L '+(pnl>=0?'+':'')+fmt.eur(pnl)+' ('+fmt.pct(P.gain_on_invested)+')'],
         ['Since inception',fmt.pct(RL.twr_since_inception),'S&P 500 '+fmt.pct(RL.spx_since_inception_real)+' · World '+fmt.pct(RL.world_since_inception_real)],
@@ -1194,7 +1229,7 @@ async function footer(){
 }
 
 const RENDER={news:renderNews,fund:renderFund,univ:renderUniv,reco:renderReco,port:renderPort};
-banner().catch(e=>console.error(e)); footer();
+banner().catch(e=>console.error(e)); footer(); sigStrip().catch(e=>console.error(e));
 const route=()=>{const h=(location.hash||'').slice(1); const [t,s]=h.split('-'); show(TABS.includes(t)?t:'news',s)};
 window.addEventListener('hashchange',route); route();
 })();
