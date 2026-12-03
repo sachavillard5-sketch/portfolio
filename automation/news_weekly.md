@@ -7,6 +7,9 @@ https://claude.ai/artifact/AqdzhVbPMrvdY54EjpsXpx (its published files hold the 
 The code is this repository.
 Project rule n°1: every figure is verified; never publish anything that failed a check. Write in English AND French.
 ROOT = absolute path of this repository (`git rev-parse --show-toplevel`).
+PAGE SOURCE RULE: the page you publish is always ROOT/index.html exactly as it is in this repository (the repository is the
+source of truth for the page and the code). If the live page differs from it, the live page is OLDER: never copy the live page
+over ROOT/index.html, never edit it. Never commit, never push, never change the repository.
 
 TASK: weekly News summary (the week that just ended, Monday to Friday).
 

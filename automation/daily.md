@@ -11,6 +11,9 @@ TASK: daily data & ratings update (prices of the whole universe, 1/5 of the fund
 regime, scores, ratings, portfolio, track record). No user interaction: decide alone, report at the end.
 
 ROOT = absolute path of this repository (`git rev-parse --show-toplevel`). Run the Bash commands from ROOT/pipeline unless stated.
+PAGE SOURCE RULE: the page you publish is always ROOT/index.html exactly as it is in this repository (the repository is the
+source of truth for the page and the code). If the live page differs from it, the live page is OLDER: never copy the live page
+over ROOT/index.html, never edit it. Never commit, never push, never change the repository.
 
 1. Setup. Bash: `bash ROOT/automation/setup.sh` (must end with "setup OK"), then `cd ROOT/pipeline && python3 state_io.py paths`
    (prints the JSON list of state files to restore).
