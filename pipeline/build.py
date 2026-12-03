@@ -87,8 +87,15 @@ def load_base(fx):
     df['data_flags']=[flags.get(i,[]) for i in df.index]
     sev=df.price.isna()|df.shares.isna()|(df.revenue.isna()&df.net_income.isna()&df.ebitda.isna())
     df['reliability']=np.where(sev|(df['data_flags'].map(len)>=3),'C','B')
-    df['eligible']=(df.mcap_usd>=3e8)&(df.adv_usd>=2e6)&(df.reliability!='C')
-    log(f'Base large : {len(df)} sociétés lues, {int(df.eligible.sum())} éligibles (≥300 M$ et ≥2 M$/jour), {int((df["data_flags"].map(len)>0).sum())} avec au moins une correction')
+    # Fonds hors univers noté (3/12/2026) : un modèle de sélection d'actions ne note que des sociétés.
+    #  - ni secteur ni industrie : ETF (ex. iShares NAFTRAC, entré dans le top 10) ou doublon de cotation à Londres « 0xxx.L »
+    #    d'une action déjà présente par sa cotation principale (BELIMO, Siemens Healthineers, Knorr-Bremse) ;
+    #  - fonds fermés : « Asset Management » avec « Fund » ou « Muni… » dans le nom (sauf « Fund Management » : Jupiter est une société).
+    sec_=df['sector'].fillna('').astype(str).str.strip(); ind_=df['industry'].fillna('').astype(str).str.strip(); nm_=df['longName'].fillna('').astype(str)
+    fund=((sec_=='')&(ind_==''))|((ind_=='Asset Management')&nm_.str.contains(r'\bFund\b|\bMuni',case=False,regex=True)
+                                   &~nm_.str.contains(r'Funds? Management',case=False,regex=True))
+    df['eligible']=(df.mcap_usd>=3e8)&(df.adv_usd>=2e6)&(df.reliability!='C')&~fund
+    log(f'Base large : {len(df)} sociétés lues, {int(df.eligible.sum())} éligibles (≥300 M$ et ≥2 M$/jour, hors {int(fund.sum())} fonds et lignes sans secteur), {int((df["data_flags"].map(len)>0).sum())} avec au moins une correction')
     return df.set_index('symbol',drop=False)
 
 # ------------------------------------------------------------------ 2. Cours
