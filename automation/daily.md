@@ -34,6 +34,14 @@ over ROOT/index.html, never edit it. Never commit, never push, never change the 
    Then cross-check with a second source: Twelve Data get_quote for NVDA, AVGO and IBM; compare their last close with the
    "COURS DE CONTRÔLE" line printed by verify.py. Each difference must be < 2% (if a quote is unavailable, use Alpha Vantage
    GLOBAL_QUOTE). If any difference ≥ 2%, investigate (date of the last bar, split) and do not publish unless explained and fixed.
+4b. Weekly email (only once step 4 has passed). Bash: `cd ROOT/pipeline && python3 weekly_email.py build`.
+   If it prints a line starting with "PAS D'E-MAIL", skip this step. If it prints "E-MAIL À ENVOYER", read the JSON file it names
+   (keys subject, body, html, review_date). Recipient: Bash `printenv REPORT_EMAIL` (Sacha's own address, kept only in the
+   environment settings: never write it in a file, a commit or a message, use it only in the Gmail call). If it is empty, use the
+   address the newest newsletter from ft.com or cnbc.com was sent to (Gmail search_threads, then get_message). Gmail send_message:
+   to = [that address], subject = subject, htmlBody = html, body = body. Only if the send succeeded:
+   `cd ROOT/pipeline && python3 weekly_email.py sent REVIEW_DATE` (REVIEW_DATE = review_date from the file). A failed send never
+   blocks the publication: report it in the final message.
 5. Save the state: `cd ROOT/pipeline && python3 state_io.py pack`
 6. Publish. Bash: `cd ROOT/pipeline && python3 state_io.py publishmap` (prints the JSON map {published path: local file} of every
    data and state file to publish; news files are excluded because the news tasks own them). Artifact tool, action "publish",
@@ -43,4 +51,5 @@ over ROOT/index.html, never edit it. Never commit, never push, never change the 
 7. Final message, in French, 6 lines max: date of the data, macro phase, rating distribution, portfolio value and YTD, any rating
    change on a portfolio line (compare with the previous entry of data/track_record.json "portfolio"), the track record line
    printed by verify.py (INFO Track record …), and the published-model line (INFO Modèle B offensif …: the published model
-   since 3 Dec 2026 vs the former model tracked alongside, weekly review date).
+   since 3 Dec 2026 vs the former model tracked alongside, weekly review date, underperformance alert status), and whether the
+   weekly email was sent (sent / not a review day / error).

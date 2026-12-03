@@ -37,6 +37,12 @@ SEC, Kenneth French, Shiller, BFM Bourse, stockanalysis.com).
 ## Réglages qui ne sont pas dans le code
 
 - **Clé Netlify** (plus utilisée) : « network secret » de l'environnement « portfolio » pour `api.netlify.com`, jamais écrite dans le code.
+- **Adresse de l'e-mail hebdomadaire** : variable d'environnement `REPORT_EMAIL` de l'environnement « portfolio » (jamais dans le
+  dépôt, qui est public). Le samedi matin, après la revue du vendredi, la tâche quotidienne envoie avec Gmail le récapitulatif préparé
+  par `pipeline/weekly_email.py` (entrées / sorties du portefeuille modèle, changements de rating sur les lignes de Sacha, performance,
+  alerte de sous-performance) ; les revues envoyées sont notées dans `state/email_log.json` (jamais deux fois le même e-mail).
+- **Alerte de sous-performance** : affichée en tête de l'onglet Track record (modèle vs marché mondial sur 3 mois, alerte au-delà de
+  10 points de retard, « à surveiller » au-delà de 5) ; active quand le modèle a 3 mois d'historique.
 - **Contact SEC** : la SEC exige un nom et un e-mail dans les requêtes. Ils sont lus dans la variable d'environnement
   `SEC_USER_AGENT` (ex. `Prénom Nom adresse@exemple.com`), à régler dans l'environnement « portfolio ». Sans elle, le
   recoupement SEC des sociétés américaines est sauté.

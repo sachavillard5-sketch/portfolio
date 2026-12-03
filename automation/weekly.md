@@ -20,6 +20,7 @@ https://claude.ai/artifact/AqdzhVbPMrvdY54EjpsXpx). No user interaction: decide 
    second source; amounts in units of the reporting currency, e.g. 98681000000). Never invent a figure: if the page cannot be read,
    skip the company. If at least one company was added: `python3 rescore.py && python3 export.py && python3 verify.py run.log`
    (must end with "VÉRIFICATION OK").
-6. Save the state and publish exactly as steps 5 and 6 of automation/daily.md.
+6. Weekly email exactly as step 4b of automation/daily.md (it is skipped when that review was already emailed), then save the
+   state and publish exactly as steps 5 and 6 of automation/daily.md.
 7. Final message, in French, 6 lines max: date of the data, number of new companies, macro phase, rating distribution, portfolio
    value and YTD, second-source checks done (confirmed / conflicts).

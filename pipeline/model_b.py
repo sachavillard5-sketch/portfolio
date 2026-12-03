@@ -43,6 +43,7 @@ MCAP_MIN, ADV_MIN = 2e9, 10e6   # grandes sociétés liquides seulement pour le 
 SB, ENTER, EXIT, REDUCE = 80, 65, 58, 45
 SHORT_IN, SHORT_OUT = 30, 37
 DROP = 15                 # chute du score qui déclenche une revue immédiate de la ligne
+ALERT_DAYS, ALERT_GAP = 91, 0.10   # alerte de sous-performance : retard de plus de 10 points sur le marché mondial en 3 mois (décision du 3/12/2026)
 COST = track.COST
 START = '2026-11-27'      # origine des dates compactes (jours écoulés)
 SWITCH = '2026-12-03'     # date de bascule du site sur ce modèle
@@ -181,7 +182,7 @@ def _new_state(date):
     return {'start': date, 'dates': [], 'long': [], 'short': [], 'ls': [], 'alt': [], 'r': None, 'reviews': [], 'hold_long': [],
             'hold_short': [], 'hold_alt': [], 'last_px': {}, 'turnover': [], 'events': [], 'cost': COST, 'weights': W_B}
 
-def update(date, E, RF, snap, fx, alt_long=()):
+def update(date, E, RF, snap, fx, alt_long=(), port_syms=()):
     """date : clôture des cours ; E : univers noté du jour (build_state) ; snap : DataFrame (price, ccy) de l'univers noté ;
     fx : {devise: dollars par unité} ; alt_long : top 10 de l'ancien modèle ce jour-là.
     Retourne {'ratings': {sym: rating}, 'why': {sym: [raisons]}, 'sc', 'X', 'ST', 'review'}.
@@ -199,7 +200,7 @@ def update(date, E, RF, snap, fx, alt_long=()):
         else:
             ST.setdefault('changes', []).append({'date': date, 'text': f'version {VERSION}'})
     if ST is None: ST = _new_state(date)
-    for k in ('alt', 'hold_alt'): ST.setdefault(k, [])
+    for k in ('alt', 'hold_alt', 'review_log'): ST.setdefault(k, [])
     ST['version'] = VERSION; ST['weights'] = W_B
     prev = _unpack_r(ST['r'])
     if ST['dates'] and date < ST['dates'][-1]:
@@ -209,10 +210,11 @@ def update(date, E, RF, snap, fx, alt_long=()):
         U = ST['undo']
         ST.update(r=U['r'], hold_long=U['hold_long'], hold_short=U['hold_short'], hold_alt=U.get('hold_alt', []), last_px=U['last_px'])
         ST['reviews'] = ST['reviews'][:U['n_reviews']]; ST['events'] = ST['events'][:U['n_events']]; ST['turnover'] = ST['turnover'][:U['n_turn']]
+        ST['review_log'] = ST['review_log'][:U.get('n_rlog', len(ST['review_log']))]
         for k in ('dates', 'long', 'short', 'ls', 'alt'): ST[k] = ST[k][:-1]
         prev = _unpack_r(ST['r'])
     ST['undo'] = {'r': ST['r'], 'hold_long': ST['hold_long'], 'hold_short': ST['hold_short'], 'hold_alt': ST['hold_alt'], 'last_px': ST['last_px'],
-                  'n_reviews': len(ST['reviews']), 'n_events': len(ST['events']), 'n_turn': len(ST['turnover'])}
+                  'n_reviews': len(ST['reviews']), 'n_events': len(ST['events']), 'n_turn': len(ST['turnover']), 'n_rlog': len(ST['review_log'])}
     last_rev = ST['reviews'][-1] if ST['reviews'] else None
     review = last_rev is None or d.weekday() == 4 or (d - dt.date.fromisoformat(last_rev)).days >= 7
     cur = {}
@@ -244,6 +246,17 @@ def update(date, E, RF, snap, fx, alt_long=()):
     if review:
         hl, hs = _select(cur, old_l, 'long', sc, X), _select(cur, old_s, 'short', sc, X)
         ST['reviews'].append(date)
+        # journal de la revue (e-mail du samedi) : entrées, sorties avec leur raison, ratings des lignes de Sacha
+        def out_why(s):
+            rt = DECODE.get(cur.get(s, ('N',))[0], 'Not rated')
+            if rt not in ('Strong Buy', 'Buy'): return f'lost its Buy rating (now {rt})'
+            if not investable(s, X): return 'no longer a large liquid company'
+            if sc.pct_b.get(s, 0) < 1 - KEEP_PCT: return f'dropped out of the top {KEEP_PCT:.2%} of the universe'
+            return 'replaced by a higher score'
+        ST['review_log'].append({'date': date, 'in': [s for s in hl if s not in old_l], 'out': [[s, out_why(s)] for s in old_l if s not in hl],
+                                 'hold': list(hl), 'avoid': list(hs),
+                                 'port': {s: DECODE.get(cur[s][0], 'Not rated') for s in port_syms if s in cur}})
+        ST['review_log'] = ST['review_log'][-60:]
     else:   # sortie immédiate seulement si le rating a changé entre deux revues ; place libre jusqu'à la revue
         hl = [s for s in old_l if cur.get(s, ('N',))[0] in ('S', 'B')]; hs = [s for s in old_s if cur.get(s, ('N',))[0] == 'X']
     ha = list(alt_long)   # ancien modèle : rebalancé chaque jour sur son top 10, comme avant la bascule
@@ -277,6 +290,23 @@ def _stats(dates, v):
     return {'total': float(v[-1] / v[0] - 1), 'ann': float((v[-1] / v[0]) ** (365 / days) - 1) if days >= 90 else None,
             'vol': float(r.std() * np.sqrt(252)) if len(r) > 20 else None, 'mdd': float((v / np.maximum.accumulate(v) - 1).min())}
 
+def alert_3m(ST, ref):
+    """Alerte de sous-performance : rendement du portefeuille modèle sur les 3 derniers mois comparé au marché mondial (MSCI ACWI) et à
+    notre univers. Alerte si le modèle a plus de 10 points de retard sur le marché mondial ; « à surveiller » au-delà de 5 points.
+    Inactive tant que le modèle n'a pas 3 mois d'historique (comparaison depuis le départ affichée en attendant)."""
+    import bisect
+    d = ST.get('dates') or []; w = ref.get('ACWI'); u = ref.get('UNIV')
+    if len(d) < 2 or not w: return {'status': 'waiting', 'active_from': None, 'threshold': ALERT_GAP}
+    end = dt.date.fromisoformat(d[-1]); first = dt.date.fromisoformat(d[0])
+    start = end - dt.timedelta(days=ALERT_DAYS)
+    full = first <= start
+    i0 = (bisect.bisect_right(d, str(start)) - 1) if full else 0
+    m = ST['long'][-1] / ST['long'][i0] - 1; mw = w[-1] / w[i0] - 1; mu = (u[-1] / u[i0] - 1) if u else None
+    gap = m - mw
+    status = ('alert' if gap <= -ALERT_GAP else 'watch' if gap <= -ALERT_GAP / 2 else 'ok') if full else 'waiting'
+    return {'status': status, 'from': d[i0], 'to': d[-1], 'model': round(float(m), 4), 'world': round(float(mw), 4), 'universe': None if mu is None else round(float(mu), 4),
+            'gap': round(float(gap), 4), 'threshold': ALERT_GAP, 'active_from': None if full else str(first + dt.timedelta(days=ALERT_DAYS))}
+
 def export(res, names, port_syms, ratings_a, scores_a):
     """Bloc « b » de track.json (section du site) : le modèle publié depuis la bascule, comparé à l'ancien modèle et aux indices."""
     import bisect
@@ -291,6 +321,7 @@ def export(res, names, port_syms, ratings_a, scores_a):
         ref[k] = [round(100 * x / xs[0], 3) for x in xs]
     stats = {k: _stats(ST['dates'], ST[k]) for k in ('long', 'short', 'ls', 'alt')}
     stats.update({k: _stats(ST['dates'], v) for k, v in ref.items()})
+    alert = alert_3m(ST, ref)
     cur = _unpack_r(ST['r'])
     sb = lambda s: _f(sc.score_b.get(s), 3) if _f(sc.score_b.get(s)) is not None else (cur[s][1] if s in cur else None)
     line = lambda s: {'sym': s, 'name': names.get(s, s), 'score_b': sb(s), 'rating_b': DECODE.get(cur.get(s, ('N',))[0]),
@@ -319,6 +350,7 @@ def export(res, names, port_syms, ratings_a, scores_a):
             'weights': W_B, 'version': ST.get('version', VERSION),
             'coverage': {'dilution': round(float(sc.dilution.notna().mean()), 3), 'value': round(float(sc.value_b.notna().mean()), 3)},
             'dilution': {s: _f(sc.dilution.get(s), 3) for s in list(ST['hold_long']) + list(ST['hold_short']) + list(port_syms) if s in sc.index},
+            'alert': alert, 'review_log': ST.get('review_log', [])[-8:],
             'rules': {'strong_buy': SB, 'buy_enter': ENTER, 'buy_keep': EXIT, 'reduce': REDUCE, 'short_enter': SHORT_IN, 'short_keep': SHORT_OUT,
                       'drop': DROP, 'n_long': N_LONG, 'n_short': N_SHORT, 'keep_pct': KEEP_PCT, 'mcap_min_usd': MCAP_MIN, 'adv_min_usd': ADV_MIN},
             'method': ('Since 3 Dec 2026 the site publishes model "B offensive". Score = 50% momentum + 25% intrinsic value (DCF and peer multiples, '

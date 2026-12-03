@@ -94,6 +94,9 @@ if T and meta:
         chk('Aucune variation quotidienne d\'un portefeuille modèle > 15 %', all(j < 0.15 for j in jumps), f"max {max(jumps)*100:.1f} %" if jumps else 'premier point')
         cv = (Bv.get('coverage') or {}).get('dilution')
         if cv is not None and cv < 0.6: print(f'ATTENTION modèle B offensif : dilution connue pour {cv:.0%} des sociétés seulement (shares.py) — comptée comme moyenne pour les autres')
+        al = Bv.get('alert') or {}
+        if al.get('status') == 'alert': print(f"ATTENTION ALERTE de sous-performance : sur 3 mois, modèle {al['model']*100:+.1f} % vs marché mondial {al['world']*100:+.1f} % (écart {al['gap']*100:+.1f} points, seuil −{al['threshold']*100:.0f})")
+        else: print('INFO  Alerte de sous-performance :', al.get('status'), (f"(écart sur 3 mois {al['gap']*100:+.1f} points)" if al.get('status') in ('ok', 'watch') else f"(active à partir du {al.get('active_from')})"))
         sb = Bv['stats'].get('long'); sa = Bv['stats'].get('alt')
         print('INFO  Modèle B offensif (publié depuis le', Bv.get('switch'), ') :', len(Bv['dates']), 'séance(s) depuis', Bv['start'], '; portefeuille',
               (f"{sb['total']*100:+.1f} %" if sb else 'n/a'), 'vs ancien modèle', (f"{sa['total']*100:+.1f} %" if sa else 'n/a'), '; revue', Bv.get('last_review'),

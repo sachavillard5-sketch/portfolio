@@ -67,7 +67,7 @@ if __name__=='__main__':
     b0=El0[El0.rating.isin(['Strong Buy','Buy'])].sort_values('score',ascending=False)
     alt_long=list(pd.concat([b0[b0.rating=='Strong Buy'],b0[b0.rating=='Buy']]).head(10).index)   # top 10 de l'ancien modèle (même règle qu'avant)
     ratings_a={s:recs[s]['rating'] for s in E.index if s in recs}; scores_a=E.score.to_dict()
-    RB=model_b.update(prices_asof,E,S['RF'],pd.DataFrame({'price':El0.price,'ccy':El0.ccy}),fxu,alt_long=alt_long)
+    RB=model_b.update(prices_asof,E,S['RF'],pd.DataFrame({'price':El0.price,'ccy':El0.ccy}),fxu,alt_long=alt_long,port_syms=[p['ticker'] for p in port['positions']])
     scb=RB['sc']
     E['score_a']=E['score']; E['rating_a']=pd.Series(ratings_a).reindex(E.index)
     E['score']=scb.score_b.reindex(E.index)

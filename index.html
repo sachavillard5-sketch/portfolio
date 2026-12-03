@@ -877,6 +877,18 @@ function chartB(T){
   [['long','#E07A1F'],['alt','#2B59D6'],['ACWI','#7E93B8'],['UNIV','#13804B']].forEach(([k,col])=>{const v=src(k); if(!v) return; const s=c.addLineSeries({color:col,lineWidth:k==='long'?2.5:1.5,priceLineVisible:false,lastValueVisible:k==='long'||k==='alt',lineStyle:k==='UNIV'?2:0}); s.setData(B.dates.map((t,i)=>({time:t,value:v[i]})))});
   c.timeScale().fitContent();
 }
+/* Alerte de sous-performance (3/12/2026) : portefeuille modèle publié vs marché mondial sur 3 mois */
+function alertCard(T){
+  const A=T.b&&T.b.alert; if(!A) return '';
+  const d=s=>new Date(s+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  const thr=Math.round((A.threshold||0.1)*100);
+  const col={alert:'var(--neg)',watch:'#B9862C',ok:'var(--pos)',waiting:'var(--muted)'}[A.status]||'var(--muted)';
+  const title={alert:'Underperformance alert',watch:'Underperformance — to watch',ok:'No underperformance alert',waiting:'Underperformance alert — not active yet'}[A.status]||'Underperformance alert';
+  const txt=A.status==='waiting'
+    ?`The alert compares the model portfolio with the world index (MSCI ACWI) over the last 3 months and fires when the model trails by more than ${thr} points. It needs 3 months of history: active from <b>${A.active_from?d(A.active_from):'—'}</b>.${isN(A.model)?` Since ${d(A.from)}: model ${fmt.pct(A.model)} vs world ${fmt.pct(A.world)}.`:''}`
+    :`Over 3 months (${d(A.from)} → ${d(A.to)}): model portfolio <b class="${cls(A.model)}">${fmt.pct(A.model)}</b>, world index ${fmt.pct(A.world)}${isN(A.universe)?`, our universe ${fmt.pct(A.universe)}`:''} — gap <b class="${cls(A.gap)}">${fmt.pct(A.gap)}</b> (alert below −${thr} points, watch below −${thr/2}).${A.status==='alert'?' A gap this large can happen by chance with 10 stocks, but it is the signal to re-examine the model before adding money.':''}`;
+  return `<div class="card" style="margin-top:10px;border-left:4px solid ${col}"><div class="lab" style="color:${col}">${title}</div><p style="margin:6px 0 0">${txt}</p></div>`;
+}
 async function renderTrack(){
   const box=$('#reco-track'); const T=await load('track').catch(()=>null);
   if(!T){ box.innerHTML='<div class="empty" style="margin-top:16px">The track record starts with the next rating update.</div>'; return }
@@ -900,7 +912,7 @@ async function renderTrack(){
   const sess=n-1, young=n<6, firstRes=plus(T.start,30), noCoh=H.every(h=>!((BR[h]||{}).cohorts));
   /* phase de démarrage (3/10/2026) : le record ne contient que des séances réelles, sans reconstitution — on le dit clairement plutôt qu'afficher des cases vides */
   const banner=young||noCoh?statusBanner('Live record — just started',`Started on <b>${d(T.start)}</b>: <b>${sess} trading day${sess>1?'s':''}</b> recorded so far (last close ${d(T.asof)}). Every daily update (Tuesday to Saturday, on the previous close) adds one point. The comparison by rating needs one month of hindsight: <b>first results around ${firstRes}</b>. Nothing is back-filled on purpose — only recommendations made in real time count, so the record cannot be flattered after the fact. How the model did on past data is in the <a href="#" data-goto="reco|backtest">Backtest</a> tab.`):'';
-  box.innerHTML=`<div class="sec-title" style="margin-top:6px"><h2>Live track record</h2><p>Every recommendation since ${d(T.start)} · updated ${d(T.asof)} · in US dollars</p></div>${banner}
+  box.innerHTML=`<div class="sec-title" style="margin-top:6px"><h2>Live track record</h2><p>Every recommendation since ${d(T.start)} · updated ${d(T.asof)} · in US dollars</p></div>${alertCard(T)}${banner}
    <div class="grid g4k">${kpi.map(([a,b,c])=>`<div class="card"><div class="lab">${a}</div><div class="num" style="font-size:22px;margin-top:2px">${b}</div><div class="note">${esc(c)}</div></div>`).join('')}</div>
    <div class="card" style="margin-top:16px"><div class="fiche-head"><div class="lab">Model portfolios vs benchmarks${young?'':' (base 100)'}</div>${young?'':`<div class="legend" style="color:var(--muted)">${LS.map(([k,l,c])=>`<span><i style="background:${c}"></i>${l}</span>`).join('')}</div>`}</div>
      ${!young?'<div id="trkChart" style="height:280px;margin-top:8px"></div>':`<div class="note" style="margin-block:6px 10px">Return since ${d(T.start)} — the curves replace these bars once a week of data is recorded (around ${plus(T.start,8)}).</div>
