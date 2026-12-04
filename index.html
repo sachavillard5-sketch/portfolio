@@ -383,6 +383,11 @@ footer{border-top:1px solid var(--line);padding-block:26px;color:var(--muted);fo
 .a4 table.fin th:first-child{text-align:left;font-weight:600;color:#26312C}
 .a4 table.fin tr:first-child th{background:#F1F4F2;font-weight:700;color:#0B2A1E}
 .a4-disc{margin:auto 44px 6px;font-size:8.6px;line-height:1.4;color:#55655D;text-align:justify}
+.meth{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.meth h3{font-size:20px;color:var(--ink);margin-bottom:12px}
+.meth-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px 28px}
+.meth-grid p{margin:5px 0 0;font-size:13px;line-height:1.6;color:var(--muted)}
+.meth-grid b{color:var(--ink);font-weight:600}
 </style>
 
 <header class="banner">
@@ -1898,10 +1903,24 @@ async function renderMarkets(){
 
 /* ================= FOOTER ================= */
 async function footer(){
-  const m=await load('meta').catch(()=>({counts:{}}));
-  $('#foot').innerHTML=`<div class="grid g3"><div><div class="lab">Data</div><p style="margin:4px 0">Yahoo Finance (prices, statements, estimates), SEC EDGAR (official US filings), FRED — St. Louis Fed (official US macro series), Kenneth R. French Data Library (Fama-French factors), Alpha Vantage & Twelve Data (cross-checks), FT, CNBC and BFM Bourse newsletters.</p></div>
-    <div><div class="lab">Method</div><p style="margin:4px 0">Top-down (macro → sector → company) then portfolio construction, following the SKEMA FMI Portfolio Management course (Reilly & Brown). ${(m.counts.large||0).toLocaleString('en-US')} companies rated, ${m.counts.core||0} in the core universe.</p></div>
-    <div><div class="lab">Disclaimer</div><p style="margin:4px 0">Personal research, not investment advice. Ratings are model outputs; decisions remain with the investor. Last build ${esc(m.generated||'')}.</p></div></div>`;
+  const [m,R]=await Promise.all([load('meta').catch(()=>({counts:{}})),load('reco').catch(()=>({}))]);
+  const W=(R.weights&&R.weights.blocks)||{momentum:.5,value:.25,dilution:.15,cash:.1}, RU=R.rules||{}, pc=v=>Math.round((v||0)*100)+'%';
+  const en=RU.buy_enter??65, kp=RU.buy_keep??58, nl=RU.n_long??10, mc=RU.mcap_min_usd??2e9, adv=RU.adv_min_usd??1e7;
+  const big=v=>'$'+(v>=1e9?(v/1e9).toFixed(0)+'B':(v/1e6).toFixed(0)+'M');
+  /* Méthode complète du rating (demande de Sacha du 4/12/2026) : même règles que pipeline/model_b.py ; poids et seuils lus dans reco.json quand ils y sont */
+  const steps=[
+    ['1 · Universe',`Every listed company worldwide with a market cap of at least $300M, at least $2M traded a day and reliable data. Grade-C data, funds, ETFs and duplicate listings are left out: ${(m.counts.large||0).toLocaleString('en-US')} companies rated today.`],
+    ['2 · Four blocks, each scored 0-100 against the company\'s own sector',`<b>Momentum, ${pc(W.momentum)}</b>: 12-month return excluding the last month, 6-month return, risk-adjusted return, distance to the 52-week high, plus analyst estimate revisions and earnings surprises when available.<br><b>Intrinsic value, ${pc(W.value)}</b>: DCF value and peer multiples (same sector and region) compared with the price; analyst price targets are not used.<br><b>Share count, ${pc(W.dilution)}</b>: change in the number of shares over 12 months; buybacks score high, heavy issuance low.<br><b>Cash quality, ${pc(W.cash)}</b>: free cash flow and operating cash flow compared with reported profit.<br>A missing block counts as 50 (average), so missing data never gives an advantage.`],
+    ['3 · Score',`Weighted average of the four blocks, rescaled across the universe to a mean of 50 and a standard deviation of 15, capped at 0 and 100.`],
+    ['4 · Rating',`<b>Strong Buy</b>: score ≥ 80, accounting filters green (Altman Z-score, Piotroski) and data verified (grade A).<br><b>Buy</b>: score ≥ ${en}; once Buy, kept while the score stays ≥ ${kp}.<br><b>Hold</b>: score 45 to ${en-1}.<br><b>Reduce</b>: score below 45.<br><b>Sell</b>: an accounting filter in alert (Altman / Piotroski), whatever the score.<br><b>Short (avoid)</b>: score below 30, downtrend on the daily and weekly charts, intrinsic value below the price and short interest below 20% (kept while the score stays below 37). It means do not buy, sell if held; it is not a short-sale recommendation.`],
+    ['5 · When ratings change',`Ratings are reviewed once a week, on Friday's close (or 7 days after the last review). In between, a rating changes only on an accounting alert or if the score falls 15 points since the review.`],
+    ['6 · Model portfolio',`The ${nl} highest-scored Buy / Strong Buy among large liquid companies (market cap ≥ ${big(mc)}, ≥ ${big(adv)} traded a day), equal weight. A line stays while it is Buy and in the top 1.45% of the universe; a company that leaves the rated universe exits at once. Reviewed weekly; no stop-loss or exit target; 0.10% cost per trade in the track record, in US dollars.`],
+    ['7 · Alongside, outside the rating',`200-day market signal: if the S&P 500 ends a month below its 200-day average, the suggested stock exposure drops to 50% until it ends a month back above. Underperformance alert: the model portfolio against the world index over 3 months. Neither changes a rating or the model portfolio. The macro and sector analysis (top-down, after Reilly & Brown) is shown for context and does not enter the score.`],
+    ['Why this model',`Chosen on 3 Dec 2026 after tests on survivorship-free US data (Kenneth French, all US stocks 1963-2026, bankruptcies included): its ingredients averaged +17.4% a year against +12.1% for the market and beat it over 12 months in 74% of the windows. The former model is still tracked alongside for comparison.`]];
+  $('#foot').innerHTML=`<div class="grid g3"><div><div class="lab">Data</div><p style="margin:4px 0">Yahoo Finance (prices, statements, estimates), SEC EDGAR (official US filings), FRED — St. Louis Fed (official US macro series), Bundesbank (German yields), Kenneth R. French Data Library (Fama-French factors), Alpha Vantage & Twelve Data (cross-checks), FT, CNBC and BFM Bourse newsletters.</p></div>
+    <div><div class="lab">Method</div><p style="margin:4px 0">Quantitative rating, model B offensive (since 3 Dec 2026): momentum ${pc(W.momentum)}, intrinsic value ${pc(W.value)}, share count ${pc(W.dilution)}, cash quality ${pc(W.cash)}, each against the sector. ${(m.counts.large||0).toLocaleString('en-US')} companies rated, ${m.counts.core||0} with a full analysis. Full method below.</p></div>
+    <div><div class="lab">Disclaimer</div><p style="margin:4px 0">Personal research, not investment advice. Ratings are model outputs; decisions remain with the investor. Last build ${esc(m.generated||'')}.</p></div></div>
+    <div class="meth" id="method"><h3>How the rating is calculated</h3><div class="meth-grid">${steps.map(([t,h])=>`<div><div class="lab">${esc(t)}</div><p>${h}</p></div>`).join('')}</div></div>`;
 }
 
 const RENDER={news:renderNews,mkts:renderMarkets,fund:renderFund,univ:renderUniv,reco:renderReco,watch:renderWatch,rpt:renderReports,port:renderPort};
