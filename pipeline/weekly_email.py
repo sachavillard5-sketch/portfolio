@@ -13,7 +13,9 @@ MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sep
 JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
 RFR = {'Strong Buy': 'Achat fort', 'Buy': 'Achat', 'Hold': 'Conserver', 'Reduce': 'Alléger', 'Sell': 'Vendre', 'Short': 'À éviter', 'Not rated': 'Non noté'}
 WHY = {'lost its Buy rating': 'a perdu son rating Achat', 'no longer a large liquid company': "n'est plus une grande société liquide",
-       'dropped out of the top': 'est sortie du haut du classement', 'replaced by a higher score': 'remplacée par un meilleur score'}
+       'dropped out of the top': 'est sortie du haut du classement', 'replaced by a higher score': 'remplacée par un meilleur score',
+       'left the rated universe': "a quitté l'univers noté en cours de semaine (fonds, taille, liquidité ou qualité des données)",
+       'accounting alert': 'alerte comptable en cours de semaine', 'score down': 'score en forte baisse en cours de semaine'}
 
 def fdate(s):
     d = dt.date.fromisoformat(s); return f'{JOURS[d.weekday()]} {d.day} {MOIS[d.month - 1]} {d.year}'
@@ -239,7 +241,12 @@ def build_weekly(SIG=None):
     B = T['b']; rl = B.get('review_log') or []
     if not rl or B.get('last_review') != B.get('asof') or rl[-1]['date'] != B.get('last_review'):
         return None, f"pas de revue sur la dernière clôture ({B.get('asof')}) — prochaine revue le {B.get('next_review')}"
-    rev = rl[-1]; prev = rl[-2] if len(rl) > 1 else None
+    rev = dict(rl[-1]); prev = rl[-2] if len(rl) > 1 else None
+    # sorties entre deux revues (ligne devenue inéligible, alerte comptable…) : absentes du journal de la revue, ajoutées ici avec leur raison
+    if prev:
+        known = set(rev['hold']) | {o[0] for o in rev['out']}
+        evw = {e['sym']: e['why'] for e in (B.get('events') or []) if e['date'] > prev['date']}
+        rev['out'] = list(rev['out']) + [[x, evw.get(x, 'replaced by a higher score')] for x in prev['hold'] if x not in known]
     if rev['date'] in sent_dates(): return None, f"revue du {rev['date']} déjà envoyée"
     info = {}
     if U:

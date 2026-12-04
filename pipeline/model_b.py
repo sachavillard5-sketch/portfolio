@@ -235,8 +235,14 @@ def update(date, E, RF, snap, fx, alt_long=(), port_syms=()):
         else:
             cur[s] = p
     if not review:   # ligne en portefeuille absente du calcul du jour (trou de données) : gardée telle quelle jusqu'à la revue suivante
+        # … sauf si elle est sortie du périmètre noté (fonds exclu, taille, liquidité, données peu fiables) : sortie immédiate (4/12/2026, NAFTRAC)
+        gone = set(E.index[~E['eligible'].astype(bool)]) if 'eligible' in E else set()
         for s in set(ST['hold_long']) | set(ST['hold_short']):
-            if s not in cur and s in prev: cur[s] = prev[s]
+            if s in cur or s not in prev: continue
+            if s in gone:
+                ST['events'].append({'date': date, 'sym': s, 'from': DECODE.get(prev[s][0], 'Not rated'), 'to': 'Not rated',
+                                     'why': 'left the rated universe (fund, size, liquidity or data quality)'})
+            else: cur[s] = prev[s]
     ST['events'] = ST['events'][-300:]
     prices = {s: _f(track.usd(r['price'], r['ccy'], fx)) for s, r in snap.iterrows() if pd.notna(r['price'])}   # même arrondi que last_px
     rl = _ret(ST['hold_long'], ST['last_px'], prices) if ST['dates'] else 0.0
