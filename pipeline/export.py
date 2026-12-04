@@ -90,7 +90,7 @@ if __name__=='__main__':
           'fcf_yield','div_yield','gross_m','op_m','net_m','roe','roa','rev_g','eps_g','de','nd_ebitda','current','beta','vol_1y','maxdd_1y','upside_cons','n_analysts',
           'reco_mean','short_pct','insiders','institutions','adv_usd','employees','exp_ret','rr','target_central','stop','t1','trend_d','trend_w','trend_m',
           'b_ratios','b_momentum','b_graph','b_value','b_tech','b_macro','b_sentiment','coverage','reliability','core','port','exchange','website','flags',
-          'b_value_b','b_dilution','dilution_12m','f_cash','score_a','rating_a']
+          'b_value_b','b_dilution','dilution_12m','f_cash','score_a','rating_a','ret_1d','ret_1w','ret_1m']   # variations courtes : carte du marché (4/12/2026)
     rows=[]
     for s,r in E.iterrows():
         rc=recs.get(s,{})

@@ -27,7 +27,7 @@ def price_features(d, keep_series=False):
         if len(c)>a: return float(c.iloc[-1-b]/c.iloc[-1-a]-1)
         return np.nan
     f['mom12_1']=ret(252,21) if len(c)>252 else ret(len(c)-1,21)
-    f['mom6_1']=ret(126,21); f['ret_1m']=ret(21,0); f['ret_3m']=ret(63,0); y0=pd.Timestamp(f'{c.index[-1].year}-01-01'); cb=c[c.index<y0]
+    f['mom6_1']=ret(126,21); f['ret_1d']=ret(1,0); f['ret_1w']=ret(5,0); f['ret_1m']=ret(21,0); f['ret_3m']=ret(63,0); y0=pd.Timestamp(f'{c.index[-1].year}-01-01'); cb=c[c.index<y0]
     # YTD = dernier cours / dernière clôture de l'année précédente − 1 (corrigé le 3/10/2026 : la base était la 1re séance de l'année) ;
     # société introduite cette année : base = 1re cotation
     f['ret_ytd']=float(c.iloc[-1]/(cb.iloc[-1] if len(cb) else c[c.index>=y0].iloc[0])-1)

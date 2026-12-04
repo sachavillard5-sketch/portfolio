@@ -319,7 +319,7 @@ if __name__=='__main__':
         feats=dict(ex.map(_feat,[(s,x,s in keep) for s,x in PRICES.items()],chunksize=20))
     feats={s:f for s,f in feats.items() if f}
     log(f'Caractéristiques de prix calculées pour {len(feats)} sociétés')
-    for col in ['mom12_1','mom6_1','mom_riskadj','dist_52wh','above_sma200','ret_ytd','ret_1y','ret_1m','ret_3m','vol_1y','maxdd_1y','cvar95','atr','rsi',
+    for col in ['mom12_1','mom6_1','mom_riskadj','dist_52wh','above_sma200','ret_ytd','ret_1y','ret_1d','ret_1w','ret_1m','ret_3m','vol_1y','maxdd_1y','cvar95','atr','rsi',
                 'g_mtf','g_pattern','g_sr','g_channel','g_div','tech_score','trend_d','trend_w','trend_m']:
         df[col]=df.symbol.map(lambda s:feats.get(s,{}).get(col,np.nan))
     df['eligible']=df.eligible&df.symbol.isin(feats.keys())

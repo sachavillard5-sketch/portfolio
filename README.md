@@ -34,6 +34,16 @@ publiés du site claude.ai. Chaque tâche les restaure, fait sa mise à jour, co
 Les tâches tournent dans l'environnement Claude Code « portfolio », qui autorise les sources de données (Yahoo Finance, FRED,
 SEC, Kenneth French, Shiller, BFM Bourse, stockanalysis.com).
 
+## Onglets ajoutés le 4/12/2026
+
+- **Markets** : carte du marché (les 100 à 500 plus grosses sociétés de l'univers, par secteur, taille = capitalisation, couleur = variation
+  sur 1 jour à 1 an ou notre rating), performance des secteurs, plus fortes hausses et baisses, nuage croissance du chiffre d'affaires vs P/E
+  coloré par notre rating. Les variations 1 jour / 1 semaine / 1 mois viennent de `features.py` (`ret_1d`, `ret_1w`, `ret_1m`).
+- **Watchlist** et **Reports** : enregistrées dans la base de données de l'artifact (capacité `db`, lecture et écriture réservées au
+  propriétaire), pas dans le dépôt. Les notes des Reports sont rédigées par Claude dans la page (capacité `sample`, usage Claude du lecteur)
+  à partir des seuls chiffres du site, et téléchargeables (capacité `downloads`). Les capacités sont déclarées une fois à la publication ;
+  les tâches planifiées republient sans les redéclarer, ce qui les conserve.
+
 ## Réglages qui ne sont pas dans le code
 
 - **Clé Netlify** (plus utilisée) : « network secret » de l'environnement « portfolio » pour `api.netlify.com`, jamais écrite dans le code.

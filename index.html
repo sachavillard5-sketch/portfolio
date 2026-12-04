@@ -290,6 +290,40 @@ footer{border-top:1px solid var(--line);padding-block:26px;color:var(--muted);fo
 .think i{width:9px;height:9px;border-radius:50%;background:#22C55E;box-shadow:0 0 10px #22C55E;animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.25}}
 @media (prefers-reduced-motion: reduce){.think i{animation:none}}
+/* ---------- Markets : carte du marché, secteurs, plus fortes variations, croissance vs valorisation (4/12/2026) ---------- */
+.seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:11px;background:var(--card);flex-wrap:wrap}
+.seg button{background:transparent;border:1px solid transparent;border-radius:8px;padding:6px 12px;color:var(--muted);font-weight:500;font-size:13.5px;white-space:nowrap}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.seg button[disabled]{opacity:.4;cursor:default}
+.mk-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-block:4px 12px}
+.mk-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:16px;align-items:start}
+@media (max-width:1180px){.mk-grid{grid-template-columns:minmax(0,1fr)}}
+.tmap{position:relative;height:clamp(420px,62vh,640px);border-radius:12px;overflow:hidden;background:#0A1310;user-select:none}
+.tm-sec{position:absolute;box-shadow:inset 0 0 0 1px rgba(0,0,0,.55)}
+.tm-sec>.h{position:absolute;left:0;right:0;top:0;height:18px;display:flex;justify-content:space-between;gap:6px;padding:2px 6px;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#C9D4CE;background:#0A1310;white-space:nowrap;overflow:hidden}
+.tm-t{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#F5F7F6;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6);overflow:hidden;cursor:pointer;line-height:1.15;font-variant-numeric:tabular-nums}
+.tm-t:hover{box-shadow:inset 0 0 0 2px #F5F7F6;z-index:2}
+.tm-t b{font-weight:700;letter-spacing:-.01em}
+.tm-tip{position:absolute;z-index:5;pointer-events:none;background:rgba(3,14,10,.95);color:#F5F7F6;border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:8px 10px;font-size:12.5px;line-height:1.45;min-width:180px;max-width:260px;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.tm-tip .muted{color:#94A39B}
+.tm-leg{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.tm-leg i{display:inline-block;width:26px;height:10px;border-radius:2px}
+.sp-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,110px) 64px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.sp-row:last-child{border-bottom:0}
+.sp-bar{position:relative;height:8px;background:var(--surface-2);border-radius:4px}
+.sp-bar i{position:absolute;top:0;bottom:0;border-radius:4px}
+.sp-row .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.mv-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:13.5px}
+.mv-row:last-child{border-bottom:0}
+.mv-row:hover b{color:var(--accent)}
+.mv-row .v{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.gv-fig{position:relative;height:clamp(380px,58vh,560px)}
+.gv-fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.gv-fig svg text{paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
+.gv-fig circle{cursor:pointer}
+.gv-leg{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px}
+.gv-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 </style>
 
 <header class="banner">
@@ -329,6 +363,7 @@ footer{border-top:1px solid var(--line);padding-block:26px;color:var(--muted);fo
   <div class="side-brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0B1F17"/><path d="M8 22v-4M13 22v-8M18 22v-6M23 22V9" stroke="#22C55E" stroke-width="2.6" stroke-linecap="round"/></svg><div>Sacha's <span>Portfolio</span></div></div>
   <div class="wrap tabs" id="tabs">
     <button data-t="news" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M7 9h7M7 12.5h7M7 16h4"/></svg>News</button>
+    <button data-t="mkts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 11h9.5M13 3.5v17M13 14.5h7.5"/></svg>Markets</button>
     <button data-t="fund"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Fundamentals</button>
     <button data-t="univ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.6 5.4 3.6 8.5s-1 6.1-3.6 8.5c-2.6-2.4-3.6-5.4-3.6-8.5s1-6.1 3.6-8.5z"/></svg>Universe</button>
     <button data-t="reco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>Recommendations</button>
@@ -346,6 +381,8 @@ footer{border-top:1px solid var(--line);padding-block:26px;color:var(--muted);fo
     <div class="subtabs" data-group="news"><button data-s="day" class="on">Day</button><button data-s="week">Week</button><button data-s="month">Month</button><button data-s="year">Year</button></div>
     <div id="news-brief"></div>
   </section>
+  <!-- MARKETS -->
+  <section class="panel" id="p-mkts" hidden><div id="mk-body"></div></section>
   <!-- FUNDAMENTALS -->
   <section class="panel" id="p-fund" hidden>
     <div class="subtabs" data-group="fund"><button data-s="analysis" class="on">Company analysis</button><button data-s="data">All fundamentals data</button></div>
@@ -422,7 +459,7 @@ const BLOCKW={momentum:50,value:25,dilution:15,cash:10};
 const FAMN={growth:'Growth',profitability:'Profitability',valuation:'Valuation',cash:'Cash quality',solvency:'Solvency',efficiency:'Efficiency',shareholder:'Shareholder yield',liquidity:'Liquidity'};
 
 /* ================= ROUTING ================= */
-const TABS=['news','fund','univ','reco','watch','rpt','port'];
+const TABS=['news','mkts','fund','univ','reco','watch','rpt','port'];
 const rendered={};
 function show(tab,sub){
   if(!TABS.includes(tab)) tab='news';
@@ -1541,6 +1578,152 @@ async function renderReports(){
   if(RP.pending){ const r=await urow(RP.pending); RP.pending=null; if(r){ RP.sym=r.sym; $('#rpq').value=r.name+' ('+r.sym+')'; $('#rpGo').disabled=false; $('#rpq').scrollIntoView({block:'center'}) } }
 }
 
+/* ================= MARKETS (4/12/2026) : carte du marché, secteurs, plus fortes variations, croissance vs valorisation ================= */
+const MK={period:null,region:'all',n:500,color:'chg',gvSector:'',ro:null,ro2:null};
+const MK_P=[['ret_1d','1D',.03],['ret_1w','1W',.06],['ret_1m','1M',.10],['ret_3m','3M',.20],['ret_ytd','YTD',.30],['ret_1y','1Y',.40]];
+const MK_R={all:null,am:['North America','Latin America'],eu:['Europe'],ap:['China & Hong Kong','Japan','Taiwan & Korea','India','Australia & NZ','ASEAN']};
+const SECT_SHORT={'Financial Services':'Financials','Consumer Cyclical':'Consumer discretionary','Consumer Defensive':'Consumer staples','Communication Services':'Communication','Basic Materials':'Materials','Real Estate':'Real estate'};
+const tick=s=>String(s).replace(/\.(TO|L|PA|DE|AS|SW|MI|MC|HK|T|KS|KQ|TW|TWO|NS|BO|AX|SS|SZ|SA|MX|ST|CO|HE|OL|BR|LS|VI|IR|WA|JO|SR|TA|SI|KL|BK|JK|NZ|F|IL)$/,'');
+function mkSet(rows){
+  const z=MK_R[MK.region]; let x=rows.filter(r=>isN(r.mcap_usd)&&r.mcap_usd>0&&r.sector&&(!z||z.includes(r.zone)));
+  x.sort((a,b)=>b.mcap_usd-a.mcap_usd);
+  // une société cotée deux fois (ADR + place d'origine : Shell, SAP, TotalEnergies…) n'apparaît qu'une fois, sous sa plus grosse cotation
+  const seen=new Set(); x=x.filter(r=>{const k=String(r.name||r.sym).toLowerCase().replace(/[^a-z0-9]/g,''); if(seen.has(k)) return false; seen.add(k); return true}).slice(0,MK.n);
+  const cnt={}; x.forEach(r=>{const t=tick(r.sym); cnt[t]=(cnt[t]||0)+1}); x.forEach(r=>{r._t=cnt[tick(r.sym)]>1?r.sym:tick(r.sym)});
+  return x;
+}
+function squarify(items,x,y,w,h){
+  const out=[], tot=items.reduce((a,b)=>a+b.v,0); if(!tot||w<=0||h<=0) return out;
+  let rest=items.map(it=>({it,a:it.v*w*h/tot})), rx=x, ry=y, rw=w, rh=h;
+  while(rest.length){
+    const sh=Math.min(rw,rh); let row=[], best=Infinity, sum=0, mx=0, mn=Infinity;
+    for(const c of rest){ const s2=sum+c.a, mx2=Math.max(mx,c.a), mn2=Math.min(mn,c.a);
+      const worst=Math.max(sh*sh*mx2/(s2*s2),(s2*s2)/(sh*sh*mn2)); if(row.length&&worst>best) break; best=worst; row.push(c); sum=s2; mx=mx2; mn=mn2 }
+    if(rw>=rh){ const cw=sum/rh; let cy=ry; for(const c of row){const ch=c.a/cw; out.push({...c.it,x:rx,y:cy,w:cw,h:ch}); cy+=ch} rx+=cw; rw-=cw }
+    else { const ch=sum/rw; let cx=rx; for(const c of row){const cw=c.a/ch; out.push({...c.it,x:cx,y:ry,w:cw,h:ch}); cx+=cw} ry+=ch; rh-=ch }
+    rest=rest.slice(row.length) }
+  return out;
+}
+const RCOL={'Strong Buy':'#16A34A','Buy':'#2F8F5B','Hold':'#3B4A43','Reduce':'#9A6A1C','Sell':'#B4472E','Short':'#C2362E'};
+function chgCol(v,cap){
+  if(!isN(v)) return '#2B3631';
+  const t=Math.min(1,Math.abs(v)/cap), k=Math.round(18+t*72);
+  return `color-mix(in srgb, ${v>=0?'#16A34A':'#DC2626'} ${k}%, #26302B)`;
+}
+function mkTreemap(rows){
+  const box=$('#tmap'); if(!box) return; const W=box.clientWidth, H=box.clientHeight; if(!W||!H) return;
+  const P=MK_P.find(p=>p[0]===MK.period), k=P[0], cap=P[2];
+  const bySec={}; for(const r of rows){ (bySec[r.sector]=bySec[r.sector]||[]).push(r) }
+  const secs=Object.entries(bySec).map(([s,a])=>({s,a,v:a.reduce((t,r)=>t+r.mcap_usd,0)})).sort((a,b)=>b.v-a.v);
+  const tot=secs.reduce((t,x)=>t+x.v,0); let html='';
+  for(const S of squarify(secs,0,0,W,H)){
+    const head=S.w>70&&S.h>40?18:0; const short=SECT_SHORT[S.s]||S.s;
+    html+=`<div class="tm-sec" style="left:${S.x}px;top:${S.y}px;width:${S.w}px;height:${S.h}px">${head?`<div class="h"><span>${esc(short)}</span><span>${(S.v/tot*100).toFixed(1)}%</span></div>`:''}</div>`;
+    const tiles=squarify(S.a.map(r=>({r,v:r.mcap_usd})).sort((a,b)=>b.v-a.v),S.x,S.y+head,S.w,S.h-head);
+    for(const T of tiles){ const r=T.r, v=r[k];
+      const bg=MK.color==='rating'?(RCOL[r.rating]||'#2B3631'):chgCol(v,cap);
+      const fs=Math.max(9,Math.min(28,Math.sqrt(T.w*T.h)/5.2)); const showT=T.w>26&&T.h>16, showV=T.w>38&&T.h>fs*2.3;
+      html+=`<div class="tm-t" data-s="${esc(r.sym)}" style="left:${T.x}px;top:${T.y}px;width:${T.w}px;height:${T.h}px;background:${bg};font-size:${fs.toFixed(1)}px">${showT?`<b>${esc(r._t)}</b>`:''}${showV?`<span style="font-size:${Math.max(9,fs*.62).toFixed(1)}px">${MK.color==='rating'?esc(r.rating||''):fmt.pct(v)}</span>`:''}</div>`;
+    }
+  }
+  box.innerHTML=html+'<div class="tm-tip" id="tmTip" hidden></div>';
+}
+function mkSide(rows){
+  const P=MK_P.find(p=>p[0]===MK.period), k=P[0];
+  const by={}; for(const r of rows){ if(!isN(r[k])) continue; const o=by[r.sector]=by[r.sector]||{w:0,s:0}; o.w+=r.mcap_usd; o.s+=r.mcap_usd*r[k] }
+  const sp=Object.entries(by).map(([s,o])=>[s,o.s/o.w]).sort((a,b)=>b[1]-a[1]); const mx=Math.max(...sp.map(x=>Math.abs(x[1])),1e-9);
+  $('#mkSec').innerHTML=sp.length?sp.map(([s,v])=>`<div class="sp-row"><span>${esc(SECT_SHORT[s]||s)}</span><div class="sp-bar"><i style="${v>=0?'left:50%':'right:50%'};width:${(Math.abs(v)/mx*50).toFixed(1)}%;background:${v>=0?'var(--pos)':'var(--neg)'}"></i></div><span class="v ${cls(v)}">${fmt.pct(v,2)}</span></div>`).join('')
+    :'<div class="muted">No change data for this period yet.</div>';
+  const mv=rows.filter(r=>isN(r[k])), g=$('#mkMov').dataset.side||'up';
+  const top=mv.sort((a,b)=>g==='up'?b[k]-a[k]:a[k]-b[k]).slice(0,8);
+  $('#mkMovList').innerHTML=top.map(r=>`<div class="mv-row" data-s="${esc(r.sym)}"><span><b>${esc(r.name)}</b> <span class="muted">${esc(r.sym)}</span></span>${chip(r.rating)}<span class="v ${cls(r[k])}">${fmt.pct(r[k])}</span></div>`).join('')||'<div class="muted">—</div>';
+  $('#mkSecSub').textContent=`Cap-weighted · ${P[1]} · ${rows.length} largest companies`;
+}
+function gvDraw(all){
+  const fig=$('#gvFig'); if(!fig) return; const W=fig.clientWidth, H=fig.clientHeight; if(!W||!H) return;
+  const X0=-.15, X1=.60, Y0=0, Y1=80, m={l:W<520?40:52,r:14,t:14,b:42};
+  const pts=all.filter(r=>(!MK.gvSector||r.sector===MK.gvSector)&&isN(r.rev_g)&&isN(r.pe)&&r.pe>0);
+  const shown=pts.filter(r=>r.rev_g>=X0&&r.rev_g<=X1&&r.pe<=Y1);
+  const sx=v=>m.l+(v-X0)/(X1-X0)*(W-m.l-m.r), sy=v=>H-m.b-(v-Y0)/(Y1-Y0)*(H-m.t-m.b);
+  const med=a=>{const b=[...a].sort((x,y)=>x-y); return b.length?b[Math.floor(b.length/2)]:0};
+  const mx=med(shown.map(r=>r.rev_g)), my=med(shown.map(r=>r.pe));
+  const big=Math.max(...shown.map(r=>r.mcap_usd),1), rr=r=>2.5+(W<520?14:24)*Math.sqrt(r.mcap_usd/big);
+  const col=r=>['Strong Buy','Buy'].includes(r.rating)?'var(--pos)':r.rating==='Hold'?'#D4A72C':['Reduce','Sell','Short'].includes(r.rating)?'var(--neg)':'#7E8A84';
+  let s=`<rect x="${sx(mx)}" y="${m.t}" width="${W-m.r-sx(mx)}" height="${sy(my)-m.t}" fill="rgba(148,163,155,.05)"/>
+    <rect x="${m.l}" y="${m.t}" width="${sx(mx)-m.l}" height="${sy(my)-m.t}" fill="rgba(239,68,68,.07)"/>
+    <rect x="${sx(mx)}" y="${sy(my)}" width="${W-m.r-sx(mx)}" height="${H-m.b-sy(my)}" fill="rgba(34,197,94,.08)"/>`;
+  for(let y=0;y<=Y1;y+=10) s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${sy(y)}" y2="${sy(y)}" stroke="var(--line)"/><text x="${m.l-6}" y="${sy(y)+4}" text-anchor="end" font-size="12" fill="var(--muted)">${y}x</text>`;
+  for(let x=-.1;x<=X1+1e-9;x+=W<520?.2:.1) s+=`<text x="${sx(x)}" y="${H-m.b+18}" text-anchor="middle" font-size="12" fill="var(--muted)">${Math.round(x*100)}%</text>`;
+  s+=`<line x1="${sx(mx)}" x2="${sx(mx)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--muted)" stroke-dasharray="4 4" opacity=".6"/><line x1="${m.l}" x2="${W-m.r}" y1="${sy(my)}" y2="${sy(my)}" stroke="var(--muted)" stroke-dasharray="4 4" opacity=".6"/>`;
+  s+=`<text x="${W/2}" y="${H-6}" text-anchor="middle" font-size="12.5" fill="var(--muted)">Revenue growth, latest year</text>`;
+  const q=W<520?11:13;
+  s+=`<text x="${m.l+10}" y="${m.t+18}" font-size="${q}" font-weight="600" fill="var(--neg)">Expensive without growth</text><text x="${W-m.r-10}" y="${m.t+18}" text-anchor="end" font-size="${q}" font-weight="600" fill="var(--muted)">Expensive, priced for growth</text>
+    <text x="${m.l+10}" y="${H-m.b-10}" font-size="${q}" font-weight="600" fill="var(--muted)">Cheap, slow growth</text><text x="${W-m.r-10}" y="${H-m.b-10}" text-anchor="end" font-size="${q}" font-weight="600" fill="var(--pos)">Growth at a reasonable price</text>`;
+  const ord=[...shown].sort((a,b)=>b.mcap_usd-a.mcap_usd);
+  for(const r of [...ord].reverse()) s+=`<circle data-s="${esc(r.sym)}" cx="${sx(r.rev_g).toFixed(1)}" cy="${sy(r.pe).toFixed(1)}" r="${rr(r).toFixed(1)}" fill="${col(r)}" fill-opacity=".72" stroke="var(--bg)" stroke-width=".8"/>`;
+  for(const r of ord.slice(0,W<520?6:14)) if(rr(r)>9) s+=`<text x="${sx(r.rev_g)}" y="${sy(r.pe)+4}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)" pointer-events="none">${esc(r._t)}</text>`;
+  fig.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Growth versus valuation bubble chart">${s}</svg><div class="tm-tip" id="gvTip" hidden></div>`;
+  $('#gvNote').textContent=`${shown.length} companies shown · ${pts.length-shown.length} outside the axes (P/E above 80x or growth outside −15% / +60%) · ${all.length-pts.length} without a positive P/E or growth figure · dashed lines = medians (${Math.round(mx*100)}% growth, ${Math.round(my)}x P/E)`;
+}
+function mkTip(tipId,box,e,r){
+  const t=$('#'+tipId); if(!t||!r) return; const P=MK_P.find(p=>p[0]===MK.period);
+  t.innerHTML=`<b>${esc(r.name)}</b> <span class="muted">${esc(r.sym)}</span><br>${esc(SECT_SHORT[r.sector]||r.sector||'')} · $${fmt.big(r.mcap_usd)}<br>${P[1]} ${fmt.pct(r[P[0]])} · rating ${esc(r.rating||'—')} · score ${fmt.sc(r.score)}<br>P/E ${isN(r.pe)?fmt.n(r.pe,1)+'x':'—'} · revenue growth ${fmt.pct(r.rev_g)}<br><span class="muted">Click to open the analysis</span>`;
+  const b=box.getBoundingClientRect(); let x=e.clientX-b.left+14, y=e.clientY-b.top+14; t.hidden=false;
+  if(x+t.offsetWidth>b.width) x=e.clientX-b.left-t.offsetWidth-14; if(y+t.offsetHeight>b.height) y=e.clientY-b.top-t.offsetHeight-14;
+  t.style.left=Math.max(4,x)+'px'; t.style.top=Math.max(4,y)+'px';
+}
+async function renderMarkets(){
+  const box=$('#mk-body'); const rows=await univRows(); const by=new Map(rows.map(r=>[r.sym,r]));
+  if(!box.dataset.init){ box.dataset.init=1;
+    const has=k=>rows.some(r=>isN(r[k]));
+    MK.period=MK_P.find(p=>has(p[0]))[0]; if(window.innerWidth<600) MK.n=150;
+    const secs=[...new Set(rows.map(r=>r.sector).filter(Boolean))].sort();
+    box.innerHTML=`<div class="pg-head"><div><h2>Market map</h2><p id="mkSub"></p></div></div>
+      <div class="mk-tools"><div class="seg" id="mkPer">${MK_P.map(([k,l])=>`<button data-k="${k}" ${has(k)?'':'disabled title="Available from the next daily update"'}>${l}</button>`).join('')}</div>
+        <div class="seg" id="mkReg"><button data-k="all">All</button><button data-k="am">Americas</button><button data-k="eu">Europe</button><button data-k="ap">Asia-Pacific</button></div>
+        <div class="seg" id="mkN"><button data-k="100">Top 100</button><button data-k="250">250</button><button data-k="500">500</button></div>
+        <div class="seg" id="mkCol"><button data-k="chg">Colour: change</button><button data-k="rating">Colour: our rating</button></div></div>
+      <div class="mk-grid"><div><div class="tmap" id="tmap"></div><div class="tm-leg" id="tmLeg"></div></div>
+        <div class="grid" style="gap:16px"><div class="card"><h3 style="font-size:18px">Sector performance</h3><div class="note" id="mkSecSub" style="margin-bottom:6px"></div><div id="mkSec"></div></div>
+          <div class="card" id="mkMov" data-side="up"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="font-size:18px">Top movers</h3>
+            <div class="seg" id="mkMovSeg"><button data-k="up" class="on">Gainers</button><button data-k="down">Losers</button></div></div><div id="mkMovList" style="margin-top:6px"></div></div></div></div>
+      <div class="card" style="margin-top:16px"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><h3 style="font-size:20px">Growth vs valuation</h3>
+          <div class="note">Each bubble is a company of the map's selection · x = revenue growth (latest year) · y = P/E · size = market cap · colour = our model's rating</div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><select class="field" id="gvSec" style="width:auto;font-size:14px;padding:8px 10px"><option value="">All sectors</option>${secs.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('')}</select>
+          <button class="btn" id="gvCsv">Download (.csv)</button></div></div>
+        <div class="gv-fig" id="gvFig" style="margin-top:10px"></div><div class="note" id="gvNote" style="margin-top:6px"></div>
+        <div class="gv-leg"><span><i style="background:var(--pos)"></i>Buy / Strong Buy</span><span><i style="background:#D4A72C"></i>Hold</span><span><i style="background:var(--neg)"></i>Reduce / Sell / avoid</span></div></div>`;
+    const seg=(id,key,fn)=>$('#'+id).addEventListener('click',e=>{const b=e.target.closest('button[data-k]'); if(!b||b.disabled) return; fn(b.dataset.k); mkAll()});
+    seg('mkPer','period',k=>MK.period=k); seg('mkReg','region',k=>MK.region=k); seg('mkN','n',k=>MK.n=+k); seg('mkCol','color',k=>MK.color=k);
+    $('#mkMovSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-k]'); if(!b) return; $('#mkMov').dataset.side=b.dataset.k; $$('#mkMovSeg button').forEach(x=>x.classList.toggle('on',x===b)); mkSide(mkSet(rows))});
+    $('#gvSec').addEventListener('change',e=>{MK.gvSector=e.target.value; gvDraw(mkSet(rows))});
+    const open=s=>{ if(s){pendingSym=s; show('reco','lookup'); window.scrollTo({top:$('.tabbar').offsetTop,behavior:'smooth'})} };
+    $('#tmap').addEventListener('click',e=>{const t=e.target.closest('[data-s]'); if(t) open(t.dataset.s)});
+    $('#tmap').addEventListener('mousemove',e=>{const t=e.target.closest('[data-s]'); if(!t){const x=$('#tmTip'); if(x) x.hidden=true; return} mkTip('tmTip',$('#tmap'),e,by.get(t.dataset.s))});
+    $('#tmap').addEventListener('mouseleave',()=>{const x=$('#tmTip'); if(x) x.hidden=true});
+    $('#mkMovList').addEventListener('click',e=>{const t=e.target.closest('[data-s]'); if(t) open(t.dataset.s)});
+    $('#gvFig').addEventListener('click',e=>{const t=e.target.closest('[data-s]'); if(t) open(t.dataset.s)});
+    $('#gvFig').addEventListener('mousemove',e=>{const t=e.target.closest('[data-s]'); if(!t){const x=$('#gvTip'); if(x) x.hidden=true; return} mkTip('gvTip',$('#gvFig'),e,by.get(t.dataset.s))});
+    $('#gvCsv').addEventListener('click',async()=>{const dl=await useCap('downloads'); const note=$('#gvNote');
+      if(!dl){ note.textContent='Downloads are not available in this view.'; return }
+      const pts=mkSet(rows).filter(r=>(!MK.gvSector||r.sector===MK.gvSector)&&isN(r.rev_g)&&isN(r.pe)&&r.pe>0);
+      const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+      const csv='ticker,name,sector,zone,market_cap_usd,revenue_growth,pe,rating,score\n'+pts.map(r=>[q(r.sym),q(r.name),q(r.sector),q(r.zone),Math.round(r.mcap_usd),r.rev_g,r.pe,q(r.rating),isN(r.score)?r.score.toFixed(1):''].join(',')).join('\n');
+      try{ await dl.save({filename:'growth-vs-valuation.csv',data:csv}) }catch(e){ if(e&&e.code!=='declined') note.textContent='The file could not be saved here.' }});
+    MK.ro=new ResizeObserver(()=>mkTreemap(mkSet(rows))); MK.ro.observe($('#tmap'));
+    MK.ro2=new ResizeObserver(()=>gvDraw(mkSet(rows))); MK.ro2.observe($('#gvFig'));
+  }
+  function mkAll(){
+    const set=mkSet(rows); const P=MK_P.find(p=>p[0]===MK.period);
+    [['mkPer',MK.period],['mkReg',MK.region],['mkN',String(MK.n)],['mkCol',MK.color]].forEach(([id,v])=>$$('#'+id+' button').forEach(b=>b.classList.toggle('on',b.dataset.k===v)));
+    $('#mkSub').textContent=`${set.length} largest companies of our universe · size = market cap · colour = ${MK.color==='rating'?'our model rating':P[1]+' change'} · click a tile to open its analysis`;
+    $('#tmLeg').innerHTML=MK.color==='rating'?Object.entries(RCOL).map(([k,c])=>`<span><i style="background:${c}"></i> ${esc(k)}</span>`).join(''):
+      `<span>${fmt.pct(-P[2],0)}</span>${[-1,-.5,-.15,.15,.5,1].map(t=>`<i style="background:${chgCol(t*P[2],P[2])}"></i>`).join('')}<span>${fmt.pct(P[2],0)}</span>`;
+    mkTreemap(set); mkSide(set); gvDraw(set);
+  }
+  mkAll();
+}
+
 /* ================= FOOTER ================= */
 async function footer(){
   const m=await load('meta').catch(()=>({counts:{}}));
@@ -1549,7 +1732,7 @@ async function footer(){
     <div><div class="lab">Disclaimer</div><p style="margin:4px 0">Personal research, not investment advice. Ratings are model outputs; decisions remain with the investor. Last build ${esc(m.generated||'')}.</p></div></div>`;
 }
 
-const RENDER={news:renderNews,fund:renderFund,univ:renderUniv,reco:renderReco,watch:renderWatch,rpt:renderReports,port:renderPort};
+const RENDER={news:renderNews,mkts:renderMarkets,fund:renderFund,univ:renderUniv,reco:renderReco,watch:renderWatch,rpt:renderReports,port:renderPort};
 banner().catch(e=>console.error(e)); footer(); sigStrip().catch(e=>console.error(e));
 const route=()=>{const h=(location.hash||'').slice(1); const [t,s]=h.split('-'); show(TABS.includes(t)?t:'news',s)};
 window.addEventListener('hashchange',route); route();
