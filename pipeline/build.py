@@ -95,6 +95,8 @@ def load_base(fx):
     fund=((sec_=='')&(ind_==''))|((ind_=='Asset Management')&nm_.str.contains(r'\bFund\b|\bMuni',case=False,regex=True)
                                    &~nm_.str.contains(r'Funds? Management',case=False,regex=True))
     df['eligible']=(df.mcap_usd>=3e8)&(df.adv_usd>=2e6)&(df.reliability!='C')&~fund
+    # raison d'exclusion (4/12/2026) : le modèle B fait sortir aussitôt une ligne détenue qui quitte l'univers pour l'une d'elles
+    df['excl']=np.select([fund,df.reliability=='C',~(df.mcap_usd>=3e8),~(df.adv_usd>=2e6)],['fund','data quality','size','liquidity'],'')
     log(f'Base large : {len(df)} sociétés lues, {int(df.eligible.sum())} éligibles (≥300 M$ et ≥2 M$/jour, hors {int(fund.sum())} fonds et lignes sans secteur), {int((df["data_flags"].map(len)>0).sum())} avec au moins une correction')
     return df.set_index('symbol',drop=False)
 
@@ -285,7 +287,7 @@ if __name__=='__main__':
     for s in port_syms:
         if s in df.index:
             mc=df['mcap_usd']; dup=(key==key[s])&(df.index!=s)&((mc/mc[s]).between(0.5,2.0))  # même nom ET même taille (évite les homonymes)
-            if dup.any(): log(f'Doublon retiré pour {s} : {list(df.index[dup])}'); df.loc[dup,'eligible']=False
+            if dup.any(): log(f'Doublon retiré pour {s} : {list(df.index[dup])}'); df.loc[dup,'eligible']=False; df.loc[dup,'excl']='duplicate listing'
     if os.environ.get('TEST'):
         df=df[df.index.isin(list(df.index[:int(os.environ['TEST'])])+port_syms)]; log(f'MODE TEST : {len(df)} sociétés')
     elig=df.index[df.eligible].tolist()
@@ -323,6 +325,7 @@ if __name__=='__main__':
                 'g_mtf','g_pattern','g_sr','g_channel','g_div','tech_score','trend_d','trend_w','trend_m']:
         df[col]=df.symbol.map(lambda s:feats.get(s,{}).get(col,np.nan))
     df['eligible']=df.eligible&df.symbol.isin(feats.keys())
+    json.dump({s:r for s,r in df.loc[~df.eligible,'excl'].items() if r},open(f'{D}/excluded.json','w'))   # sans cours = trou de données, non listé
     RF=0.04
     try: RF=float(yf.Ticker('^IRX').history(period='5d')['Close'].iloc[-1])/100
     except Exception: pass

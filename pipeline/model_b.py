@@ -236,12 +236,14 @@ def update(date, E, RF, snap, fx, alt_long=(), port_syms=()):
             cur[s] = p
     if not review:   # ligne en portefeuille absente du calcul du jour (trou de données) : gardée telle quelle jusqu'à la revue suivante
         # … sauf si elle est sortie du périmètre noté (fonds exclu, taille, liquidité, données peu fiables) : sortie immédiate (4/12/2026, NAFTRAC)
-        gone = set(E.index[~E['eligible'].astype(bool)]) if 'eligible' in E else set()
+        gone = dict.fromkeys(E.index[~E['eligible'].astype(bool)], 'ineligible') if 'eligible' in E else {}
+        try: gone.update(json.load(open(os.path.join(os.path.dirname(track.TD), 'excluded.json'))))   # écrit par build.py
+        except Exception: pass
         for s in set(ST['hold_long']) | set(ST['hold_short']):
             if s in cur or s not in prev: continue
             if s in gone:
                 ST['events'].append({'date': date, 'sym': s, 'from': DECODE.get(prev[s][0], 'Not rated'), 'to': 'Not rated',
-                                     'why': 'left the rated universe (fund, size, liquidity or data quality)'})
+                                     'why': f'left the rated universe ({gone[s]})'})
             else: cur[s] = prev[s]
     ST['events'] = ST['events'][-300:]
     prices = {s: _f(track.usd(r['price'], r['ccy'], fx)) for s, r in snap.iterrows() if pd.notna(r['price'])}   # même arrondi que last_px
