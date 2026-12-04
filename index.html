@@ -482,7 +482,7 @@ let pendingSym=null;
 async function banner(){
   const [P,M,meta]=await Promise.all([load('portfolio'),load('markets'),load('meta').catch(()=>({}))]);
   $('#stamp').textContent='Updated '+(meta.generated||P.as_of||'').replace('T',' ')+(meta.prices_asof?' · prices: close of '+meta.prices_asof:'');
-  const t=M.map(m=>`<span>${esc(m.name)} <b>${m.name.includes('10Y')||m.name.includes('3M')?m.last.toFixed(2)+'%':fmt.n(m.last,m.last<10?3:2)}</b> <span class="${m.d1>=0?'up':'dn'}">${m.unit==='pts'?(m.d1>0?'+':'')+m.d1.toFixed(2)+' pt':fmt.pct(m.d1,2)}</span></span>`).join('');
+  const t=M.map(m=>`<span>${esc(m.name)} <b>${m.unit==='pts'?m.last.toFixed(2)+'%':fmt.n(m.last,m.last<10?3:2)}</b> <span class="${m.d1>=0?'up':'dn'}">${m.unit==='pts'?(m.d1>0?'+':'')+m.d1.toFixed(2)+' pt':fmt.pct(m.d1,2)}</span></span>`).join('');
   $('#tape').innerHTML=t+t;
   $('#kVal').textContent=fmt.eur(P.total_value_eur);
   // Montant investi et performances « Max » / « 1A » : chiffres du compte donnés par Sacha (3/10/2026) — aucune mention du broker sur le site (décision du 3/10), affichés tels quels
@@ -670,7 +670,7 @@ async function renderNews(sub){
   const day=N.days[0], html=[];
   const dlong=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const aside=`<aside class="card mcard"><div class="lab" style="margin-bottom:8px">Markets snapshot</div>${marketsTable(M)}
-    <div class="note" style="margin-top:8px">Last close and change on the day; YTD since the last close of ${(+((M[0]&&M[0].date)||'2026').slice(0,4))-1}; 3Y and 5Y = cumulative change in the index level (dividends excluded). Rates in percentage points. A date marks a market whose last close is older (holiday, data delay). MSCI World: index in USD. Source: Yahoo Finance; S&P 500, Nasdaq 100 and Dow Jones cross-checked with FRED.</div></aside>`;
+    <div class="note" style="margin-top:8px">Last close and change on the day; YTD since the last close of ${(+((M[0]&&M[0].date)||'2026').slice(0,4))-1}; 3Y and 5Y = cumulative change in the index level (dividends excluded). Rates in percentage points. A date marks a market whose last close is older (holiday, data delay). MSCI World: index in USD. Copper: COMEX futures, USD per pound. USD/AED is pegged at 3.6725. Source: Yahoo Finance; German yields: Bundesbank (daily yields of listed Federal securities); S&P 500, Nasdaq 100, Dow Jones, USD/JPY and USD/CHF cross-checked with FRED.</div></aside>`;
   let main='';
   if(period!=='day'){
     const arr=N[{week:'weekly',month:'monthly',year:'yearly'}[period]]||[];

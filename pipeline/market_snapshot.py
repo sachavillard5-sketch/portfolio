@@ -1,17 +1,35 @@
 """Niveaux de marché pour le bandeau et le tableau « Markets snapshot » de l'onglet News (tâches news du matin et de l'après-midi).
 Pour chaque instrument : dernier cours, variation du jour, depuis le 1er janvier (YTD), sur 3 ans et sur 5 ans (cumulées, cours seuls).
-Taux (US 10Y, US 3M) : variations en points de pourcentage, pas en % du taux.
+Taux (US 10Y, US 3M, Allemagne 10 ans et 2 ans) : variations en points de pourcentage, pas en % du taux.
+Taux allemands (ajoutés le 4/12/2026) : Bundesbank, courbe des titres fédéraux cotés (méthode de Svensson), données quotidiennes —
+Yahoo ne publie pas de taux allemands ; contrôle : moyenne mensuelle du 10 ans comparée à la série OCDE de FRED (IRLTLT01DEM156N).
 Contrôles : date de référence à moins de 7 jours de la date visée (sinon valeur vide), variation du jour plausible."""
-import yfinance as yf, pandas as pd, json, warnings; warnings.filterwarnings('ignore')
+import yfinance as yf, pandas as pd, json, re, requests, warnings; warnings.filterwarnings('ignore')
 # (nom, ticker, groupe, unité) — unité 'pts' = taux en %, variations en points
 M = [('S&P 500', '^GSPC', 'Equities', '%'), ('Nasdaq 100', '^NDX', 'Equities', '%'), ('Dow Jones', '^DJI', 'Equities', '%'),
      ('MSCI World', '^990100-USD-STRD', 'Equities', '%'), ('Euro Stoxx 50', '^STOXX50E', 'Equities', '%'), ('CAC 40', '^FCHI', 'Equities', '%'),
      ('DAX', '^GDAXI', 'Equities', '%'), ('FTSE 100', '^FTSE', 'Equities', '%'), ('Nikkei 225', '^N225', 'Equities', '%'),
      ('Hang Seng', '^HSI', 'Equities', '%'), ('Shanghai', '000001.SS', 'Equities', '%'), ('Sensex', '^BSESN', 'Equities', '%'),
      ('VIX', '^VIX', 'Volatility & rates', '%'), ('US 10Y', '^TNX', 'Volatility & rates', 'pts'), ('US 3M', '^IRX', 'Volatility & rates', 'pts'),
-     ('Gold', 'GC=F', 'Commodities', '%'), ('Brent', 'BZ=F', 'Commodities', '%'), ('WTI', 'CL=F', 'Commodities', '%'),
-     ('EUR/USD', 'EURUSD=X', 'Currencies & crypto', '%'), ('DXY', 'DX-Y.NYB', 'Currencies & crypto', '%'), ('Bitcoin', 'BTC-USD', 'Currencies & crypto', '%')]
-NOTE = {'MSCI World': 'MSCI World index in USD, price only'}
+     ('Germany 10Y', 'BBK:R10', 'Volatility & rates', 'pts'), ('Germany 2Y', 'BBK:R02', 'Volatility & rates', 'pts'),
+     ('Gold', 'GC=F', 'Commodities', '%'), ('Brent', 'BZ=F', 'Commodities', '%'), ('WTI', 'CL=F', 'Commodities', '%'), ('Copper', 'HG=F', 'Commodities', '%'),
+     ('EUR/USD', 'EURUSD=X', 'Currencies & crypto', '%'), ('USD/JPY', 'JPY=X', 'Currencies & crypto', '%'), ('USD/CHF', 'CHF=X', 'Currencies & crypto', '%'),
+     ('USD/AED', 'AED=X', 'Currencies & crypto', '%'), ('DXY', 'DX-Y.NYB', 'Currencies & crypto', '%'), ('Bitcoin', 'BTC-USD', 'Currencies & crypto', '%')]
+NOTE = {'MSCI World': 'MSCI World index in USD, price only', 'Copper': 'COMEX futures, USD per pound',
+        'Germany 10Y': 'Bundesbank daily yield of listed Federal securities, 10 years', 'Germany 2Y': 'Bundesbank daily yield of listed Federal securities, 2 years',
+        'USD/AED': 'pegged at 3.6725 by the UAE central bank'}
+BBK = {'BBK:R10': 'BBSIS/D.I.ZST.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A', 'BBK:R02': 'BBSIS/D.I.ZST.ZI.EUR.S1311.B.A604.R02XX.R.A.A._Z._Z.A'}
+
+def bbk(t):
+    """Série quotidienne de la Bundesbank (en %), 6 ans d'historique."""
+    r = requests.get(f'https://api.statistiken.bundesbank.de/rest/data/{BBK[t]}', timeout=60,
+                     params={'format': 'csv', 'lang': 'en', 'startPeriod': (pd.Timestamp.today() - pd.DateOffset(years=6)).strftime('%Y-%m-%d')})
+    r.raise_for_status()
+    v = {}
+    for l in r.text.splitlines():
+        a = l.split(',')
+        if len(a) >= 2 and re.fullmatch(r'\d{4}-\d{2}-\d{2}', a[0]) and re.fullmatch(r'-?\d+(\.\d+)?', a[1].strip()): v[pd.Timestamp(a[0])] = float(a[1])
+    return pd.Series(v, dtype=float).sort_index()
 
 def _ref(s, target):
     """Dernier cours à la date visée ou avant ; None si la donnée la plus proche a plus de 7 jours d'écart (trou dans l'historique)."""
@@ -20,11 +38,14 @@ def _ref(s, target):
     return float(a.iloc[-1])
 
 def run():
-    px = yf.download([t for _, t, _, _ in M], period='6y', progress=False)['Close']
+    px = yf.download([t for _, t, _, _ in M if t not in BBK], period='6y', progress=False)['Close']
     px.index = pd.to_datetime(px.index).tz_localize(None)
     out = []
     for n, t, g, u in M:
-        s = px[t].dropna()
+        if t in BBK:
+            try: s = bbk(t)
+            except Exception as e: print('ATTENTION', n, ': Bundesbank indisponible —', str(e)[:120]); continue
+        else: s = px[t].dropna()
         # barre de week-end parasite (ex. MSCI World daté du samedi = copie du vendredi, constaté le 3/10/2026) : hors crypto, on l'écarte
         if t != 'BTC-USD': s = s[s.index.dayofweek < 5]
         if len(s) < 2: continue
@@ -37,8 +58,12 @@ def run():
         if n in NOTE: x['note'] = NOTE[n]
         # contrôle : variation du jour plausible (sauf crypto et VIX, naturellement plus volatils)
         if u == '%' and n not in ('Bitcoin', 'VIX') and abs(x['d1']) > 0.15: x['flag'] = 'day change above 15% — to check'
+        if u == 'pts' and x['d1'] is not None and abs(x['d1']) > 0.5: x['flag'] = 'rate moved more than 0.5 pt in a day — to check'
+        if t in BBK: x['ticker'] = 'Bundesbank ' + BBK[t].split('.')[7]
         out.append(x)
     fred_check(px, out)
+    bund_check(out)
+    fx_check(px, out)
     fx_refs(out)
     return out
 
@@ -76,6 +101,31 @@ def fx_refs(out):
             x['check'] = f"YTD/3Y/5Y bases: official FRED rate ({y0.index[-1].date()}: {float(y0.iloc[-1]):.4f}); Yahoo daily bar gave YTD {old*100:+.2f}%" + (f"; {x['check_d1']}" if x.get('check_d1') else '')
         except Exception as e:
             x['check'] = 'FRED base unavailable — Yahoo daily bars used'
+
+FXF = {'JPY=X': 'DEXJPUS', 'CHF=X': 'DEXSZUS'}
+def fx_check(px, out):
+    """Seconde source pour USD/JPY et USD/CHF : taux officiel FRED (midi à New York) à la même date que la clôture Yahoo (écart < 1 %)."""
+    for x in out:
+        sid = FXF.get(x['ticker'])
+        if not sid: continue
+        try:
+            f = pd.read_csv(f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}', index_col=0, parse_dates=True).iloc[:, 0]
+            f = pd.to_numeric(f, errors='coerce').dropna(); y = px[x['ticker']].dropna(); y.index = pd.to_datetime(y.index).tz_localize(None)
+            d = max(set(f.index) & set(y.index)); gap = abs(float(y[d]) / float(f[d]) - 1)
+            x['check'] = f'FRED {d.date()}: {float(f[d]):.4f} vs Yahoo {float(y[d]):.4f} ({"ok" if gap < 0.01 else "MISMATCH"})'
+            if gap >= 0.01: x['flag'] = 'differs from the FRED rate — to check'
+        except Exception: x['check'] = 'FRED check unavailable'
+
+def bund_check(out):
+    """Seconde source pour le 10 ans allemand : moyenne mensuelle Bundesbank vs série mensuelle OCDE sur FRED (écart attendu < 0,25 pt)."""
+    x = next((o for o in out if o['name'] == 'Germany 10Y'), None)
+    if not x: return
+    try:
+        f = pd.read_csv('https://fred.stlouisfed.org/graph/fredgraph.csv?id=IRLTLT01DEM156N', index_col=0, parse_dates=True).iloc[:, 0].dropna()
+        b = bbk('BBK:R10'); m = f.index[-1]; avg = b[(b.index.year == m.year) & (b.index.month == m.month)].mean(); gap = abs(avg - float(f.iloc[-1]))
+        x['check'] = f'OECD/FRED {m:%Y-%m} monthly {float(f.iloc[-1]):.2f}% vs Bundesbank average {avg:.2f}% ({"ok" if gap < 0.25 else "MISMATCH"})'
+        if gap >= 0.25: x['flag'] = 'differs from the OECD monthly rate — to check'
+    except Exception as e: x['check'] = 'OECD/FRED cross-check unavailable'
 
 FRED = {'^GSPC': 'SP500', '^NDX': 'NASDAQ100', '^DJI': 'DJIA'}
 def fred_check(px, out):
