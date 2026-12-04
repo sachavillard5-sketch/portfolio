@@ -223,6 +223,13 @@ if __name__=='__main__':
         dump('topdown.json',topdown.build(E,deep))
     except Exception as ex: print('ATTENTION top-down non mis à jour :',ex)
     n7=dump('markets.json',json.load(open(f'{D}/markets.json')))
+    # indices de référence sur 13 mois (graphique « performance cumulée » des notes de recherche, 4/12/2026)
+    try:
+        import yfinance as yf
+        bx=yf.download(['^GSPC','ACWI'],period='13mo',auto_adjust=True,progress=False)['Close'].dropna(how='all')
+        dump('bench.json',{'d':[str(x.date()) for x in bx.index],'spx':[None if pd.isna(v) else round(float(v),2) for v in bx['^GSPC']],
+                           'acwi':[None if pd.isna(v) else round(float(v),2) for v in bx['ACWI']],'names':{'spx':'S&P 500','acwi':'MSCI ACWI (world)'}})
+    except Exception as ex: print('ATTENTION indices de référence (bench.json) non mis à jour :',ex)
     n8=dump('news.json',json.load(open(f'{D}/news.json')))
     meta={'asof':asof,'prices_asof':prices_asof,'model':model_b.NAME,'generated':dt.datetime.now().isoformat(timespec='minutes'),'counts':{'large':int(E.eligible.sum()),'core':len(fiches),'portfolio':len(port['positions'])},
           'log':S['log'],'sizes_kb':{k:round(v/1024) for k,v in zip(['universe_large','core','charts_core','track_record','reco','portfolio','markets','news'],[n1,n2,n3,n4,n5,n6,n7,n8])}}

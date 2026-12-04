@@ -324,6 +324,65 @@ footer{border-top:1px solid var(--line);padding-block:26px;color:var(--muted);fo
 .gv-fig circle{cursor:pointer}
 .gv-leg{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px}
 .gv-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+/* ---------- Note de recherche A4 (aperçu et PDF) : papier blanc quel que soit le thème du site ---------- */
+.a4-wrap{position:relative;overflow:hidden;--s:1}
+.a4-scale{transform:scale(var(--s));transform-origin:top left;width:794px}
+.a4-wrap .a4{margin-bottom:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.a4-print{position:fixed;left:-12000px;top:0;width:794px;z-index:-1}
+.a4{width:794px;height:1123px;background:#FFFFFF;color:#0B1510;font:12px/1.45 Inter,Arial,sans-serif;position:relative;overflow:hidden;display:flex;flex-direction:column;text-align:left}
+.a4-hd{display:flex;justify-content:space-between;align-items:center;padding:26px 44px 16px}
+.a4-logo{display:flex;align-items:center;gap:12px}
+.a4-logo svg{width:46px;height:46px}
+.a4-logo b{display:block;font:700 22px/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;color:#0B1510}
+.a4-logo b span{color:#16A34A}
+.a4-logo small{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#55655D;margin-top:3px}
+.a4-meta{font-size:13px;color:#0B2A1E}
+.a4-rate{display:flex;justify-content:space-between;align-items:flex-end;height:30px}
+.a4-rate .r{display:inline-flex;align-items:center;height:30px;padding:0 44px;min-width:210px;font:800 18px/1 "Inter Tight",Inter,sans-serif;letter-spacing:.02em}
+.a4-rate .mp{margin-right:30px;background:#0B2A1E;color:#FFFFFF;font:700 11.5px/1 Inter,sans-serif;letter-spacing:.06em;padding:9px 14px}
+.a4-hero{color:#FFFFFF;padding:22px 44px 20px 56px;background:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,transparent 2px 14px),linear-gradient(120deg,#06140E 0%,#0B2A1E 55%,#11402A 100%)}
+.a4-hero h1{font:700 34px/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 8px;color:#FFFFFF}
+.a4-hero .sub{font-size:14px;line-height:1.5;color:#CFE3D7}
+.a4-hero .px{margin-top:14px;font-size:14px;color:#E6F2EB}
+.a4-hero .px b{color:#FFFFFF;font-weight:700;margin-left:4px}
+.a4-hero .px i{font-style:normal;color:#7DBB98;margin:0 14px}
+.a4-body{flex:1;display:grid;grid-template-columns:478px 316px;min-height:0}
+.a4-main{padding:12px 22px 10px 26px;font-size:12px;overflow:hidden;min-height:0}
+.a4-main h3{display:inline-block;font:700 14px/1.2 "Inter Tight",Inter,sans-serif;color:#0B2A1E;margin:10px 0 5px;border-bottom:2px solid #16A34A;padding-bottom:2px}
+.a4-main p{margin:0 0 4px;text-align:justify}
+.a4 ul{margin:0 0 4px;padding-left:16px}
+.a4 li{margin-bottom:4px;text-align:justify}
+.a4-side{background:#F1F4F2;padding:12px 14px;font-size:11px;min-height:0}
+.a4-side .cap{font-size:11px;color:#26312C;font-weight:600}
+.a4-side .leg{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}
+.a4-side .leg span{font-size:10.5px;padding:3px 8px}
+.a4-side canvas{width:288px;display:block}
+.a4-side canvas[data-chart="perf"]{height:195px}
+.a4-side canvas[data-chart="gauge"]{height:122px}
+.a4 table.kv{width:100%;border-collapse:collapse;margin-top:8px}
+.a4 table.kv td{padding:5px 0;border-bottom:1px solid #DCE3DF;font-size:11px;color:#0B1510}
+.a4 table.kv td:last-child{text-align:right;font-weight:600}
+.a4 .blk div{display:grid;grid-template-columns:110px 1fr 26px;gap:8px;align-items:center;font-size:10.5px;margin-top:4px}
+.a4 .blk i{height:7px;background:#DCE3DF;border-radius:4px;overflow:hidden}
+.a4 .blk i b{display:block;height:100%;background:#16A34A}
+.a4 .blk em{font-style:normal;text-align:right;font-weight:600}
+.a4-ft{display:flex;justify-content:space-between;padding:8px 44px 14px;font-size:9.5px;color:#55655D;border-top:1px solid #DCE3DF}
+.a4-bar{margin:14px 0 8px;width:62%;color:#FFFFFF;font:700 14px/1 "Inter Tight",Inter,sans-serif;padding:11px 44px;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 12px),linear-gradient(90deg,#0B2A1E,#11402A);clip-path:polygon(0 0,100% 0,94% 100%,0 100%)}
+.a4-cm{padding:0 44px;font-size:11px;max-height:300px;overflow:hidden}
+.a4-cm h4{font:700 13px/1.3 "Inter Tight",Inter,sans-serif;margin:0 0 6px;color:#0B1510}
+.a4-cm p{margin:0;text-align:justify}
+.a4-swot{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;padding:0 44px}
+.a4 .sw{display:grid;grid-template-columns:34px 1fr;background:#F1F4F2;min-height:124px}
+.a4 .sw .lab{background:#0B2A1E;color:#FFFFFF;display:flex;align-items:center;justify-content:center;letter-spacing:0;text-transform:none}
+.a4 .sw .lab span{transform:rotate(-90deg);white-space:nowrap;font:700 13px "Inter Tight",Inter,sans-serif}
+.a4 .sw .txt{padding:10px 12px;font-size:10.8px}
+.a4-fin{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;padding:0 44px}
+.a4-fin2{display:grid;gap:10px;align-content:start}
+.a4 table.fin{width:100%;border-collapse:collapse;font-size:10.8px}
+.a4 table.fin th,.a4 table.fin td{padding:5px 6px;border-bottom:1px solid #DCE3DF;text-align:right;color:#0B1510;white-space:nowrap}
+.a4 table.fin th:first-child{text-align:left;font-weight:600;color:#26312C}
+.a4 table.fin tr:first-child th{background:#F1F4F2;font-weight:700;color:#0B2A1E}
+.a4-disc{margin:auto 44px 6px;font-size:8.6px;line-height:1.4;color:#55655D;text-align:justify}
 </style>
 
 <header class="banner">
@@ -1438,35 +1497,50 @@ async function renderWatch(){
   wlDraw();
 }
 
-/* ================= REPORTS : notes de type « broker » ================= */
+/* ================= REPORTS : notes de recherche (4/12/2026) =================
+   Mise en page A4 sur deux pages, sur le modèle d'une note de banque privée envoyée par Sacha (notre marque, pas la leur) :
+   p. 1 bandeau de rating, en-tête sombre (valeur centrale, dernier cours, potentiel), colonne texte (activité, thèse, catalyseurs, risques)
+   et panneau gris (performance cumulée 12 mois vs indice, données clés, jauge du score du modèle) ; p. 2 commentaire, SWOT, finances et valorisation.
+   Chiffres : données du site (déterministes). Texte : rédigé par Claude dans la page (capacité sample), en JSON, à partir de ces seuls chiffres.
+   PDF : chaque page est rendue par html2canvas puis assemblée par jsPDF (bibliothèques chargées à la demande depuis cdnjs). */
 const RP={pending:null,cur:null,ctl:null,lib:[]};
 const shortName=n=>String(n||'').replace(/,?\s+(Inc\.?|Corporation|Corp\.?|Company|Co\.|Ltd\.?|Limited|plc|PLC|S\.A\.|SE|AG|N\.V\.|Holdings?|Group|Incorporated)\b.*$/,'').trim();
 async function noteFacts(sym){
-  const [r,CORE,N]=await Promise.all([urow(sym),load('core').catch(()=>null),load('news').catch(()=>null)]);
+  const [r,CORE,N,R,B]=await Promise.all([urow(sym),load('core').catch(()=>null),load('news').catch(()=>null),load('reco').catch(()=>({})),load('bench').catch(()=>null)]);
   const f=CORE&&CORE.fiches&&CORE.fiches[sym]; const meta=await load('meta').catch(()=>({}));
   if(!r&&!f) return null;
-  const g=(a,b)=>a!=null?a:b;
-  const F={company:g(f&&f.name,r&&r.name),ticker:sym,sector:g(f&&f.sector,r&&r.sector),industry:g(f&&f.industry,r&&r.industry),country:g(f&&f.country,r&&r.country),
-    business:String(g(f&&f.desc,r&&r.desc)||'').slice(0,700),data_as_of:meta.prices_asof||meta.asof||null,currency:g(f&&f.ccy,r&&r.ccy),price:g(f&&f.price,r&&r.price),
+  const g=(a,b)=>a!=null?a:b, pf=(f&&f.profile)||{};
+  const F={company:g(f&&f.name,r&&r.name),ticker:sym,sector:g(f&&f.sector,r&&r.sector),industry:g(f&&f.industry,r&&r.industry),country:g(f&&f.country,r&&r.country),zone:g(f&&f.zone,r&&r.zone),
+    business:String(g(f&&f.desc,r&&r.desc)||'').slice(0,900),data_as_of:meta.prices_asof||meta.asof||null,currency:g(f&&f.ccy,r&&r.ccy),price:g(f&&f.price,r&&r.price),
     market_cap_usd:g(f&&f.mcap_usd,r&&r.mcap_usd),model:'B offensive (50% momentum, 25% intrinsic value, 15% share count, 10% cash quality)',
     rating:g(f&&f.rating,r&&r.rating),score_0_100:g(f&&f.score,r&&r.score),rating_reasons:f&&f.why||null,rating_since:f&&f.since||null,
-    blocks_percentile_in_sector:f&&f.blocks||{momentum:r&&r.b_momentum,value:r&&r.b_value_b,share_count:r&&r.b_dilution,cash:r&&r.f_cash},
+    in_model_portfolio:(R.top_buys||[]).some(c=>c.sym===sym),
+    blocks_percentile_in_sector:f&&f.blocks||{momentum:r&&r.b_momentum,value:r&&r.b_value_b,dilution:r&&r.b_dilution,cash:r&&r.f_cash},
     shares_change_12m:g(f&&f.dilution_12m,r&&r.dilution_12m),
     fair_value:f&&f.value?{central:f.value.central,peer_multiples:f.value.multiples,analyst_consensus_target:f.value.consensus,dcf:f.value.dcf,expected_return:f.value.exp_ret,required_return:f.value.req_ret}:{central:r&&r.target_central,expected_return:r&&r.exp_ret},
     scenarios_12m:f&&f.scenarios||null,performance:f&&f.perf||{ytd:r&&r.ret_ytd,'1y':r&&r.ret_1y,'3m':r&&r.ret_3m,vol:r&&r.vol_1y,maxdd_1y:r&&r.maxdd_1y},
+    key:{exchange:g(pf.exchange,r&&r.exchange),w52_low:pf.fiftyTwoWeekLow,w52_high:pf.fiftyTwoWeekHigh,eps_ttm:pf.trailingEps,eps_fwd:pf.forwardEps,pe_ttm:g(f&&f.ratios&&f.ratios.val_pe,g(pf.trailingPE,r&&r.pe)),pe_fwd:g(pf.forwardPE,r&&r.fpe),
+      ev_ebitda:g(f&&f.ratios&&f.ratios.val_ev_ebitda,g(pf.enterpriseToEbitda,r&&r.ev_ebitda)),div_yield:r&&r.div_yield,beta:g(pf.beta,r&&r.beta),employees:g(pf.fullTimeEmployees,r&&r.employees)},
     ratios:f&&f.ratios?Object.fromEntries(Object.entries(f.ratios).filter(([k,v])=>v!=null&&/^(val_pe|val_ev_ebitda|val_ps|val_pb|val_fcf_yield|prof_gross_m|prof_op_m|prof_net_m|prof_roe|prof_roic|gr_rev_yoy|gr_rev_cagr3|gr_eps_yoy|gr_fcf_yoy|solv_netdebt_ebitda|solv_de|solv_int_cov|liq_current|cash_fcf_ni|sh_div_yield|sh_buyback_yield)$/.test(k))):
       {pe:r&&r.pe,forward_pe:r&&r.fpe,ev_ebitda:r&&r.ev_ebitda,ps:r&&r.ps,pb:r&&r.pb,fcf_yield:r&&r.fcf_yield,div_yield:r&&r.div_yield,gross_margin:r&&r.gross_m,op_margin:r&&r.op_m,net_margin:r&&r.net_m,roe:r&&r.roe,revenue_growth:r&&r.rev_g,eps_growth:r&&r.eps_g,net_debt_ebitda:r&&r.nd_ebitda},
     ttm_financials:f&&f.ttm||null,history:f&&f.history?{years:f.history.years,revenue:f.history.ca,gross_margin:f.history.marge_brute,operating_margin:f.history.marge_op,net_margin:f.history.marge_nette,roe:f.history.roe}:null,
     accounting_filters:f&&f.filters?{piotroski_0_9:f.filters.piotroski,altman_z:f.filters.altman,beneish_m:f.filters.beneish,ok:f.filters.ok}:null,
     analysts:{consensus_upside:r&&r.upside_cons,n_analysts:r&&r.n_analysts,reco_mean_1buy_5sell:r&&r.reco_mean,estimate_revisions:f&&f.revisions||null,earnings_surprises_pct:f&&f.surprises||null},
-    trends:f&&f.trends||{daily:r&&r.trend_d,weekly:r&&r.trend_w,monthly:r&&r.trend_m},supports:f&&f.supports||null,resistances:f&&f.resistances||null,
-    next_earnings:f&&f.catalysts?f.catalysts.next_earnings:null,insider_net_pct:f&&f.insider_net_pct,short_interest_pct_float:r&&r.short_pct,data_flags:f&&f.flags||null,news:[]};
+    trends:f&&f.trends||{daily:r&&r.trend_d,weekly:r&&r.trend_w,monthly:r&&r.trend_m},next_earnings:f&&f.catalysts?f.catalysts.next_earnings:null,
+    insider_net_pct:f&&f.insider_net_pct,short_interest_pct_float:r&&r.short_pct,data_flags:f&&f.flags||null,news:[],series:null};
+  // performance cumulée 12 mois (base 100), une valeur par semaine : cours de la société (fichiers de graphiques du site) et indice de référence
+  try{ const C=(await load(chartFile(sym)))[sym];
+    if(C&&C.d&&C.c){ const bn=B&&B.d?(F.zone==='North America'?'spx':'acwi'):null, bm=bn?new Map(B.d.map((d,i)=>[d,B[bn][i]])):null; const d=[],a=[],b=[];
+      for(let i=0;i<C.d.length;i++){ if(i%5&&i!==C.d.length-1) continue; let bv=null; if(bm){ for(let k=0;k<6&&bv==null;k++){ const t=new Date(C.d[i]+'T12:00:00'); t.setDate(t.getDate()-k); bv=bm.get(t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'))??null } }
+        d.push(C.d[i]); a.push(C.c[i]); b.push(bv) }
+      F.series={d,stock:a,bench:b,bench_name:bn?B.names[bn]:null} } }catch(e){}
   const keys=[shortName(F.company),sym.split('.')[0]].filter(k=>k&&k.length>=3).map(k=>new RegExp('\\b'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b'));
   for(const d of (N&&N.days)||[]){ const pts=((d.en&&d.en.key_points)||[]);
     for(const p of pts){ const t=(p.headline||'')+' '+(p.text||''); if(keys.some(k=>k.test(t))) F.news.push({date:d.date,headline:p.headline,text:String(p.text||'').slice(0,600)}) }
     if(F.news.length>=5) break }
   return F;
 }
+/* --- anciennes notes (texte Markdown, avant le 4/12 après-midi) --- */
 function mdToHtml(md){
   const lines=String(md||'').replace(/\r/g,'').split('\n'); let out='',list=false,tbl=[];
   const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g,'$1<i>$2</i>');
@@ -1475,40 +1549,118 @@ function mdToHtml(md){
   const endList=()=>{ if(list){out+='</ul>'; list=false} };
   for(const l of lines){ const t=l.trim();
     if(/^\|.*\|$/.test(t)){ endList(); tbl.push(t); continue } flushT();
-    if(!t){ endList(); continue }
-    let m;
+    if(!t){ endList(); continue } let m;
     if((m=t.match(/^#{1,2}\s+(.*)/))){ endList(); out+='<h3>'+inl(m[1])+'</h3>'; continue }
     if((m=t.match(/^#{3,6}\s+(.*)/))){ endList(); out+='<h4>'+inl(m[1])+'</h4>'; continue }
     if((m=t.match(/^[-*•]\s+(.*)/))){ if(!list){out+='<ul>'; list=true} out+='<li>'+inl(m[1])+'</li>'; continue }
     endList(); out+='<p>'+inl(t)+'</p>' }
   endList(); flushT(); return out;
 }
-const pctv=x=>isN(x)?fmt.pct(x):'—';
-function noteHead(n){
-  const F=n.facts||{}, fv=F.fair_value||{}, up=isN(fv.central)&&isN(F.price)?fv.central/F.price-1:null;
-  const cells=[['Price',isN(F.price)?fmt.n(F.price)+' '+(F.currency||''):'—'],['Model rating',null],['Score',isN(F.score_0_100)?fmt.sc(F.score_0_100):'—'],
-    ['Fair value (central)',isN(fv.central)?fmt.n(fv.central)+' '+(F.currency||''):'—'],['Upside to fair value',pctv(up)],['Market cap',isN(F.market_cap_usd)?'$'+fmt.big(F.market_cap_usd):'—'],
-    ['1 year',pctv((F.performance||{})['1y'])],['Shares, 12 m',pctv(F.shares_change_12m)],['Next earnings',F.next_earnings?dshort2(F.next_earnings):'—']];
-  return `<div class="note-top"><div><div class="lab">${esc(n.kind==='quick'?'Quick update':'Research note')} · ${esc(dshort2(n.created))} · data of ${esc(dshort2(F.data_as_of))}</div><h2>${esc(F.company||n.sym)}</h2>
-      <div class="muted">${esc(n.sym)}${F.sector?' · '+esc(F.sector):''}${F.country?' · '+esc(F.country):''}</div></div><div>${chip(F.rating)}</div></div>
-    <div class="note-facts">${cells.map(([k,v])=>`<div><div class="k">${esc(k)}</div><div class="v">${k==='Model rating'?chip(F.rating):esc(v)}</div></div>`).join('')}</div>`;
+/* --- mise en page A4 --- */
+const NOTE_RT={fr:{'Strong Buy':'ACHAT FORT','Buy':'ACHAT','Hold':'CONSERVER','Reduce':'ALLÉGER','Sell':'VENDRE','Short':'À ÉVITER'},en:{'Strong Buy':'STRONG BUY','Buy':'BUY','Hold':'HOLD','Reduce':'REDUCE','Sell':'SELL','Short':'AVOID'}};
+const NOTE_RC={'Strong Buy':['#0F7A47','#FFFFFF'],'Buy':['#CDEFD9','#0B3B24'],'Hold':['#E3E8E5','#26312C'],'Reduce':['#F6E2B8','#6B4708'],'Sell':['#F7CFC0','#7A2A0E'],'Short':['#C2362E','#FFFFFF']};
+const NL={fr:{note:'Note de recherche',quick:'Point rapide',fv:'Valeur centrale (12 mois)',last:'Dernier cours',up:'Potentiel',biz:'Activité',case:'Thèse d\'investissement',cat:'Catalyseurs',risk:'Risques',
+    perf:'Performance cumulée · base 100 · 12 derniers mois',key:'Données clés',score:'Score du modèle',comment:'Commentaire de l\'analyste',swot:'Forces, faiblesses, opportunités et menaces',
+    S:'Forces',W:'Faiblesses',O:'Opportunités',T:'Menaces',fin:'Finances et valorisation',val:'Valorisation',scen:'Scénarios à 12 mois',model:'PORTEFEUILLE MODÈLE · TOP 10',
+    rev:'Chiffre d\'affaires (M)',gm:'Marge brute',om:'Marge opérationnelle',nm:'Marge nette',roe:'ROE',ttm:'12 m glissants',pess:'Pessimiste',cent:'Central',opt:'Optimiste',prob:'probabilité',
+    tk:'Ticker',ex:'Place de cotation',eps:'BPA 12 m / prochain',eve:'VE / EBITDA',fcf:'Rendement du cash-flow libre',nd:'Dette nette / EBITDA',ne:'Prochains résultats',w52:'Plus bas / haut 52 sem.',mc:'Capitalisation',per:'PER 12 m / prochain',dy:'Rendement du dividende',blk:{momentum:'Momentum',value:'Valeur intrinsèque',dilution:'Nombre d\'actions',cash:'Qualité du cash'},
+    disc:'Document établi automatiquement par le site Sacha\'s Portfolio à partir de ses données (cours, comptes publiés, estimations) ; le texte est rédigé par Claude à partir de ces seuls chiffres. Information, pas un conseil en investissement personnalisé : tout placement comporte un risque de perte. Les performances passées ne préjugent pas des performances futures.',
+    page:'page',data:'données au'},
+  en:{note:'Research note',quick:'Quick update',fv:'Fair value (12 m)',last:'Last price',up:'Upside',biz:'Business description',case:'Investment case',cat:'Catalysts',risk:'Investment risks',
+    perf:'Cumulative performance · base 100 · last 12 months',key:'Key data',score:'Model score',comment:'Latest analyst comment',swot:'Strengths, weaknesses, opportunities and threats',
+    S:'Strengths',W:'Weaknesses',O:'Opportunities',T:'Threats',fin:'Financials and valuation',val:'Valuation',scen:'12-month scenarios',model:'MODEL PORTFOLIO · TOP 10',
+    rev:'Revenue (mn)',gm:'Gross margin',om:'Operating margin',nm:'Net margin',roe:'ROE',ttm:'TTM',pess:'Bear',cent:'Central',opt:'Bull',prob:'probability',
+    tk:'Ticker',ex:'Exchange',eps:'EPS TTM / forward',eve:'EV / EBITDA',fcf:'FCF yield',nd:'Net debt / EBITDA',ne:'Next earnings',w52:'52-week range',mc:'Market cap',per:'P/E TTM / forward',dy:'Dividend yield',blk:{momentum:'Momentum',value:'Intrinsic value',dilution:'Share count',cash:'Cash quality'},
+    disc:'Produced automatically by the Sacha\'s Portfolio site from its data (prices, published accounts, estimates); the text is written by Claude from these figures only. Information, not personalised investment advice: any investment carries a risk of loss. Past performance is no guide to future performance.',
+    page:'page',data:'data as of'}};
+const nfmt=(v,d=2)=>isN(v)?Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const npct=(v,d=1)=>isN(v)?(v>0?'+':'')+(v*100).toFixed(d)+'%':'—';
+const nlist=a=>`<ul>${(a||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+function noteA4(n){
+  const F=n.facts||{}, J=n.j||{}, L=NL[n.lang==='fr'?'fr':'en'], fv=(F.fair_value||{}).central, up=isN(fv)&&isN(F.price)?fv/F.price-1:null, K=F.key||{};
+  const [rb,rf]=NOTE_RC[F.rating]||['#E3E8E5','#26312C'], rt=(NOTE_RT[n.lang==='fr'?'fr':'en'][F.rating])||(F.rating||'').toUpperCase();
+  const dl=s=>s?new Date(String(s).slice(0,10)+'T12:00:00').toLocaleDateString(n.lang==='fr'?'fr-FR':'en-GB',{day:'numeric',month:'short',year:'numeric'}):'—';
+  const date=dl(n.created), cur=F.currency||'';
+  const head=`<div class="a4-hd"><div class="a4-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0B2A1E"/><path d="M8 22v-4M13 22v-8M18 22v-6M23 22V9" stroke="#22C55E" stroke-width="2.6" stroke-linecap="round"/></svg><div><b>Sacha's <span>Portfolio</span></b><small>Equity research</small></div></div>
+     <div class="a4-meta">${esc(n.kind==='quick'?L.quick:L.note)} &nbsp;|&nbsp; <b>${esc(date)}</b></div></div>`;
+  const foot=p=>`<div class="a4-ft"><span>Sacha's Portfolio · ${esc(F.company||n.sym)} · ${esc(L.data)} ${esc(dl(F.data_as_of))}</span><span>${L.page} ${p}/2</span></div>`;
+  const kv=[[L.tk,n.sym],[L.ex,K.exchange||'—'],[L.ne,F.next_earnings?dl(F.next_earnings):'—'],[L.w52,isN(K.w52_low)&&isN(K.w52_high)?`${cur} ${nfmt(K.w52_low)} – ${nfmt(K.w52_high)}`:'—'],
+    [L.mc,isN(F.market_cap_usd)?'USD '+fmt.big(F.market_cap_usd):'—'],[L.per,`${isN(K.pe_ttm)?nfmt(K.pe_ttm,1)+'x':'—'} / ${isN(K.pe_fwd)?nfmt(K.pe_fwd,1)+'x':'—'}`],[L.dy,isN(K.div_yield)?(K.div_yield*100).toFixed(2)+'%':'—']];
+  const bl=F.blocks_percentile_in_sector||{};
+  const p1=`<section class="a4">${head}
+    <div class="a4-rate"><span class="r" style="background:${rb};color:${rf}">${esc(rt)}</span>${F.in_model_portfolio?`<span class="mp">★ ${esc(L.model)}</span>`:''}</div>
+    <div class="a4-hero"><h1>${esc(F.company||n.sym)}</h1><div class="sub">${esc(F.sector||'')}<br>${esc(F.industry||'')}<br>${esc(F.country||'')}</div>
+      <div class="px">${esc(L.fv)}: <b>${isN(fv)?esc(cur)+' '+nfmt(fv):'—'}</b><i>|</i>${esc(L.last)}: <b>${isN(F.price)?esc(cur)+' '+nfmt(F.price):'—'}</b><i>|</i>${esc(L.up)}: <b>${npct(up)}</b></div></div>
+    <div class="a4-body"><div class="a4-main" data-fit>
+        <h3>${esc(L.biz)}</h3><p>${esc(J.business||'')}</p>
+        <h3>${esc(L.case)}</h3>${nlist(J.investment_case)}
+        <h3>${esc(L.cat)}</h3>${nlist(J.catalysts)}
+        <h3>${esc(L.risk)}</h3>${nlist(J.risks)}</div>
+      <aside class="a4-side"><div class="cap">${esc(L.perf)}</div><div class="leg"><span style="background:#0B2A1E;color:#fff">${esc(shortName(F.company)||n.sym)}</span>${F.series&&F.series.bench_name?`<span style="background:#9CCFB2;color:#0B2A1E">${esc(F.series.bench_name)}</span>`:''}</div>
+        <canvas data-chart="perf" width="592" height="400"></canvas>
+        <table class="kv">${kv.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>
+        <div class="cap" style="margin-top:10px">${esc(L.score)}</div><canvas data-chart="gauge" width="592" height="250"></canvas>
+        <div class="blk">${Object.entries(L.blk).map(([k,l])=>`<div><span>${esc(l)}</span><i><b style="width:${isN(bl[k])?Math.max(2,Math.min(100,bl[k])):0}%"></b></i><em>${isN(bl[k])?Math.round(bl[k]):'—'}</em></div>`).join('')}</div></aside></div>
+    ${foot(1)}</section>`;
+  const H=F.history||{}, yrs=(H.years||[]).slice(-4), idx=yrs.map(y=>(H.years||[]).indexOf(y)), T=F.ttm_financials||{}, RT=F.ratios||{};
+  const row=(lab,arr,ttm,fn)=>`<tr><th>${esc(lab)}</th>${idx.map(i=>`<td>${fn(arr?arr[i]:null)}</td>`).join('')}<td>${fn(ttm)}</td></tr>`;
+  const mn=v=>isN(v)?nfmt(v/1e6,0):'—', pc=v=>isN(v)?(v*100).toFixed(1)+'%':'—';
+  const fin=yrs.length?`<table class="fin"><tr><th></th>${yrs.map(y=>`<th>${esc(String(y).slice(0,4))}</th>`).join('')}<th>${esc(L.ttm)}</th></tr>
+      ${row(L.rev,H.revenue,T.revenue,mn)}${row(L.gm,H.gross_margin,RT.prof_gross_m,pc)}${row(L.om,H.operating_margin,RT.prof_op_m,pc)}${row(L.nm,H.net_margin,RT.prof_net_m,pc)}${row(L.roe,H.roe,RT.prof_roe,pc)}</table>`:'';
+  const S=F.scenarios_12m||{}, P=S.p||[];
+  const val=`<table class="fin"><tr><th>${esc(L.val)}</th><th></th></tr>
+      <tr><th>${esc(L.eps)}</th><td>${nfmt(K.eps_ttm)} / ${nfmt(K.eps_fwd)}</td></tr><tr><th>${esc(L.per)}</th><td>${isN(K.pe_ttm)?nfmt(K.pe_ttm,1)+'x':'—'} / ${isN(K.pe_fwd)?nfmt(K.pe_fwd,1)+'x':'—'}</td></tr>
+      <tr><th>${esc(L.eve)}</th><td>${isN(K.ev_ebitda)?nfmt(K.ev_ebitda,1)+'x':'—'}</td></tr><tr><th>${esc(L.fcf)}</th><td>${pc(RT.val_fcf_yield)}</td></tr>
+      <tr><th>${esc(L.nd)}</th><td>${isN(RT.solv_netdebt_ebitda)?nfmt(RT.solv_netdebt_ebitda,2)+'x':'—'}</td></tr></table>`;
+  const scen=isN(S.central)?`<table class="fin"><tr><th>${esc(L.scen)}</th><th>${esc(L.pess)}</th><th>${esc(L.cent)}</th><th>${esc(L.opt)}</th></tr>
+      <tr><th>${esc(cur)}</th><td>${nfmt(S.pessimistic)}</td><td>${nfmt(S.central)}</td><td>${nfmt(S.optimistic)}</td></tr>
+      <tr><th>${esc(L.prob)}</th>${[0,1,2].map(i=>`<td>${isN(P[i])?Math.round(P[i]*100)+'%':'—'}</td>`).join('')}</tr></table>`:'';
+  const sw=J.swot||{}, box=(k,c)=>`<div class="sw"><div class="lab"><span>${esc(L[k])}</span></div><div class="txt">${nlist(sw[c])}</div></div>`;
+  const p2=n.kind==='quick'?'':`<section class="a4">${head}
+    <div class="a4-bar">${esc(L.comment)}</div><div class="a4-cm" data-fit><h4>${esc(J.headline||'')}</h4><p>${esc(J.comment||'')}</p></div>
+    <div class="a4-bar">${esc(L.swot)}</div><div class="a4-swot">${box('S','strengths')}${box('W','weaknesses')}${box('O','opportunities')}${box('T','threats')}</div>
+    <div class="a4-bar">${esc(L.fin)}</div><div class="a4-fin">${fin}<div class="a4-fin2">${val}${scen}</div></div>
+    <div class="a4-disc">${esc(L.disc)}</div>${foot(2)}</section>`;
+  return p1+p2;
 }
-function noteStandalone(n){
+function noteCanvases(root,n){
   const F=n.facts||{};
-  return `<!doctype html><html lang="${n.lang==='fr'?'fr':'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc((F.company||n.sym)+' — '+(n.lang==='fr'?'note de recherche':'research note'))}</title>
-<style>body{font:15.5px/1.65 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#0B1510;max-width:820px;margin:32px auto;padding:0 20px}h2{font-size:30px;margin:4px 0}h3{font-size:19px;margin:22px 0 8px}h4{font-size:16px}
-.lab,.muted,.k{color:#55655D;font-size:12.5px}.note-top{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #0F7A47;padding-bottom:14px}.chip{border:1px solid #0F7A47;color:#0F7A47;border-radius:99px;padding:2px 10px;font-weight:600;font-size:13px}
-.note-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 16px;padding:14px 0;border-bottom:1px solid #D3DDD8}.v{font-weight:600;font-size:16px}table{border-collapse:collapse}td,th{border-bottom:1px solid #D3DDD8;padding:4px 10px;text-align:left}
-footer{margin-top:28px;border-top:1px solid #D3DDD8;padding-top:10px;color:#55655D;font-size:12px}@media print{body{margin:0}}</style></head><body>
-${noteHead(n)}<div class="note-body">${mdToHtml(n.md)}</div>
-<footer>Sacha's Portfolio · ${n.lang==='fr'?'figures du site au':'site figures as of'} ${esc(dshort2(F.data_as_of))} · ${n.lang==='fr'?'texte rédigé par Claude à partir de ces seules données ; information, pas un conseil en investissement personnalisé.':'text written by Claude from these figures only; information, not personalised investment advice.'}</footer></body></html>`;
+  root.querySelectorAll('canvas[data-chart="perf"]').forEach(cv=>{
+    const c=cv.getContext('2d'), W=cv.width, H=cv.height, S=F.series; c.clearRect(0,0,W,H); c.font='22px Inter, Arial, sans-serif';
+    if(!S||!S.stock||S.stock.length<3){ c.fillStyle='#55655D'; c.textAlign='center'; c.fillText('No 12-month price series for this company',W/2,H/2); return }
+    const a=S.stock.map(v=>v/S.stock[0]*100), b0=S.bench.find(v=>isN(v)), b=S.bench.map(v=>isN(v)&&b0?v/b0*100:null);
+    const all=[...a,...b.filter(isN)], lo=Math.floor(Math.min(...all)/10)*10, hi=Math.ceil(Math.max(...all)/10)*10;
+    const m={l:62,r:14,t:14,b:44}, X=i=>m.l+i/(a.length-1)*(W-m.l-m.r), Y=v=>H-m.b-(v-lo)/(hi-lo||1)*(H-m.t-m.b);
+    c.strokeStyle='#D3DDD8'; c.lineWidth=1; c.fillStyle='#55655D'; c.textAlign='right';
+    const step=(hi-lo)>120?40:(hi-lo)>60?20:10;
+    for(let v=lo;v<=hi;v+=step){ c.beginPath(); c.moveTo(m.l,Y(v)); c.lineTo(W-m.r,Y(v)); c.stroke(); c.fillText(String(v),m.l-8,Y(v)+7) }
+    c.textAlign='center'; let lastM=''; S.d.forEach((d,i)=>{ const mo=d.slice(0,7); if(mo!==lastM&&i>0&&((+d.slice(5,7))-1)%3===0&&X(i)>m.l+34&&X(i)<W-m.r-34)
+      c.fillText(new Date(d+'T12:00:00').toLocaleDateString(n.lang==='fr'?'fr-FR':'en-GB',{month:'short',year:'2-digit'}),X(i),H-m.b+30); lastM=mo });
+    const line=(arr,col,w)=>{ c.strokeStyle=col; c.lineWidth=w; c.beginPath(); let on=false; arr.forEach((v,i)=>{ if(!isN(v)) return; on?c.lineTo(X(i),Y(v)):c.moveTo(X(i),Y(v)); on=true }); c.stroke() };
+    if(b.some(isN)) line(b,'#7DBB98',3); line(a,'#0B2A1E',3.5);
+  });
+  root.querySelectorAll('canvas[data-chart="gauge"]').forEach(cv=>{
+    const c=cv.getContext('2d'), W=cv.width, H=cv.height, sc=Math.max(0,Math.min(100,Number(F.score_0_100)||0)); c.clearRect(0,0,W,H);
+    const cx=W/2, cy=H-44, R=Math.min(W/2-40,H-70), cols=['#E5322D','#EF6A4C','#F39B7F','#F5C04A','#F2E15B','#B9E27A','#7FD38A','#3FBF6A','#16A34A','#0F7A47'];
+    for(let i=0;i<10;i++){ const a0=Math.PI+i*Math.PI/10+0.012, a1=Math.PI+(i+1)*Math.PI/10-0.012; c.beginPath(); c.arc(cx,cy,R,a0,a1); c.arc(cx,cy,R*0.62,a1,a0,true); c.closePath(); c.fillStyle=cols[i]; c.fill() }
+    const a=Math.PI+sc/100*Math.PI; c.strokeStyle='#0B1510'; c.lineWidth=5; c.beginPath(); c.moveTo(cx,cy); c.lineTo(cx+Math.cos(a)*R*0.98,cy+Math.sin(a)*R*0.98); c.stroke();
+    c.beginPath(); c.arc(cx,cy,9,0,2*Math.PI); c.fillStyle='#0B1510'; c.fill();
+    c.font='bold 22px Inter, Arial, sans-serif'; c.fillStyle='#0B1510'; c.textAlign='center'; c.fillText(isN(F.score_0_100)?String(Math.round(sc)):'—',cx,cy+38);
+    c.font='20px Inter, Arial, sans-serif'; c.fillStyle='#55655D'; c.fillText('0',cx-R+R*0.19,cy+26); c.fillText('100',cx+R-R*0.19,cy+26);
+  });
 }
+function noteFit(root){   // réduit la police d'un bloc de texte s'il déborde de sa zone (texte plus long que prévu)
+  root.querySelectorAll('[data-fit]').forEach(el=>{ let fs=parseFloat(getComputedStyle(el).fontSize); while(el.scrollHeight>el.clientHeight+1&&fs>8.5){ fs-=0.25; el.style.fontSize=fs+'px' } });
+}
+function noteMd(n){ const J=n.j||{}, L=NL[n.lang==='fr'?'fr':'en'], F=n.facts||{}, li=a=>(a||[]).map(x=>'- '+x).join('\n');
+  return `# ${F.company||n.sym} (${n.sym}) — ${(NOTE_RT[n.lang==='fr'?'fr':'en'][F.rating])||F.rating||''}\n\n## ${L.biz}\n${J.business||''}\n\n## ${L.case}\n${li(J.investment_case)}\n\n## ${L.cat}\n${li(J.catalysts)}\n\n## ${L.risk}\n${li(J.risks)}\n\n## ${L.comment}\n**${J.headline||''}**\n\n${J.comment||''}\n\n## ${L.swot}\n### ${L.S}\n${li((J.swot||{}).strengths)}\n### ${L.W}\n${li((J.swot||{}).weaknesses)}\n### ${L.O}\n${li((J.swot||{}).opportunities)}\n### ${L.T}\n${li((J.swot||{}).threats)}\n\n_${L.disc}_\n` }
+function noteScale(){ const w=$('#rpPages'); if(!w) return; const s=Math.min(1,(w.clientWidth||794)/794); w.style.setProperty('--s',s); w.style.height=(w.querySelectorAll('.a4').length*(1123+16)*s)+'px' }
 function rpShow(n){
   RP.cur=n; const v=$('#rpView'); if(!v) return;
   if(!n){ v.innerHTML='<div class="empty">Pick a company and generate a note, or open a saved one.</div>'; return }
-  v.innerHTML=`<article class="card note-doc">${noteHead(n)}<div class="note-body" id="rpBody">${n.md?mdToHtml(n.md):''}</div>
-    <div class="note-src">${n.lang==='fr'?'Chiffres : données du site':'Figures: site data'} (${esc(dshort2((n.facts||{}).data_as_of))}). ${n.lang==='fr'?'Texte rédigé par Claude à partir de ces seules données.':'Text written by Claude from these figures only.'} Information, not personalised advice.</div>
-    <div class="note-acts" id="rpActs">${n.id?`<button class="btn" data-rp="html">Download (.html, printable)</button><button class="btn" data-rp="md">Download (.md)</button><button class="btn" data-rp="del">Delete</button>`:''}</div></article>`;
+  const acts=n.id?`<div class="note-acts" style="margin:0 0 12px;border:0;padding:0">${n.j?'<button class="btn primary" data-rp="pdf">Download PDF</button>':''}<button class="btn" data-rp="md">Download (.md)</button><button class="btn" data-rp="del">Delete</button></div>`:'';
+  if(n.j){ v.innerHTML=acts+`<div class="a4-wrap" id="rpPages"><div class="a4-scale">${noteA4(n)}</div></div>`; const P=$('#rpPages'); noteCanvases(P,n); noteFit(P); noteScale() }
+  else v.innerHTML=`<article class="card note-doc"><div class="note-body" id="rpBody">${n.md?mdToHtml(n.md):''}</div>${acts}</article>`;
   $$('.rp-lib button').forEach(b=>b.classList.toggle('on',b.dataset.id===n.id));
 }
 function rpLibDraw(){
@@ -1516,44 +1668,60 @@ function rpLibDraw(){
   L.innerHTML=RP.lib.length?RP.lib.map(n=>`<button data-id="${esc(n.id)}" class="${RP.cur&&RP.cur.id===n.id?'on':''}"><span><b>${esc((n.facts&&n.facts.company)||n.sym)}</b><br><span class="muted">${esc(n.kind==='quick'?'Quick update':'Full note')} · ${esc(dshort2(n.created))} · ${esc((n.lang||'').toUpperCase())}</span></span>${chip(n.facts&&n.facts.rating)}</button>`).join('')
     :'<div class="muted" style="font-size:13px">No saved note yet. Each note you generate is saved here.</div>';
 }
+function loadScript(src){ return new Promise((ok,ko)=>{ if(document.querySelector(`script[src="${src}"]`)) return ok(); const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>ko(new Error('script')); document.head.appendChild(s) }) }
+async function notePdf(n){
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  const host=document.createElement('div'); host.className='a4-print'; host.innerHTML=noteA4(n); document.body.appendChild(host);
+  try{ if(document.fonts&&document.fonts.ready) await document.fonts.ready; noteCanvases(host,n); noteFit(host);
+    const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
+    const pages=[...host.querySelectorAll('.a4')];
+    for(let i=0;i<pages.length;i++){ const cv=await window.html2canvas(pages[i],{scale:2,backgroundColor:'#FFFFFF',logging:false});
+      if(i) pdf.addPage(); pdf.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',0,0,210,297) }
+    return pdf.output('blob');
+  } finally { host.remove() }
+}
 async function rpGenerate(){
   const sym=RP.sym; if(!sym) return; const lang=$('#rpLang').value, kind=$('#rpKind').value; const go=$('#rpGo'), stop=$('#rpStop'), msg=$('#rpMsg');
   const sample=await useCap('sample'); if(!sample){ msg.textContent='Writing a note needs the site opened in Claude.'; return }
   go.disabled=true; msg.textContent='';
   const F=await noteFacts(sym); if(!F){ msg.textContent='No data for '+sym+'.'; go.disabled=false; return }
-  const n={sym,lang,kind,created:todayISO(),facts:F,md:''}; rpShow(n);
-  $('#rpBody').innerHTML='<div class="think"><i></i>Claude is reading the figures and writing the note… (about a minute)</div>';
-  const FR=lang==='fr';
-  const sections=kind==='quick'
-    ?(FR?'## Point rapide (3-4 phrases : la situation et le rating)\n## Ce qui a changé ou compte maintenant (3 puces)\n## À surveiller (2-3 puces)':'## Quick take (3-4 sentences: the situation and the rating)\n## What matters now (3 bullets)\n## What to watch (2-3 bullets)')
-    :(FR?'## Synthèse (le rating, la valeur cible centrale, en 4-5 phrases)\n## Thèse d\'investissement (3-5 puces)\n## Activité et résultats récents\n## Valorisation (multiples, valeur centrale, scénarios)\n## Ce que disent les marchés et les analystes\n## Risques principaux (3-5 puces)\n## Catalyseurs et dates à surveiller\n## Conclusion (ce qui ferait changer d\'avis)'
-        :'## Summary (the rating and the central fair value, in 4-5 sentences)\n## Investment thesis (3-5 bullets)\n## Business and recent results\n## Valuation (multiples, central fair value, scenarios)\n## What the market and analysts say\n## Key risks (3-5 bullets)\n## Catalysts and dates to watch\n## Conclusion (what would change our view)');
-  const prompt=(FR?`Tu es analyste actions dans un bureau de recherche. Rédige en français une note de recherche de type broker sur ${F.company} (${sym}), destinée à un investisseur particulier.`
-                  :`You are an equity research analyst. Write, in English, a broker-style research note on ${F.company} (${sym}) for a private investor.`)
-    +`\n\nRULES:\n- Use ONLY the figures in the DATA block below. Never invent a number, date, event, product, quote or news item. If a figure is missing, say it is not available.\n- The rating is the site's model rating (${F.rating}, score ${isN(F.score_0_100)?Math.round(F.score_0_100):'n/a'}/100): explain it, do not change it. The central fair value is fair_value.central (12-month horizon).\n- Ratios are decimals in the data (0.153 = 15.3%); write them as percentages with one decimal. Prices are in ${F.currency||'the listed currency'}; market cap is in US dollars.\n- Name the data date (${F.data_as_of||'n/a'}) once. Tone: factual, balanced, plain words; short paragraphs and bullets.\n- Output Markdown only, starting directly with the first heading, with exactly these sections:\n${sections}\n- Length: ${kind==='quick'?'150 to 250 words':'600 to 900 words'}. No title line, no disclaimer (the page adds them).\n\nDATA (JSON):\n`+JSON.stringify(F);
+  const v=$('#rpView'); v.innerHTML='<div class="card"><div class="think"><i></i><span id="rpProg">Claude is reading the figures and writing the note… (about a minute)</span></div></div>';
+  const FR=lang==='fr', Q=kind==='quick';
+  const shape=`{"business": string, "investment_case": [string], "catalysts": [string], "risks": [string], "headline": string, "comment": string, "swot": {"strengths": [string], "weaknesses": [string], "opportunities": [string], "threats": [string]}}`;
+  const prompt=(FR?`Tu es analyste actions dans un bureau de recherche. Rédige en français le texte d'une note de recherche sur ${F.company} (${sym}) pour un investisseur particulier.`
+                  :`You are an equity research analyst. Write, in English, the text of a research note on ${F.company} (${sym}) for a private investor.`)
+    +`\n\nReply with ONLY one JSON object of this shape:\n${shape}\n\nLENGTHS (strict, the note must fit a printed A4 layout):\n- business: what the company does, ${Q?'40 to 55':'55 to 75'} words, based only on DATA.business.\n- investment_case: ${Q?2:3} bullets of 20 to 35 words, each tied to figures in DATA.\n- catalysts: ${Q?2:3} bullets of 15 to 28 words (dates from DATA only, e.g. next_earnings).\n- risks: ${Q?3:5} short bullets of 4 to 12 words.\n- headline: one line of 8 to 14 words summing up the current situation.\n- comment: ${Q?'90 to 130':'190 to 240'} words, one paragraph: recent performance, results and margins, valuation versus fair value, what the model's rating means, what would change the view.\n- swot: ${Q?'empty arrays':'3 bullets of 6 to 16 words in each list'}.\n\nRULES:\n- Use ONLY facts and figures in DATA. Never invent a number, date, event, product, person or news item. If something is not in DATA, leave it out.\n- The rating is the site model's rating (${F.rating}, score ${isN(F.score_0_100)?Math.round(F.score_0_100):'n/a'}/100): explain it, never change it. fair_value.central is the 12-month central value.\n- Ratios in DATA are decimals (0.153 = 15.3%): write percentages with one decimal. Prices are in ${F.currency||'the listed currency'}; market_cap_usd is in US dollars.\n- Plain, factual, balanced wording; no headings or Markdown inside strings; no disclaimer (the layout adds it).\n\nDATA (JSON):\n`+JSON.stringify({...F,series:undefined});
   RP.ctl=new AbortController(); stop.hidden=false;
   try{
-    const res=await sample(prompt,{modelTier:kind==='quick'?'default':'complex',signal:RP.ctl.signal,cache:false,onText:({text})=>{n.md=text; $('#rpBody').innerHTML=mdToHtml(text)}});
-    n.md=res.text; $('#rpBody').innerHTML=mdToHtml(res.text); if(res.truncated) msg.textContent='The note was cut short.';
+    const J=await sample.json(prompt,{modelTier:Q?'default':'complex',signal:RP.ctl.signal,cache:false,onText:({text})=>{const p=$('#rpProg'); if(p) p.textContent=`Claude is writing the note… ${text.length.toLocaleString('en-US')} characters`}});
+    const arr=x=>Array.isArray(x)?x.map(String).filter(Boolean).slice(0,6):[];
+    const j={business:String(J&&J.business||''),investment_case:arr(J&&J.investment_case),catalysts:arr(J&&J.catalysts),risks:arr(J&&J.risks),headline:String(J&&J.headline||''),comment:String(J&&J.comment||''),
+      swot:{strengths:arr(J&&J.swot&&J.swot.strengths),weaknesses:arr(J&&J.swot&&J.swot.weaknesses),opportunities:arr(J&&J.swot&&J.swot.opportunities),threats:arr(J&&J.swot&&J.swot.threats)}};
+    if(!j.business&&!j.comment) throw {code:'empty_completion'};
+    const n={sym,lang,kind,created:todayISO(),ts:Date.now(),facts:F,j};
     const db=await useCap('db');
-    if(db){ try{ const ref=await db.collection('reports').add(JSON.parse(JSON.stringify({sym,lang,kind,created:n.created,ts:Date.now(),facts:F,md:n.md}))); n.id=ref.id; msg.textContent='Saved in your notes.' }catch(e){ msg.textContent=e&&e.code==='quota_exceeded'?'Not saved: the notes store is full, delete old notes.':'Not saved (your account may not have write access).' } }
+    if(db){ try{ const ref=await db.collection('reports').add(JSON.parse(JSON.stringify(n))); n.id=ref.id; msg.textContent='Saved in your notes.' }catch(e){ msg.textContent=e&&e.code==='quota_exceeded'?'Not saved: the notes store is full, delete old notes.':'Not saved (your account may not have write access).'; n.id='local' } }
+    else n.id='local';
     rpShow(n);
   }catch(e){
-    const c=e&&e.code; if(c==='cancelled'){ msg.textContent='Stopped.'; if(e.text){n.md=e.text; $('#rpBody').innerHTML=mdToHtml(e.text)} }
-    else if(c==='not_granted'||c==='sampling_disabled'||c==='not_declared'){ msg.textContent='Claude is not allowed to write notes from this page in this view.'; rpShow(null) }
-    else if(c==='rate_limited'){ msg.textContent='Too many requests or usage limit reached: try again later.'; if(e.text) $('#rpBody').innerHTML=mdToHtml(e.text) }
-    else if(c==='refused'){ msg.textContent='Claude declined this request.'; rpShow(null) }
-    else { msg.textContent='The note could not be finished (connection or service problem). Try again.'; if(e&&e.text) $('#rpBody').innerHTML=mdToHtml(e.text) }
+    const c=e&&e.code; rpShow(null);
+    if(c==='cancelled') msg.textContent='Stopped.';
+    else if(c==='not_granted'||c==='sampling_disabled'||c==='not_declared') msg.textContent='Claude is not allowed to write notes from this page in this view.';
+    else if(c==='rate_limited') msg.textContent='Too many requests or usage limit reached: try again later.';
+    else if(c==='refused') msg.textContent='Claude declined this request.';
+    else if(c==='invalid_json') msg.textContent='The answer could not be read as a note: try again.';
+    else msg.textContent='The note could not be finished (connection or service problem). Try again.';
   }finally{ go.disabled=false; stop.hidden=true; RP.ctl=null }
 }
 async function renderReports(){
   const box=$('#rpt-body');
   if(!box.dataset.init){ box.dataset.init=1;
-    box.innerHTML=`<div class="pg-head"><div><h2>Reports</h2><p>Broker-style notes on any rated company: the figures come from the site's data, the text is written by Claude from those figures only, and every note is saved here.</p></div></div>
+    box.innerHTML=`<div class="pg-head"><div><h2>Reports</h2><p>Research notes on any rated company, laid out as a two-page A4 PDF: the figures come from the site's data, the text is written by Claude from those figures only, and every note is saved here.</p></div></div>
      <div class="rp-grid"><div class="grid" style="gap:16px"><div class="card rp-form">
         <label>Company<div class="ac"><input class="field" id="rpq" placeholder="Name or ticker — e.g. Matson, NVDA" autocomplete="off"><div class="sugg" id="rpqs" hidden></div></div></label>
         <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><label>Language<select class="field" id="rpLang"><option value="fr">Français</option><option value="en">English</option></select></label>
-        <label>Type<select class="field" id="rpKind"><option value="full">Full note</option><option value="quick">Quick update</option></select></label></div>
+        <label>Type<select class="field" id="rpKind"><option value="full">Full note (2 pages)</option><option value="quick">Quick update (1 page)</option></select></label></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary big" id="rpGo" disabled>Generate the note</button><button class="btn big" id="rpStop" hidden>Stop</button></div>
         <div class="note" id="rpMsg"></div></div>
       <div class="card"><div class="lab" style="margin-bottom:8px">Saved notes</div><div class="rp-lib" id="rpLib"><div class="muted" style="font-size:13px">Loading…</div></div></div></div>
@@ -1563,13 +1731,17 @@ async function renderReports(){
     $('#rpq').addEventListener('input',()=>{RP.sym=null; go.disabled=true});
     go.addEventListener('click',rpGenerate); $('#rpStop').addEventListener('click',()=>RP.ctl&&RP.ctl.abort());
     $('#rpLib').addEventListener('click',e=>{const b=e.target.closest('[data-id]'); if(b) rpShow(RP.lib.find(n=>n.id===b.dataset.id))});
+    new ResizeObserver(noteScale).observe($('#rpView'));
     $('#rpView').addEventListener('click',async e=>{const b=e.target.closest('[data-rp]'); if(!b||!RP.cur) return; const n=RP.cur, msg=$('#rpMsg');
       if(b.dataset.rp==='del'){ if(b.dataset.sure!=='1'){b.dataset.sure='1'; b.textContent='Confirm delete'; setTimeout(()=>{b.dataset.sure=''; b.textContent='Delete'},4000); return}
-        const db=await useCap('db'); if(db&&n.id) db.collection('reports').doc(n.id).delete().then(()=>{rpShow(null); msg.textContent='Note deleted.'}).catch(()=>{msg.textContent='Could not delete the note.'}); return }
+        const db=await useCap('db'); if(db&&n.id&&n.id!=='local') db.collection('reports').doc(n.id).delete().then(()=>{rpShow(null); msg.textContent='Note deleted.'}).catch(()=>{msg.textContent='Could not delete the note.'}); else rpShow(null); return }
       const dl=await useCap('downloads'); if(!dl){ msg.textContent='Downloads are not available in this view.'; return }
       const base=`Note ${n.sym} ${n.created}`;
-      try{ await dl.save(b.dataset.rp==='md'?{filename:base+'.md',data:`# ${(n.facts&&n.facts.company)||n.sym} (${n.sym})\n\n${n.md}\n`}:{filename:base+'.html',data:noteStandalone(n)}); msg.textContent=b.dataset.rp==='html'?'Saved. Open the file and print it to get a PDF.':'Saved.' }
-      catch(err){ msg.textContent=err&&err.code==='declined'?'Download cancelled.':'The file could not be saved here.' }});
+      try{
+        if(b.dataset.rp==='pdf'){ b.disabled=true; const t=b.textContent; b.textContent='Preparing the PDF…'; let blob; try{ blob=await notePdf(n) } finally { b.disabled=false; b.textContent=t }
+          await dl.save({filename:base+'.pdf',data:blob}); msg.textContent='PDF saved.' }
+        else { await dl.save({filename:base+'.md',data:n.j?noteMd(n):`# ${(n.facts&&n.facts.company)||n.sym} (${n.sym})\n\n${n.md||''}\n`}); msg.textContent='Saved.' }
+      }catch(err){ msg.textContent=err&&err.code==='declined'?'Download cancelled.':err&&err.message==='script'?'The PDF tools could not be loaded: check the connection and try again.':'The file could not be saved here.' }});
     rpShow(null);
     useCap('db').then(db=>{
       if(!db){ $('#rpLib').innerHTML='<div class="muted" style="font-size:13px">Saved notes live in your Claude account: open the site in Claude to see them.</div>'; return }
