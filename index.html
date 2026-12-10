@@ -460,6 +460,132 @@ footer{border-top:1px solid var(--line);padding-block:26px;color:var(--muted);fo
 .kc .v{font:600 25px/1.15 var(--f-display);letter-spacing:-.02em;margin:8px 0 6px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .kc .v small{font-size:14px;color:var(--muted);font-weight:500}
 .kc .s{font-size:12.5px;color:var(--muted)}
+/* ---------- Macro & rates, Agenda (10/12/2026) ---------- */
+@media (min-width:760px) and (max-height:900px){
+  .tabs{gap:9px!important}
+  .tabs button .ic{width:38px;height:38px}
+  .tabs button svg{width:17px;height:17px}
+  .tabs button:not(:last-of-type)::after{left:18.5px;top:39px;height:9px}
+  .tabs button:not(:last-of-type)::before{left:16.5px;top:41px}
+}
+.mx-sum{font-size:16px;line-height:1.55;max-width:92ch;margin:0 0 14px}
+.mx-tiles{display:flex;flex-wrap:wrap;gap:12px 30px;align-items:flex-end}
+.mx-tile .v{font-family:var(--f-display);font-size:30px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap}
+.mx-tile .v small{font-size:14px;color:var(--muted);font-weight:500;margin-left:6px}
+.mx-tile .l{font-size:12.5px;color:var(--muted)}
+.mx-tile.sm .v{font-size:22px}
+.mx-sep{width:1px;align-self:stretch;background:var(--line)}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:12px}
+.card-h h3{font-size:18px}
+.card-h>span.note{white-space:nowrap}
+@media (max-width:700px){.card-h>span.note{white-space:normal}}
+.mx-sec{margin-top:16px}
+.fedgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,250px);gap:18px;align-items:start}
+@media (max-width:900px){.fedgrid{grid-template-columns:minmax(0,1fr)}}
+.fed-box{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--surface-2)}
+.fed-box .v{font-family:var(--f-display);font-size:22px;font-weight:650;font-variant-numeric:tabular-nums}
+.svgc{display:block;width:100%;overflow:visible}
+.svgc text{fill:var(--muted);font-size:11px;font-family:var(--f-body)}
+.svgc text.lbl{fill:var(--ink);font-weight:600;font-size:11.5px;font-variant-numeric:tabular-nums}
+.tbl-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.mx{width:100%;border-collapse:collapse;font-size:13px}
+table.mx th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.mx td{padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+table.mx td.n,table.mx th.n{text-align:right;font-variant-numeric:tabular-nums}
+table.mx td.wrap{white-space:normal;min-width:180px}
+table.mx tr.hl td{background:var(--accent-soft)}
+table.mx tr[data-k]{cursor:pointer}
+table.mx tr[data-k]:hover td{background:var(--surface-2)}
+.u{color:var(--muted);font-size:.86em;margin-left:2px;font-weight:400}
+.rng{position:relative;width:72px;height:6px;border-radius:3px;background:var(--surface-3);display:inline-block;vertical-align:middle}
+.rng i{position:absolute;top:-2px;width:3px;height:10px;margin-left:-1.5px;border-radius:2px;background:var(--accent)}
+.spk{display:block}
+.mx-cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.mxc .v{font-family:var(--f-display);font-size:24px;font-weight:650;font-variant-numeric:tabular-nums;margin-top:2px}
+.mxc .s{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.syn{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.syn>div{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.syn .sh{padding:12px 16px;border-bottom:1px solid var(--line)}
+.syn .sh b{font-size:15px;font-family:var(--f-display)}
+.syn .sh div{font-size:12.5px;color:var(--muted)}
+.syn .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.syn .row:last-child{border-bottom:0}
+.syn .row .k{font-size:12.5px;color:var(--muted)}
+.syn .row .v{font-variant-numeric:tabular-nums;font-weight:600;font-size:14.5px}
+.syn .row .v small{font-weight:400;color:var(--muted);font-size:12px}
+details.grp{border-top:1px solid var(--line)}
+details.grp:first-of-type{border-top:0}
+details.grp>summary{list-style:none;cursor:pointer;padding:13px 4px;display:flex;align-items:baseline;gap:10px;font-weight:650;flex-wrap:wrap}
+details.grp>summary::-webkit-details-marker{display:none}
+details.grp>summary::before{content:"+";color:var(--accent);font-weight:700;width:14px;flex:none}
+details.grp[open]>summary::before{content:"–"}
+details.grp>summary .note{font-weight:400}
+.grp-tools{display:flex;justify-content:flex-end;gap:8px;margin-bottom:6px}
+.grp-tools .btn{padding:4px 10px;font-size:12.5px}
+.heat{display:grid;gap:1px;font-size:10.5px}
+.heat .hl{color:var(--muted);padding-right:6px;text-align:right;line-height:9px;white-space:nowrap}
+.heat i{display:block;height:9px;border-radius:1px}
+.heat .hx{color:var(--muted);text-align:center;padding-top:4px}
+.hleg{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.hleg .gr{width:120px;height:8px;border-radius:4px}
+.curvegrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:1100px){.curvegrid{grid-template-columns:minmax(0,1fr)}}
+.lgd{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:6px}
+.lgd i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.corr td.c{text-align:center;font-variant-numeric:tabular-nums;min-width:58px}
+.mx-foot{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.6}
+.mx-foot b{color:var(--ink);font-weight:600}
+.okchk{color:var(--pos)} .kochk{color:var(--warn)}
+/* Agenda */
+.ag-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-block:2px 14px}
+.days{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;align-items:end}
+.day{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:118px;border-radius:8px;padding:4px 0 6px;border:1px solid transparent;background:none;color:inherit;min-width:0}
+.day .st{display:flex;flex-direction:column-reverse;width:min(40px,78%)}
+.day .st i{display:block;width:100%}
+.day .st i.h{background:var(--accent)} .day .st i.m{background:var(--accent);opacity:.38}
+.day .st i:last-child{border-radius:4px 4px 0 0}
+.day .c{font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+.day .d{font-size:11px;line-height:1.25;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;max-width:100%}
+.day.we{opacity:.55}
+.day.on{border-color:var(--accent);background:var(--accent-soft)}
+.day:hover{border-color:var(--line)}
+@media (max-width:600px){.day .d{font-size:9.5px}}
+.agh{display:flex;align-items:baseline;gap:10px;padding:18px 6px 8px;color:var(--accent);font-weight:650;font-size:15px;font-family:var(--f-display)}
+.agh .note{font-family:var(--f-body);font-weight:400}
+.agr{display:grid;grid-template-columns:132px minmax(0,1fr) minmax(0,300px) 104px;gap:6px 14px;padding:12px 6px;border-top:1px solid var(--line);align-items:start}
+@media (max-width:1100px){.agr{grid-template-columns:118px minmax(0,1fr)}.agr .fig,.agr .src{grid-column:2}}
+.agr .when b{display:block;font-variant-numeric:tabular-nums;font-weight:600}
+.agr .when small{display:block;color:var(--muted);font-size:11.5px}
+.agr .what{font-weight:600;min-width:0}
+.agr .what .sub{display:block;font-weight:400;color:var(--muted);font-size:12.5px;margin-top:2px}
+.agr .fig{font-size:12.5px;line-height:1.7;min-width:0}
+.agr .fig div{white-space:normal}
+.agr .fig b{font-variant-numeric:tabular-nums}
+.agr .fig .act{color:var(--ink);font-weight:700}
+.agr .src{font-size:12px;color:var(--muted)}
+.agr.past{opacity:.78}
+.zc{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;border:1px solid var(--line);border-radius:5px;padding:0 5px;margin-right:7px;color:var(--muted);vertical-align:1px}
+.imp{display:inline-flex;gap:2px;margin-left:7px;vertical-align:1px}
+.imp i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.imp.h i{background:var(--neg)} .imp.m i:nth-child(-n+2){background:var(--warn)} .imp.l i:first-child{background:var(--muted)}
+.badge{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:7px;color:var(--muted);font-weight:500;white-space:nowrap}
+.badge.done{border-color:var(--pos);color:var(--pos)}
+.badge.mem{border-color:var(--accent);color:var(--accent)}
+.top5 .agr{grid-template-columns:28px 132px minmax(0,1fr) minmax(0,260px)}
+.top5 .agr .rk{font-family:var(--f-display);font-size:20px;font-weight:650;color:var(--accent)}
+@media (max-width:1100px){.top5 .agr{grid-template-columns:24px 110px minmax(0,1fr)}.top5 .agr .fig{grid-column:3}}
+.pubgrid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1100px){.pubgrid{grid-template-columns:minmax(0,1fr)}}
+.pnx{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:4px 12px;padding:11px 12px;border-top:1px solid var(--line);align-items:center;cursor:pointer;border-left:3px solid transparent}
+.pnx:hover{background:var(--surface-2)}
+.pnx.on{border-left-color:var(--accent);background:var(--accent-soft)}
+.pnx .x{font-family:var(--f-display);font-size:19px;font-weight:650;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.pnx .x small{display:block;font-size:11px;color:var(--muted);font-weight:500;font-family:var(--f-body)}
+.stat4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stat4>div{padding:12px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}
+.stat4 .v{font-family:var(--f-display);font-size:24px;font-weight:650;font-variant-numeric:tabular-nums}
+.stat4 .s{font-size:12px;color:var(--muted)}
+.warnbox{border:1px solid var(--warn);background:var(--warn-soft);border-radius:10px;padding:10px 14px;font-size:12.5px;margin-top:12px}
 </style>
 
 <header class="topbar"><div class="tb-in">
@@ -474,6 +600,8 @@ footer{border-top:1px solid var(--line);padding-block:26px;color:var(--muted);fo
   <div class="wrap tabs" id="tabs">
     <button data-t="news" class="on"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M7 9h7M7 12.5h7M7 16h4"/></svg></span><span class="tx">News</span></button>
     <button data-t="mkts"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 11h9.5M13 3.5v17M13 14.5h7.5"/></svg></span><span class="tx">Markets</span></button>
+    <button data-t="macro"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 18.5c3-1 4.5-6 8.5-7.5s6-5.5 8.5-6.5"/><path d="M3.5 20.5h17"/><circle cx="12" cy="11" r="1.4"/></svg></span><span class="tx">Macro &amp; rates</span></button>
+    <button data-t="agenda"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M7.5 13h2M11 13h2M14.5 13h2M7.5 16.5h2M11 16.5h2"/></svg></span><span class="tx">Agenda</span></button>
     <button data-t="fund"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg></span><span class="tx">Fundamentals</span></button>
     <button data-t="univ"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.6 5.4 3.6 8.5s-1 6.1-3.6 8.5c-2.6-2.4-3.6-5.4-3.6-8.5s1-6.1 3.6-8.5z"/></svg></span><span class="tx">Universe</span></button>
     <button data-t="reco"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span><span class="tx">Recommendations</span></button>
@@ -493,6 +621,14 @@ footer{border-top:1px solid var(--line);padding-block:26px;color:var(--muted);fo
   </section>
   <!-- MARKETS -->
   <section class="panel" id="p-mkts" hidden><div id="mk-body"></div></section>
+  <!-- MACRO & RATES -->
+  <section class="panel" id="p-macro" hidden><div id="mx-body"></div></section>
+  <!-- AGENDA -->
+  <section class="panel" id="p-agenda" hidden>
+    <div class="subtabs" data-group="agenda"><button data-s="cat" class="on">Catalysts</button><button data-s="pub">Releases</button></div>
+    <div id="agenda-cat"></div>
+    <div id="agenda-pub" hidden></div>
+  </section>
   <!-- FUNDAMENTALS -->
   <section class="panel" id="p-fund" hidden>
     <div class="subtabs" data-group="fund"><button data-s="analysis" class="on">Company analysis</button><button data-s="data">All fundamentals data</button></div>
@@ -601,7 +737,7 @@ const BLOCKW={momentum:50,value:25,dilution:15,cash:10};
 const FAMN={growth:'Growth',profitability:'Profitability',valuation:'Valuation',cash:'Cash quality',solvency:'Solvency',efficiency:'Efficiency',shareholder:'Shareholder yield',liquidity:'Liquidity'};
 
 /* ================= ROUTING ================= */
-const TABS=['news','mkts','fund','univ','reco','watch','rpt','port'];
+const TABS=['news','mkts','macro','agenda','fund','univ','reco','watch','rpt','port'];
 const rendered={};
 function show(tab,sub){
   if(!TABS.includes(tab)) tab='news';
@@ -2058,7 +2194,324 @@ async function footer(){
     <div class="meth" id="method"><h3>How the rating is calculated</h3><div class="meth-grid">${steps.map(([t,h])=>`<div><div class="lab">${esc(t)}</div><p>${h}</p></div>`).join('')}</div></div>`;
 }
 
-const RENDER={news:renderNews,mkts:renderMarkets,fund:renderFund,univ:renderUniv,reco:renderReco,watch:renderWatch,rpt:renderReports,port:renderPort};
+/* ================= MACRO & RATES (10/12/2026) : données officielles (FRED, Bundesbank) et contrats Fed funds — pipeline/macro_dash.py ================= */
+const NY='America/New_York';
+const tzLoc=Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Paris';
+const dOnly=s=>new Date(String(s).slice(0,10)+'T12:00:00Z');
+const dFmt=(s,o)=>dOnly(s).toLocaleDateString('en-GB',Object.assign({timeZone:'UTC'},o));
+const dmy=s=>dFmt(s,{day:'numeric',month:'short',year:'numeric'});
+const dm=s=>dFmt(s,{day:'numeric',month:'short'});
+const sgn=(v,d=0)=>isN(v)?(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d):'—';
+const bp=(v,d=0)=>isN(v)?`${sgn(v,d)}<span class="u">bp</span>`:'—';
+const MXT={};   // tableaux exportables (CSV / copier) : id -> {name, h, rows}
+function spk(a,w=110,h=26,col='var(--accent)'){
+  const v=(a||[]).filter(isN); if(v.length<2) return '';
+  const lo=Math.min(...v), hi=Math.max(...v), r=hi-lo||1, X=i=>(i/(v.length-1)*(w-4)+2).toFixed(1), Y=x=>(h-2-(x-lo)/r*(h-4)).toFixed(1);
+  return `<svg class="spk" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline fill="none" style="stroke:${col}" stroke-width="1.4" stroke-linejoin="round" points="${v.map((x,i)=>X(i)+','+Y(x)).join(' ')}"/><circle cx="${X(v.length-1)}" cy="${Y(v[v.length-1])}" r="2.2" style="fill:${col}"/></svg>`;
+}
+const rngBar=(v,lo,hi)=>isN(v)&&isN(lo)&&isN(hi)&&hi>lo?`<span class="rng" title="12-month range ${lo} to ${hi}"><i style="left:${Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100)).toFixed(0)}%"></i></span>`:'';
+function niceTicks(lo,hi,n=5){ const span=hi-lo||1, step0=span/n, mag=10**Math.floor(Math.log10(step0)), step=[1,2,2.5,5,10].map(m=>m*mag).find(s=>s>=step0)||mag*10;
+  const t=[]; for(let x=Math.ceil(lo/step)*step;x<=hi+1e-9;x+=step) t.push(+x.toFixed(6)); return t }
+function regTable(id,name,h,rows){ MXT[id]={name,h,rows}; return `<div class="grp-tools"><button class="btn" data-csv="${id}">CSV</button><button class="btn" data-copy="${id}">Copy</button></div>` }
+async function mxExport(e){
+  const b=e.target.closest('[data-csv],[data-copy]'); if(!b) return; const T=MXT[b.dataset.csv||b.dataset.copy]; if(!T) return;
+  const q=v=>{const s=String(v??''); return /[",;\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  if(b.dataset.csv){ const dl=await useCap('downloads'); const csv=[T.h,...T.rows].map(r=>r.map(q).join(',')).join('\n');
+    if(!dl){ b.textContent='Not available here'; setTimeout(()=>b.textContent='CSV',1800); return }
+    try{ await dl.save({filename:T.name+'.csv',data:csv}) }catch(err){} return }
+  const tsv=[T.h,...T.rows].map(r=>r.join('\t')).join('\n'); let ok=false;
+  try{ await navigator.clipboard.writeText(tsv); ok=true }catch(err){
+    try{ const ta=document.createElement('textarea'); ta.value=tsv; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); ok=document.execCommand('copy'); ta.remove() }catch(e2){} }
+  b.textContent=ok?'Copied':'Copy failed'; setTimeout(()=>b.textContent='Copy',1600);
+}
+const outTxt=b=>b===0?'hold':b>0?`hike of ${b} bp`:`cut of ${-b} bp`;
+const outShort=b=>b===0?'hold':(b>0?'+':'−')+Math.abs(b)+' bp';
+
+function fedChart(el,F){
+  const W=Math.max(300,el.clientWidth), H=Math.round(Math.min(300,Math.max(210,W*.42))), m={l:44,r:10,t:22,b:30};
+  const M=F.meetings, vals=M.map(x=>x.after).concat([F.r0]); let lo=Math.min(...vals), hi=Math.max(...vals); const pad=(hi-lo)*.15||.1; lo-=pad; hi+=pad;
+  const iw=W-m.l-m.r, ih=H-m.t-m.b, bw=Math.min(54,iw/M.length*.66), X=i=>m.l+(i+.5)*iw/M.length, Y=v=>m.t+ih-(v-lo)/(hi-lo)*ih;
+  const tk=niceTicks(lo,hi,4);
+  let s=`<svg class="svgc" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Implied fed funds rate after each FOMC decision">`;
+  tk.forEach(t=>{ s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" style="stroke:var(--line)"/><text x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${t.toFixed(2)}</text>` });
+  M.forEach((x,i)=>{ const y=Y(x.after), y0=m.t+ih; const best=x.outcomes[0];
+    s+=`<rect x="${X(i)-bw/2}" y="${y}" width="${bw}" height="${Math.max(1,y0-y)}" rx="3" style="fill:var(--accent);opacity:${i===0?.95:.6}"><title>${dmy(x.date)}: ${x.after.toFixed(2)}% implied after the decision (${outShort(best[0])} ${Math.round(best[1]*100)}%)</title></rect>`;
+    s+=`<text class="lbl" x="${X(i)}" y="${y-6}" text-anchor="middle">${x.after.toFixed(2)}</text>`;
+    s+=`<text x="${X(i)}" y="${H-10}" text-anchor="middle">${dFmt(x.date,{month:'short',year:'2-digit'})}${x.sep?'*':''}</text>` });
+  const yr=Y(F.r0); s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${yr}" y2="${yr}" stroke-dasharray="4 4" style="stroke:var(--ink);opacity:.55"/>`;
+  s+=`<text x="${m.l}" y="12">rate, %</text><line x1="${W-m.r-196}" x2="${W-m.r-176}" y1="8" y2="8" stroke-dasharray="4 3" style="stroke:var(--ink);opacity:.55"/><text x="${W-m.r}" y="12" text-anchor="end">effective rate now ≈ ${F.r0.toFixed(2)}%</text></svg>`; el.innerHTML=s;
+}
+const CUR_COL={now:'var(--accent)',w1:'#60A5FA',m1:'#A78BFA',y1:'#F59E0B'};
+function curveChart(el,C){
+  const W=Math.max(300,el.clientWidth), H=Math.round(Math.min(300,Math.max(220,W*.5))), m={l:40,r:10,t:14,b:28};
+  const ser=['y1','m1','w1','now'].filter(k=>C[k]); const all=ser.flatMap(k=>C[k].v); let lo=Math.min(...all), hi=Math.max(...all); const pad=(hi-lo)*.1||.1; lo-=pad; hi+=pad;
+  const n=C.mats.length, iw=W-m.l-m.r, ih=H-m.t-m.b, X=i=>m.l+i*iw/(n-1), Y=v=>m.t+ih-(v-lo)/(hi-lo)*ih;
+  let s=`<svg class="svgc" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="US Treasury yield curve">`;
+  niceTicks(lo,hi,6).forEach(t=>{ s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" style="stroke:var(--line)"/><text x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${t.toFixed(2)}</text>` });
+  C.mats.forEach((lab,i)=>{ if(W>460||i%2===0) s+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${lab}</text>` });
+  ser.forEach(k=>{ const v=C[k].v; s+=`<polyline fill="none" style="stroke:${CUR_COL[k]}" stroke-width="${k==='now'?2.6:1.6}" ${k==='now'?'':'stroke-dasharray="5 4"'} points="${v.map((x,i)=>X(i)+','+Y(x)).join(' ')}"/>`;
+    if(k==='now') v.forEach((x,i)=>{ s+=`<circle cx="${X(i)}" cy="${Y(x)}" r="3" style="fill:${CUR_COL.now}"><title>${C.mats[i]}: ${x.toFixed(2)}%</title></circle>` }) });
+  el.innerHTML=s+'</svg>';
+}
+const HEAT=['#1E3A5F','#2C6E83','#5FA27A','#C9C25A','#F2A541'];
+function heatCol(t){ t=Math.max(0,Math.min(1,t)); const k=t*(HEAT.length-1), i=Math.min(HEAT.length-2,Math.floor(k)), f=k-i;
+  const h=x=>[1,3,5].map(j=>parseInt(x.slice(j,j+2),16)); const a=h(HEAT[i]), b=h(HEAT[i+1]); return `rgb(${a.map((x,j)=>Math.round(x+(b[j]-x)*f)).join(',')})` }
+function heatmap(C){
+  const H=C.heat, rows=H.d.map((d,i)=>[d,H.v[i]]).reverse(), all=H.v.flat(), lo=Math.min(...all), hi=Math.max(...all);
+  let s=`<div class="heat" id="mxHeat" style="grid-template-columns:52px repeat(${C.mats.length},minmax(0,1fr))">`;
+  rows.forEach(([d,v],ri)=>{ s+=`<div class="hl">${ri%3===0?new Date(d+'-15T12:00:00Z').toLocaleDateString('en-GB',{month:'short',year:'numeric',timeZone:'UTC'}):''}</div>`+v.map((x,j)=>`<i style="background:${heatCol((x-lo)/(hi-lo))}" data-r="${esc(d)}|${esc(C.mats[j])}|${x.toFixed(2)}"></i>`).join('') });
+  s+=`<div></div>${C.mats.map((m,i)=>`<div class="hx">${i%2===0||C.mats.length<8?m:''}</div>`).join('')}</div>`;
+  s+=`<div class="hleg"><span>${lo.toFixed(2)}%</span><span class="gr" style="background:linear-gradient(90deg,${HEAT.join(',')})"></span><span>${hi.toFixed(2)}%</span><span id="mxHeatR" style="margin-left:8px">Hover a cell to read it</span></div>`;
+  return s;
+}
+function bpCard(c){
+  return `<div class="card mxc"><div class="lab">${esc(c.label)}</div><div class="v">${sgn(c.v,0)}<span class="u">bp</span></div>
+    <div class="s">${isN(c.d1w)?'1 week '+sgn(c.d1w,0)+' bp · ':''}${isN(c.d1m)?'1 month '+sgn(c.d1m,0)+' bp':''}${c.sub?'<br>'+esc(c.sub):''} · ${esc(dmy(c.d))}</div>${spk(c.spark,220,34)}</div>`;
+}
+const synRow=(k,v,sp)=>`<div class="row"><div><div class="k">${k}</div><div class="v">${v}</div></div>${sp||''}</div>`;
+function synth(S){
+  const z=v=>isN(v)?` <small>(z ${sgn(v,1)} over 60 sessions)</small>`:'';
+  const out=[];
+  if(S.liquidity){ const L=S.liquidity; out.push(`<div><div class="sh"><b>Liquidity</b><div>Fed balance sheet minus the Treasury account and reverse repo</div></div>
+    ${synRow('Net Fed liquidity',`$${fmt.i(L.v)}bn <small>(${sgn(L.d13w,0)}bn over 13 weeks)</small>`,spk(L.spark,96,26))}
+    ${synRow('Fed assets / Treasury account / reverse repo',`$${fmt.i(L.parts.walcl)}bn / $${fmt.i(L.parts.tga)}bn / $${fmt.n(L.parts.rrp,1)}bn`)}
+    <div class="row"><span class="k">Week of ${esc(dmy(L.d))} · H.4.1 weekly release</span></div></div>`) }
+  if(S.curve){ const C=S.curve, rg=r=>r?`${esc(r.regime)} <small>(slope ${sgn(r.dslope_bp,0)} bp, level ${sgn(r.dlevel_bp,0)} bp)</small>`:'—';
+    out.push(`<div><div class="sh"><b>Yield curve</b><div>Regime from the 2-year and 10-year yields</div></div>
+    ${synRow('Curve regime, 5 sessions',rg(C.r5))}${synRow('Curve regime, 20 sessions',rg(C.r20))}
+    ${synRow('2-year yield',`${fmt.n(C.y2)}% <small>(${sgn(C.y2_d20,0)} bp over 20 sessions)</small>`,spk(C.spark2,96,26))}
+    ${synRow('10-year yield',`${fmt.n(C.y10)}% <small>(${sgn(C.y10_d20,0)} bp over 20 sessions)</small>`,spk(C.spark10,96,26))}</div>`) }
+  if(S.energy&&S.energy.length) out.push(`<div><div class="sh"><b>Energy</b><div>Oil and gas prices (FRED daily spot series)</div></div>
+    ${S.energy.map(e=>synRow(esc(e.label),`${fmt.n(e.v)} <small>${esc(e.unit)} · ${sgn(e.d20_pct,1)}% over 20 sessions${isN(e.z60)?', z '+sgn(e.z60,1):''}</small>`,spk(e.spark,96,26))).join('')}</div>`);
+  if(S.metals&&S.metals.length) out.push(`<div><div class="sh"><b>Metals and real rates</b><div>Real yield, gold/silver and copper/gold ratios</div></div>
+    ${S.metals.map(e=>synRow(esc(e.label),e.kind==='rate'?`${fmt.n(e.v)}% <small>(${sgn(e.d20_bp,0)} bp over 20 sessions)</small>`:`${fmt.n(e.v,e.v<10?3:1)}${z(e.z60)}`,spk(e.spark,96,26))).join('')}</div>`);
+  if(S.equities&&S.equities.length) out.push(`<div><div class="sh"><b>Equities</b><div>Market breadth, volatility and the stock–bond link</div></div>
+    ${S.equities.map(e=>synRow(esc(e.label),e.kind==='corr'?`${sgn(e.v,2)} <small>(${e.v>0?'stocks and bond prices move together':'stocks and bond prices move in opposite directions'})</small>`:e.kind==='level'?`${fmt.n(e.v,1)} <small>(higher than ${fmt.i(e.pct1y)}% of the last year)</small>`:`${fmt.n(e.v,4)}${z(e.z60)}`,spk(e.spark,96,26))).join('')}</div>`);
+  return `<div class="syn">${out.join('')}</div>`;
+}
+function grpTable(g){
+  let h, rows, cells;
+  if(g.kind==='rate'||g.kind==='bn'){
+    const u=g.kind==='bn'?'bn':'%', chg=g.kind==='bn'?'d13w':'d1m_bp';
+    h=['Series','Value',g.kind==='bn'?'Change, 13 weeks ($bn)':'Change, 1 month (bp)','12-month low','12-month high','Date'];
+    rows=g.rows.map(r=>[r.label,r.v,r[chg],r.lo1y,r.hi1y,r.d]);
+    cells=g.rows.map(r=>`<tr><td>${esc(r.label)}${r.note?` <span class="badge" title="${esc(r.note)}">new</span>`:''}</td><td class="n"><b>${u==='bn'?'$'+fmt.n(r.v,1):fmt.n(r.v)}</b><span class="u">${u==='bn'?'bn':'%'}</span></td>
+      <td class="n">${g.kind==='bn'?sgn(r.d13w,1)+'<span class="u">bn</span>':bp(r.d1m_bp)} <span class="u">${g.kind==='bn'?'13 wk':'1 mo'}</span></td><td>${rngBar(r.v,r.lo1y,r.hi1y)}</td><td>${spk(r.spark)}</td><td class="n muted">${esc(dmy(r.d))}</td></tr>`).join('');
+    return {h,rows,head:`<tr><th>Series</th><th class="n">Value</th><th class="n">Change</th><th>12-month range</th><th>12 months</th><th class="n">Date</th></tr>`,cells} }
+  if(g.kind==='macro'){
+    const f=(r,v)=>!isN(v)?'—':r.unit==='k'?sgn(v,0)+'<span class="u">k</span>':r.unit==='%'?fmt.n(v)+'<span class="u">%</span>':fmt.n(v,1);
+    const per=r=>r.freq==='W'?'week to '+dmy(r.d):r.freq==='Q'?'Q'+(Math.floor(dOnly(r.d).getUTCMonth()/3)+1)+' '+r.d.slice(0,4):dFmt(r.d,{month:'long',year:'numeric'});
+    h=['Series','Latest','Previous','Period']; rows=g.rows.map(r=>[r.label,r.v,r.prev,per(r)]);
+    cells=g.rows.map(r=>`<tr><td>${esc(r.label)}</td><td class="n"><b>${f(r,r.v)}</b></td><td class="n muted">${f(r,r.prev)}</td><td>${spk(r.spark)}</td><td class="n muted">${esc(per(r))}</td></tr>`).join('');
+    return {h,rows,head:`<tr><th>Series</th><th class="n">Latest</th><th class="n">Previous</th><th>History</th><th class="n">Period</th></tr>`,cells} }
+  h=['Country','10-year yield, %','Previous month, %','Spread to US 10-year (bp)','Month']; rows=g.rows.map(r=>[r.label,r.v,r.prev,r.vs_us_bp,r.d.slice(0,7)]);
+  cells=g.rows.map(r=>`<tr><td>${esc(r.label)}</td><td class="n"><b>${fmt.n(r.v)}</b><span class="u">%</span></td><td class="n muted">${fmt.n(r.prev)}<span class="u">%</span></td><td class="n">${bp(r.vs_us_bp)}</td><td>${spk(r.spark)}</td><td class="n muted">${esc(dFmt(r.d,{month:'short',year:'numeric'}))}</td></tr>`).join('');
+  return {h,rows,head:`<tr><th>Country</th><th class="n">10-year yield</th><th class="n">Previous month</th><th class="n">vs US 10-year</th><th>3 years</th><th class="n">Month</th></tr>`,cells};
+}
+function corrTable(T){
+  const col=r=>r>=0?`rgba(34,197,94,${(Math.abs(r)*.55).toFixed(2)})`:`rgba(239,68,68,${(Math.abs(r)*.55).toFixed(2)})`;
+  return `<table class="mx corr"><thead><tr><th></th>${T.names.map(n=>`<th class="n">${esc(n)}</th>`).join('')}</tr></thead><tbody>${T.m.map((r,i)=>`<tr><td>${esc(T.names[i])}</td>${r.map((x,j)=>`<td class="c" style="background:${i===j?'transparent':col(x)}">${i===j?'—':sgn(x,2)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+async function renderMacro(){
+  const box=$('#mx-body'); if(box.dataset.done) return;
+  let M,A; try{ [M,A]=await Promise.all([load('macro'),load('agenda').catch(()=>null)]) }catch(e){ box.innerHTML=statusBanner('Macro & rates','This page fills in after the next daily update (official FRED and Bundesbank series).'); return }
+  box.dataset.done=1; const F=M.fed, C=M.curve, sl=Object.fromEntries((M.slopes||[]).map(s=>[s.k,s]));
+  // résumé
+  let sum='', tiles='';
+  if(F&&F.meetings.length){ const m0=F.meetings[0], b0=m0.outcomes[0], L=F.meetings[F.meetings.length-1];
+    sum=`Markets price a <b>${outTxt(b0[0])}</b> at the Fed's next decision on <b>${dmy(m0.date)}</b> (${Math.round(b0[1]*100)}% probability), and <b>${sgn(L.cum_bp,0)} bp</b> in total by ${dmy(L.date)}, about <b>${sgn(L.n25,1)} moves of 25 bp</b>.`;
+    tiles+=`<div class="mx-tile"><div class="v">${outShort(b0[0])}<small>${Math.round(b0[1]*100)}%</small></div><div class="l">Fed, ${esc(dmy(m0.date))}</div></div><div class="mx-tile"><div class="v">${sgn(L.cum_bp,0)} bp</div><div class="l">by ${esc(dmy(L.date))}</div></div><span class="mx-sep"></span>` }
+  if(sl['2s10s']){ const s=sl['2s10s']; sum+=` The 2-year / 10-year curve is <b>${s.v>=0?'positive':'inverted'}</b> at ${sgn(s.v,0)} bp${isN(s.d1m)?`, ${s.d1m>=0?'up':'down'} ${Math.abs(s.d1m).toFixed(0)} bp over a month`:''}.` }
+  (M.slopes||[]).forEach(s=>tiles+=`<div class="mx-tile sm"><div class="v">${sgn(s.v,0)} bp</div><div class="l">${esc(s.label.replace(' slope',''))}</div></div>`);
+  // banques centrales
+  const ffEv=A?A.events.filter(e=>e.src==='ForexFactory'):[];
+  const cbRate={fed:F?`${fmt.n(F.range[0])}–${fmt.n(F.range[1])}%`:'—'};
+  const ecb=(M.groups.find(g=>g.k==='cb')||{rows:[]}).rows.find(r=>r.id==='ECBDFR'); if(ecb) cbRate.ecb=`${fmt.n(ecb.v)}% <span class="u">deposit rate</span>`;
+  const ffT={ecb:['EUR','Main Refinancing Rate'],boe:['GBP','Official Bank Rate'],boj:['JPY','BOJ Policy Rate']};
+  const cbRows=A?Object.entries(A.cb).map(([k,c])=>{ let exp='—';
+      if(k==='fed'&&F&&F.meetings[0]){ const o=F.meetings[0].outcomes; exp=`${o.map(x=>`${outShort(x[0])} ${Math.round(x[1]*100)}%`).join(', ')} <span class="u">Fed funds futures</span>` }
+      else { const t=ffT[k], e=t&&ffEv.find(x=>x.ccy===t[0]&&x.title===t[1]&&x.t>=new Date().toISOString().slice(0,10)); exp=e?`Consensus ${esc(e.forecast||'—')} <span class="u">previous ${esc(e.previous||'—')}</span>`:'<span class="muted">consensus published the week of the meeting</span>' }
+      const nx=c.next?new Date(c.next):null;
+      return `<tr><td><b>${esc(c.name)}</b></td><td class="n">${nx?esc(nx.toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:tzLoc}))+(c.approx_time?' <span class="u">approx.</span>':''):'—'}</td><td class="n">${cbRate[k]||'<span class="muted">—</span>'}</td><td class="wrap">${exp}</td><td><a href="${esc(c.source)}" target="_blank" rel="noopener">calendar</a></td></tr>` }).join(''):'';
+  // tableau Fed
+  let fedHtml='';
+  if(F){ const rows=F.meetings.map((x,i)=>[x.date,x.move_bp,x.outcomes.map(o=>`${outShort(o[0])} ${Math.round(o[1]*100)}%`).join(', '),x.after,x.cum_bp,x.n25,x.d1_bp,x.d7_bp]);
+    fedHtml=`<div class="card mx-sec"><div class="card-h"><div><h3>What the market expects from the Fed</h3><div class="note">implied fed funds rate after each decision · * with economic projections</div></div><span class="note">futures of ${esc(dmy(F.futures_asof))}</span></div>
+      <div class="fedgrid"><div id="mxFed"></div><div class="grid" style="gap:10px"><div class="fed-box"><div class="lab">Current target range</div><div class="v">${fmt.n(F.range[0])} to ${fmt.n(F.range[1])}%</div><div class="note">${F.range_src==='FRED target range'?'since '+esc(dmy(F.range_asof)):'from '+esc(dmy(F.range_asof))+' (interest on reserves + 0.10; the FRED target series updates a day later)'}</div></div>
+        <div class="fed-box"><div class="lab">Effective fed funds rate</div><div class="v">${fmt.n(F.effr)}%</div><div class="note">on ${esc(dmy(F.effr_asof))}${Math.abs(F.r0-F.effr)>.02?` · ≈ ${fmt.n(F.r0)}% after the ${esc(dmy(F.last_decision))} decision`:''}</div></div>
+        ${F.remarks?`<div class="note">${esc(F.remarks)}</div>`:''}</div></div>
+      ${regTable('fed','fed-path',['Decision','Move priced at this meeting (bp)','Outcomes','Implied rate after (%)','Total since now (bp)','Moves of 25 bp','Change since previous session (bp)','Change over 5 sessions (bp)'],rows)}
+      <div class="tbl-x"><table class="mx"><thead><tr><th>Decision</th><th class="n">At this meeting</th><th>Outcomes</th><th class="n">Implied after</th><th class="n">Total</th><th class="n">25 bp moves</th><th class="n">1 session</th><th class="n">5 sessions</th></tr></thead><tbody>
+      ${F.meetings.map((x,i)=>`<tr class="${i===0?'hl':''}"><td>${esc(dmy(x.date))}${i===0?' <span class="badge mem">next</span>':''}${x.sep?' *':''}</td><td class="n"><b>${bp(x.move_bp,1)}</b></td><td>${x.outcomes.map(o=>`${outShort(o[0])} <b>${Math.round(o[1]*100)}%</b>`).join(', ')}</td><td class="n">${x.after.toFixed(2)}<span class="u">%</span></td><td class="n">${bp(x.cum_bp,0)}</td><td class="n">${sgn(x.n25,2)}</td><td class="n">${bp(x.d1_bp,1)}</td><td class="n">${bp(x.d7_bp,1)}</td></tr>`).join('')}</tbody></table></div>
+      <details class="grp" style="margin-top:6px"><summary>Method, sources and limits</summary><p class="note" style="max-width:95ch">CBOT 30-day fed funds futures (Yahoo Finance): a contract is worth 100 minus the average effective fed funds rate expected over its month. Starting from today's effective rate, each decision month is split into the days before and after the decision; when the following month has no meeting, its contract gives the rate after the decision directly (the method of the CME FedWatch tool). The move between two decisions is then read as the two nearest 25 bp outcomes and their weights. This is a reading of market prices, not a forecast, and it ignores term premia. Checks before publication: this month's contract against the effective rate actually fixed so far (${esc(F.contracts.length)} contracts read), and the starting rate implied by the first contracts against today's rate.</p></details></div>` }
+  else fedHtml=statusBanner('Fed expectations','The fed funds futures failed a check today; this block is left out rather than shown with doubtful figures.');
+  // séries
+  const groups=(M.groups||[]).filter(g=>g.rows.length).map((g,gi)=>{ const t=grpTable(g); return `<details class="grp" ${g.k==='rates'||g.k==='macro'?'open':''}><summary>${esc(g.title)} <span class="note">${g.rows.length} series${g.sub?' · '+esc(g.sub):''}</span></summary>${regTable('g'+g.k,'series-'+g.k,t.h,t.rows)}<div class="tbl-x"><table class="mx"><thead>${t.head}</thead><tbody>${t.cells}</tbody></table></div></details>` }).join('');
+  const tr=M.transmission?`<details class="grp"><summary>Transmission chain <span class="note">correlations of daily changes over the last ${M.transmission.n} sessions to ${esc(dmy(M.transmission.d))}</span></summary><div class="tbl-x">${corrTable(M.transmission)}</div><p class="note">Daily % change for the S&P 500, the dollar, gold and WTI; daily change in points for yields, the high-yield spread and the VIX. Green = move together, red = opposite moves.</p></details>`:'';
+  const nOk=(M.checks||[]).filter(c=>c.ok).length, bad=(M.checks||[]).filter(c=>!c.ok);
+  box.innerHTML=`<div class="pg-head"><div><h2>Macro &amp; rates</h2><p>What the market prices for the Fed, the US yield curve, rate spreads and the main macro series. Official data from FRED (St. Louis Fed) and the Bundesbank, fed funds futures from the CBOT. Updated every day.</p></div></div>
+    <div class="card">${sum?`<p class="mx-sum">${sum}</p>`:''}<div class="mx-tiles">${tiles}</div></div>
+    ${fedHtml}
+    ${C?`<div class="card mx-sec"><div class="card-h"><div><h3>US Treasury yield curve</h3><div class="note">yields in %, FRED daily series</div></div><span class="note">close of ${esc(dmy(C.now.d))}</span></div>
+      <div class="curvegrid"><div><div class="lgd">${[['now','latest ('+dmy(C.now.d)+')'],['w1','1 week ago'],['m1','1 month ago'],['y1','1 year ago']].filter(([k])=>C[k]).map(([k,l])=>`<span><i style="background:${CUR_COL[k]}"></i>${esc(l)}</span>`).join('')}</div><div id="mxCurve"></div></div>
+      <div><div class="lab" style="margin-bottom:6px">Three years of curve · maturities across, month-ends down</div>${heatmap(C)}</div></div></div>`:''}
+    ${(M.slopes||[]).length?`<div class="sec-title"><h2>Curve slopes</h2><p>long yield minus short yield</p></div><div class="mx-cards">${M.slopes.map(bpCard).join('')}</div>`:''}
+    ${(M.spreads||[]).length?`<div class="sec-title"><h2>Rate spreads</h2><p>US yield minus foreign yield</p></div><div class="mx-cards">${M.spreads.map(bpCard).join('')}</div>`:''}
+    ${M.synth?`<div class="sec-title"><h2>Macro synthesis</h2><p>liquidity, curve regime, energy, metals and equities at a glance</p></div>${synth(M.synth)}`:''}
+    ${cbRows?`<div class="card mx-sec"><div class="card-h"><h3>Central banks</h3><span class="note">next decision in your local time</span></div><div class="tbl-x"><table class="mx"><thead><tr><th>Bank</th><th class="n">Next decision</th><th class="n">Policy rate</th><th>What is expected</th><th>Official</th></tr></thead><tbody>${cbRows}</tbody></table></div>
+      <p class="note" style="margin-top:8px">Only the Fed has free, daily market pricing (fed funds futures). For the other banks the consensus comes from the ForexFactory weekly calendar, in the week of the meeting.</p></div>`:''}
+    <div class="card mx-sec"><div class="card-h"><h3>Series detail</h3></div>${groups}${tr}</div>
+    <div class="mx-foot">Sources: <b>FRED</b> (Treasury yields, TIPS, breakevens, credit spreads, Fed balance sheet, US macro, OECD 10-year yields), <b>Bundesbank</b> (German yields, Svensson zero-coupon curve), <b>CBOT</b> fed funds futures and gold, silver, copper and index prices (Yahoo Finance). ${nOk} checks passed${bad.length?`, ${bad.length} series left out today: ${bad.map(c=>esc(c.test)).join('; ')}`:''}. Built ${esc(String(M.generated||'').replace('T',' ').slice(0,16))} UTC.</div>`;
+  box.addEventListener('click',mxExport);
+  const draw=()=>{ if(F&&$('#mxFed')) fedChart($('#mxFed'),F); if(C&&$('#mxCurve')) curveChart($('#mxCurve'),C) };
+  draw(); new ResizeObserver(()=>draw()).observe(box);
+  const hm=$('#mxHeat'); if(hm) hm.addEventListener('mousemove',e=>{ const c=e.target.closest('[data-r]'); if(!c) return; const [d,m,v]=c.dataset.r.split('|'); $('#mxHeatR').textContent=`${new Date(d+'-15T12:00:00Z').toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})} · ${m}: ${v}%` });
+}
+
+/* ================= AGENDA (10/12/2026) : catalyseurs et publications — pipeline/agenda.py + dates de résultats de nos sociétés ================= */
+const ZN={US:'United States',EZ:'Euro area',UK:'United Kingdom',JP:'Japan',CN:'China',CH:'Switzerland',CA:'Canada',AU:'Australia',NZ:'New Zealand',ALL:'All'};
+const IMPW={High:3,Medium:2,Low:1,Holiday:0};
+const CLN=[[/Federal Funds Rate|FOMC Statement|FOMC Economic Projections/,'Fed rate decision (FOMC)'],[/Main Refinancing Rate|ECB Monetary Policy Statement|Deposit Facility/,'ECB rate decision'],[/Official Bank Rate|MPC Official Bank Rate Votes|Monetary Policy Summary/,'Bank of England rate decision'],
+  [/BOJ Policy Rate|BOJ Outlook Report/,'Bank of Japan rate decision'],[/SNB Policy Rate|SNB Monetary Policy Assessment/,'Swiss National Bank rate decision'],[/BOC Rate Statement|^Overnight Rate/,'Bank of Canada rate decision'],
+  [/^Cash Rate|RBA Rate Statement/,'Reserve Bank of Australia rate decision'],[/Official Cash Rate|RBNZ Rate Statement|RBNZ Monetary Policy Statement/,'Reserve Bank of New Zealand rate decision'],
+  [/CPI|Consumer Price/,'Consumer prices (CPI)'],[/Non-Farm|Unemployment Rate|Average Hourly Earnings|Claimant Count|Employment Change/,'Labour market'],[/PPI|Producer Price/,'Producer prices (PPI)'],
+  [/Retail Sales/,'Retail sales'],[/GDP/,'GDP'],[/PCE/,'PCE inflation'],[/Unemployment Claims/,'Weekly jobless claims'],[/PMI/,'Business surveys (PMI)'],[/Trade Balance/,'Trade balance'],[/Industrial Production/,'Industrial production'],[/ZEW|Ifo|Sentiment/,'Sentiment surveys']];
+const CTRY={German:'DE',French:'FR',Italian:'IT',Spanish:'ES'};
+const AG={zone:'all',imp:'hm',day:null,data:null,sel:null};
+function agCluster(evs){
+  const m=new Map();
+  evs.forEach(e=>{ const key=e.t?e.ccy+'|'+e.t:e.ccy+'|'+e.date+'|'+e.title; (m.get(key)||m.set(key,[]).get(key)).push(e) });
+  return [...m.values()].map(g=>{ const imp=g.reduce((a,e)=>IMPW[e.impact]>IMPW[a]?e.impact:a,'Holiday'); const main=g.find(e=>e.impact===imp)||g[0];
+    const hit=CLN.find(([re])=>g.some(e=>re.test(e.title))); const c1=Object.keys(CTRY).find(w=>g.every(e=>e.title.startsWith(w+' ')));
+    return {t:main.t,date:main.date,allday:main.allday,when_txt:main.when_txt,zone:main.zone,sub:c1?CTRY[c1]:'',impact:imp,kind:g.some(e=>e.kind==='cb')?'cb':main.kind,
+      title:g.length>1&&hit?hit[1]:main.title,items:g,src:main.src,url:main.url,approx:g.some(e=>e.approx_time),sep:g.some(e=>e.sep)} });
+}
+function agCompany(C,P,R){
+  const out=[], seen=new Set(), mem={};
+  (P&&P.positions||[]).filter(p=>p.type==='Stock').forEach(p=>(mem[p.ticker]=mem[p.ticker]||[]).push('Portfolio'));
+  (R&&R.top_buys||[]).forEach(c=>(mem[c.sym]=mem[c.sym]||[]).push('Model portfolio'));
+  WL.items.forEach(d=>(mem[d.sym]=mem[d.sym]||[]).push('Watchlist'));
+  const today=new Date().toISOString().slice(0,10);
+  Object.entries(mem).forEach(([sym,ms])=>{ const f=C&&C.fiches&&C.fiches[sym]; const c=f&&f.catalysts; if(!c) return; const nm=(f.name||f.longName||sym);
+    const w=ms.includes('Portfolio')?'High':ms.includes('Model portfolio')?'High':'Medium';
+    if(c.next_earnings&&c.next_earnings>=today&&!seen.has(sym+'e')){ seen.add(sym+'e'); out.push({t:null,date:c.next_earnings,allday:true,zone:'CO',impact:w,kind:'earn',title:`${nm} results`,sym,members:ms,
+      note:c.earnings_estimated?'date not confirmed by the company':(c.earnings_window?'sources differ by a day':''),src:'Yahoo Finance',items:[]}) }
+    if(c.ex_dividend&&c.ex_dividend>=today&&ms.includes('Portfolio')) out.push({t:null,date:c.ex_dividend,allday:true,zone:'CO',impact:'Low',kind:'div',title:`${nm} ex-dividend`,sym,members:ms,src:'Yahoo Finance',items:[]}) });
+  return out;
+}
+const agTime=c=>{ if(!c.t) return {d:dFmt(c.date,{weekday:'short',day:'numeric',month:'short'}),h:c.when_txt||'all day',ny:''};
+  const t=new Date(c.t); return {d:t.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:tzLoc}),h:t.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:tzLoc})+(c.approx?' approx.':''),
+    ny:t.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:NY})+' New York'} };
+const locDay=c=>c.t?new Date(c.t).toLocaleDateString('en-CA',{timeZone:tzLoc}):c.date;
+const impDots=i=>`<span class="imp ${i==='High'?'h':i==='Medium'?'m':'l'}" title="${esc(i)} impact"><i></i><i></i><i></i></span>`;
+function agRow(c,rank){
+  const T=agTime(c), past=c.t?new Date(c.t)<new Date():locDay(c)<new Date().toLocaleDateString('en-CA',{timeZone:tzLoc});
+  const thr=AG.imp==='all'?1:AG.imp==='h'?3:2, its0=c.items.filter(e=>(e.forecast||e.previous||e.actual)&&IMPW[e.impact]>=thr).sort((a,b)=>IMPW[b.impact]-IMPW[a.impact]||(b.actual?1:0)-(a.actual?1:0));
+  const its=its0.slice(0,4), more=its0.length-its.length+c.items.filter(e=>IMPW[e.impact]<thr).length;
+  const fig=its.map(e=>`<div>${its.length>1||e.title!==c.title?esc(e.title)+': ':''}${e.actual?`<span class="act">actual <b>${esc(e.actual)}</b></span> · `:''}${e.forecast?`consensus <b>${esc(e.forecast)}</b>`:''}${e.forecast&&e.previous?' · ':''}${e.previous?`previous <b>${esc(e.previous)}</b>`:''}</div>`).join('');
+  const subs=c.kind==='earn'||c.kind==='div'?`${c.members.map(m=>`<span class="badge mem">${esc(m)}</span>`).join('')}${c.note?`<span class="sub">${esc(c.note)}</span>`:''}`
+    :(c.items.length>1&&!its.length?`<span class="sub">${esc(c.items.map(e=>e.title).join(' · '))}</span>`:'');
+  const done=past&&c.kind!=='earn'&&c.kind!=='div'?`<span class="badge done">${c.items.some(e=>e.actual)?'out':'out · figure at source'}</span>`:'';
+  const src=c.kind==='earn'||c.kind==='div'?`<a href="#" data-goto="reco|lookup|${esc(c.sym)}">open analysis</a>`:c.url?`<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.src)}</a>`:esc(c.src||'');
+  const moreTxt=more>0&&c.kind!=='earn'&&c.kind!=='div'?`<div class="muted">+ ${more} other indicator${more>1?'s':''} at the same time${AG.imp!=='all'?' (lower impact)':''}</div>`:'';
+  return `<div class="agr ${past?'past':''}">${rank?`<div class="rk">${rank}</div>`:''}<div class="when"><b>${esc(T.d)}</b><small>${esc(T.h)}</small>${T.ny?`<small>${esc(T.ny)}</small>`:''}</div>
+    <div class="what"><span class="zc" title="${esc(c.zone==='CO'?'Company':ZN[c.zone]||c.zone)}">${esc(c.zone==='CO'?'CO':c.sub||c.zone)}</span>${esc(c.title)}${impDots(c.impact)}${c.sep?' <span class="badge">with projections</span>':''}${done}${subs?'<div>'+subs+'</div>':''}</div>
+    <div class="fig">${fig?fig+moreTxt:moreTxt||(c.kind==='release'&&!past&&c.src&&c.src.startsWith('FRED')?'<span class="muted">consensus published the week of the release</span>':'')}</div>${rank?'':`<div class="src">${src}</div>`}</div>`;
+}
+const agZone=c=>AG.zone==='all'||(AG.zone==='co'?c.zone==='CO':AG.zone==='other'?!['US','EZ','UK','JP','CN','CO'].includes(c.zone):c.zone===AG.zone);
+const agImp=c=>AG.imp==='all'||(AG.imp==='h'?c.impact==='High':IMPW[c.impact]>=2);
+function agDraw(){
+  const D=AG.data; const all=D.cl.filter(c=>agZone(c)&&agImp(c));
+  const now=new Date(), todayS=now.toLocaleDateString('en-CA',{timeZone:tzLoc});
+  // bandeau des 10 jours
+  const days=[...Array(10)].map((_,i)=>{ const d=new Date(now.getTime()+i*864e5); return d.toLocaleDateString('en-CA',{timeZone:tzLoc}) });
+  const cnt=days.map(d=>{ const x=all.filter(c=>locDay(c)===d); return {d,h:x.filter(c=>c.impact==='High').length,m:x.filter(c=>c.impact!=='High').length} });
+  const mx=Math.max(3,...cnt.map(c=>c.h+c.m));
+  $('#agDays').innerHTML=cnt.map(c=>{ const dd=dOnly(c.d), we=[0,6].includes(dd.getUTCDay());
+    return `<button class="day ${we?'we':''} ${AG.day===c.d?'on':''}" data-d="${c.d}" title="${c.h} high-impact, ${c.m} other"><span class="c">${c.h+c.m||''}</span><span class="st">${c.h?`<i class="h" style="height:${Math.round(c.h/mx*64)}px"></i>`:''}${c.m?`<i class="m" style="height:${Math.round(c.m/mx*64)}px"></i>`:''}</span><span class="d">${esc(dFmt(c.d,{weekday:'short'}))}<br>${esc(dFmt(c.d,{day:'numeric',month:'numeric'}))}</span></button>` }).join('');
+  // à lire d'abord
+  const score=c=>{ let s=c.kind==='cb'?(c.zone==='US'?110:['EZ','UK','JP'].includes(c.zone)?100:70):c.kind==='earn'?(c.members.includes('Portfolio')?92:c.members.includes('Model portfolio')?80:62)
+      :c.impact==='High'?(c.zone==='US'&&/CPI|Labour|PCE|GDP|Retail/.test(c.title)?95:72):c.impact==='Medium'?40:10;
+    const dd=((c.t?new Date(c.t):dOnly(c.date))-now)/864e5; return s-Math.max(0,dd)*2.2 };
+  const up=D.cl.filter(c=>(c.t?new Date(c.t)>=now:locDay(c)>=todayS)&&locDay(c)<=days[9]&&agZone(c)).sort((a,b)=>score(b)-score(a)).slice(0,5);
+  $('#agTop').innerHTML=up.length?up.map((c,i)=>agRow(c,i+1)).join(''):'<div class="empty">Nothing scheduled in the next 10 days for this filter.</div>';
+  // liste
+  const list=AG.day?all.filter(c=>locDay(c)===AG.day):all;
+  const in7=new Date(now.getTime()+7*864e5).toLocaleDateString('en-CA',{timeZone:tzLoc});
+  const G=[['Today',list.filter(c=>locDay(c)===todayS)],['Next 7 days',list.filter(c=>locDay(c)>todayS&&locDay(c)<=in7)],['Later',list.filter(c=>locDay(c)>in7)],['Earlier this week',list.filter(c=>locDay(c)<todayS).reverse()]];
+  $('#agList').innerHTML=G.filter(([,x])=>x.length).map(([t,x])=>`<div class="agh">${t} <span class="note">${x.length}</span></div>${x.map(c=>agRow(c)).join('')}`).join('')||'<div class="empty">No event for this filter.</div>';
+  $$('#agZone button').forEach(b=>b.classList.toggle('on',b.dataset.k===AG.zone)); $$('#agImp button').forEach(b=>b.classList.toggle('on',b.dataset.k===AG.imp));
+  $('#agDayNote').innerHTML=AG.day?`Showing ${esc(dFmt(AG.day,{weekday:'long',day:'numeric',month:'long'}))} only · <a href="#" id="agDayClr">show all days</a>`:'Click a day to show it alone';
+}
+function pubChart(el,r){
+  const W=Math.max(300,el.clientWidth), H=240, m={l:42,r:8,t:24,b:24}, ev=r.events, v=ev.map(e=>e[1]); const a=Math.max(1,...v.map(Math.abs))*1.1;
+  const iw=W-m.l-m.r, ih=H-m.t-m.b, bw=Math.max(2,Math.min(16,iw/ev.length*.7)), X=i=>m.l+(i+.5)*iw/ev.length, Y=x=>m.t+ih/2-x/a*ih/2;
+  let s=`<svg class="svgc" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="S&P 500 move on each release day">`;
+  niceTicks(-a,a,4).forEach(t=>{ s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" style="stroke:var(--line)"/><text x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${t.toFixed(1)}%</text>` });
+  ev.forEach((e,i)=>{ const y=Y(e[1]), y0=Y(0); s+=`<rect x="${X(i)-bw/2}" y="${Math.min(y,y0)}" width="${bw}" height="${Math.max(1,Math.abs(y-y0))}" rx="1.5" style="fill:${e[1]>=0?'var(--pos)':'var(--neg)'};opacity:.85"><title>${dmy(e[0])}: S&P 500 ${sgn(e[1],2)}%${isN(e[2])?', 10-year '+sgn(e[2],0)+' bp':''}</title></rect>` });
+  [r.med_ord,-r.med_ord].forEach(x=>{ s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(x)}" y2="${Y(x)}" stroke-dasharray="4 4" style="stroke:var(--warn)"/>` });
+  s+=`<line x1="${W-m.r-262}" x2="${W-m.r-242}" y1="${m.t-4}" y2="${m.t-4}" stroke-dasharray="4 3" style="stroke:var(--warn)"/><text x="${W-m.r}" y="${m.t}" text-anchor="end" style="fill:var(--warn)">typical move on an ordinary day ±${r.med_ord.toFixed(2)}%</text>`;
+  const yrs=[...new Set(ev.map(e=>e[0].slice(0,4)))]; yrs.forEach(y=>{ const i=ev.findIndex(e=>e[0].startsWith(y)); s+=`<text x="${X(i)}" y="${H-6}">${y}</text>` });
+  el.innerHTML=s+'</svg>';
+}
+const sigTxt=p=>!isN(p)?'':p<.05?'<b class="pos">significant</b>':'<span class="muted">not significant</span>';
+function pubDraw(){
+  const D=AG.data, R=D.A.reactions||[], NX=D.A.next||{}; if(!R.length){ $('#pubBody').innerHTML=statusBanner('Releases','The market-reaction statistics fill in after the next daily update.'); return }
+  const by=Object.fromEntries(R.map(r=>[r.k,r])); const order=Object.entries(NX).filter(([k])=>by[k]).sort((a,b)=>a[1].t<b[1].t?-1:1);
+  if(!AG.sel||!by[AG.sel]) AG.sel=(order[0]||[R[0].k])[0];
+  const r=by[AG.sel], nx=NX[r.k], now=new Date();
+  const inD=t=>{ const d=Math.round((new Date(t)-now)/864e5); return d<=0?'today':d===1?'tomorrow':`in ${d} days` };
+  const head=order.length?(()=>{ const [k,n]=order[0], q=by[k]; const t=new Date(n.t);
+    return `Next tracked release: <b>${esc(n.name)}</b>, ${esc(t.toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:tzLoc}))} (${inD(n.t)}). On its release days the S&P 500 moved <b>${q.ratio.toFixed(1)}×</b> the move of an ordinary day (median ${q.med_ev.toFixed(2)}% against ${q.med_ord.toFixed(2)}%, ${q.n} releases since ${esc(dmy(q.from))}), ${q.p_holm<.05?'a significant gap':'a gap that is not statistically significant'}.` })():'';
+  const missing=['cpi','nfp'].filter(k=>by[k]&&!NX[k]).map(k=>by[k].name);
+  $('#pubBody').innerHTML=`<div class="card"><p class="mx-sum" style="margin-bottom:12px">${head}</p><div class="mx-tiles">${order.slice(0,4).map(([k,n])=>`<div class="mx-tile sm"><div class="v">×${by[k].ratio.toFixed(1)}<small>${by[k].p_holm<.05?'sig.':'n.s.'}</small></div><div class="l">${esc(by[k].name.split(' (')[0])} · ${esc(new Date(n.t).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:tzLoc}))}</div></div>`).join('')}<span class="note">daily move amplitude, not direction</span></div></div>
+    <div class="pubgrid mx-sec"><div class="card" style="padding:0;overflow:hidden"><div style="padding:14px 16px"><h3 style="font-size:17px">Next dates</h3><div class="note">your local time, New York time below · ratio = S&P 500 daily move on release days ÷ ordinary days</div></div>
+      ${order.map(([k,n])=>{ const t=new Date(n.t); return `<div class="pnx ${k===AG.sel?'on':''}" data-k="${k}"><div><b>${esc(t.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:tzLoc}))}</b><div class="note">${esc(t.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:tzLoc}))} · ${esc(t.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:NY}))} NY</div></div><div><b>${esc(by[k].name)}</b><div class="note">${inD(n.t)}${n.after&&n.after.length?' · then '+n.after.map(x=>esc(new Date(x).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:tzLoc}))).join(', '):''}</div></div><div class="x">×${by[k].ratio.toFixed(1)}<small>S&P 500${by[k].p_holm<.05?'':', n.s.'}</small></div></div>` }).join('')}
+      ${missing.length?`<div class="note" style="padding:10px 16px;border-top:1px solid var(--line)">Next date not yet published in the official calendar (FRED): ${esc(missing.join(', '))}.</div>`:''}</div>
+    <div class="card"><div class="card-h"><div><h3>S&P 500 and ${esc(r.name)}</h3><div class="note">close-to-close move on each release day, ${r.n} releases from ${esc(dmy(r.from))}</div></div></div>
+      <div class="stat4"><div><div class="s">Ratio of medians</div><div class="v">×${r.ratio.toFixed(2)}</div><div class="s">${sigTxt(r.p_holm)} · corrected p ${fmt.n(r.p_holm,3)}</div></div>
+        <div><div class="s">Median move, release days</div><div class="v">${r.med_ev.toFixed(2)}%</div><div class="s">${r.n} releases</div></div>
+        <div><div class="s">Median move, ordinary days</div><div class="v">${r.med_ord.toFixed(2)}%</div><div class="s">${r.n_ord} days without a major release</div></div>
+        <div><div class="s">Direction</div><div class="v" style="font-size:18px">${r.up} up, ${r.down} down</div><div class="s">no direction is implied</div></div>
+        ${isN(r.y_ratio)?`<div><div class="s">US 10-year yield, median move</div><div class="v">${r.y_med_ev.toFixed(0)} bp</div><div class="s">vs ${r.y_med_ord.toFixed(0)} bp ordinary · ×${r.y_ratio.toFixed(2)} · ${sigTxt(r.y_p_holm)}</div></div>`:''}</div>
+      <div id="pubChart" style="margin-top:14px"></div>
+      <div class="warnbox"><b>Limited measure.</b> Daily closes only: a release at 8:30 New York time and everything else that happened that day share the same move. A ratio near 1 means this measure sees no extra move, not that the market ignores the release. Ordinary days exclude the days of the major releases tested (CPI, jobs, GDP, PCE, retail sales, PPI, FOMC).</div></div></div>
+    <div class="card mx-sec"><div class="card-h"><h3>All releases tested</h3><span class="note">click a row to see its chart</span></div>
+      ${regTable('pubs','release-reactions',['Release','Releases','From','S&P 500 median move release days (%)','Ordinary days (%)','Ratio','Corrected p','Up','Down','10-year median move (bp)','Ordinary (bp)','Ratio 10-year','Corrected p 10-year'],R.map(q=>[q.name,q.n,q.from,q.med_ev,q.med_ord,q.ratio,q.p_holm,q.up,q.down,q.y_med_ev,q.y_med_ord,q.y_ratio,q.y_p_holm]))}
+      <div class="tbl-x"><table class="mx"><thead><tr><th>Release</th><th class="n">Releases</th><th class="n">S&P 500 move</th><th class="n">Ordinary</th><th class="n">Ratio</th><th>Significance</th><th class="n">Up / down</th><th class="n">10-year move</th><th class="n">Ratio</th><th>Significance</th></tr></thead><tbody>
+      ${R.map(q=>`<tr data-k="${q.k}" class="${q.k===AG.sel?'hl':''}"><td><b>${esc(q.name)}</b></td><td class="n">${q.n}</td><td class="n">${q.med_ev.toFixed(2)}%</td><td class="n muted">${q.med_ord.toFixed(2)}%</td><td class="n"><b>×${q.ratio.toFixed(2)}</b></td><td>${sigTxt(q.p_holm)} <span class="u">p ${fmt.n(q.p_holm,3)}</span></td><td class="n">${q.up} / ${q.down}</td><td class="n">${isN(q.y_med_ev)?q.y_med_ev.toFixed(0)+'<span class="u">bp</span>':'—'}</td><td class="n">${isN(q.y_ratio)?'×'+q.y_ratio.toFixed(2):'—'}</td><td>${sigTxt(q.y_p_holm)}</td></tr>`).join('')}</tbody></table></div>
+      <details class="grp" style="margin-top:6px"><summary>Method and sources</summary><p class="note" style="max-width:95ch">Release dates: FRED release calendar (official US agencies, history from January 2025) and the Fed's FOMC calendar (decisions since 2021). For each release, the absolute S&P 500 close-to-close move on release days is compared with the same measure on ordinary days over the same period (Mann-Whitney test); the p-values are corrected for testing ${R.length} releases at once (Holm method). The same is done for the daily change of the US 10-year Treasury yield (FRED). Prices: Yahoo Finance. Market data to ${esc(dmy((D.A.reactions_meta||{}).spx_last||''))}.</p></details></div>`;
+  pubChart($('#pubChart'),r);
+}
+async function renderAgenda(sub){
+  const box=$('#p-agenda');
+  if(!AG.data){
+    let A; try{ A=await load('agenda') }catch(e){ $('#agenda-cat').innerHTML=statusBanner('Agenda','The calendar fills in after the next daily update.'); return }
+    const [C,P,R]=await Promise.all([load('core').catch(()=>null),load('portfolio').catch(()=>null),load('reco').catch(()=>null)]);
+    const cl=agCluster(A.events).concat(agCompany(C,P,R)).sort((a,b)=>(a.t||a.date+'T12:00:00Z')<(b.t||b.date+'T12:00:00Z')?-1:1);
+    AG.data={A,cl};
+    const nOk=(A.checks||[]).filter(c=>c.ok).length, bad=(A.checks||[]).filter(c=>!c.ok);
+    $('#agenda-cat').innerHTML=`<div class="pg-head"><div><h2>Catalysts</h2><p>Economic releases and central-bank decisions worldwide, and the results dates of the companies in your portfolio, the model portfolio and your watchlist. Times in your local time.</p></div></div>
+      <div class="ag-tools"><div class="seg" id="agZone"><button data-k="all">All</button><button data-k="US">US</button><button data-k="EZ">Euro area</button><button data-k="UK">UK</button><button data-k="JP">Japan</button><button data-k="CN">China</button><button data-k="other">Other</button><button data-k="co">Companies</button></div>
+        <div class="seg" id="agImp"><button data-k="h">High impact</button><button data-k="hm">High + medium</button><button data-k="all">All</button></div></div>
+      <div class="card"><div class="card-h"><div><h3>Read first</h3><div class="note">the five events that matter most in the next 10 days</div></div><span class="note">calendar of ${esc(dmy(A.generated))}</span></div><div class="top5" id="agTop"></div>
+        <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px"><div class="days" id="agDays"></div><div class="note" id="agDayNote" style="text-align:center;margin-top:4px"></div></div></div>
+      <div class="card mx-sec"><div class="card-h"><h3>All catalysts</h3><span class="note">week of ${esc(dmy(A.week.from||A.generated))}${A.week.to?' to '+esc(dmy(A.week.to)):''} with consensus · official calendars beyond</span></div><div id="agList"></div></div>
+      <div class="mx-foot">Sources: <b>ForexFactory</b> weekly calendar (international releases, importance, consensus and previous figure; the figure published is linked at the source), <b>FRED</b> release calendar and published US figures (attached only once the reference period is checked), official calendars of the <b>Fed, ECB, Bank of England and Bank of Japan</b>, company results dates from Yahoo Finance. ${nOk} checks passed${bad.length?` · not used today: ${bad.map(c=>esc(c.test)).join('; ')}`:''}.</div>`;
+    $('#agenda-pub').innerHTML=`<div class="pg-head"><div><h2>Releases</h2><p>When the big US releases come out, and how much the market has moved on those days compared with ordinary days.</p></div></div><div id="pubBody"></div>`;
+    box.addEventListener('click',e=>{
+      const z=e.target.closest('#agZone button'); if(z){AG.zone=z.dataset.k; agDraw(); return}
+      const i=e.target.closest('#agImp button'); if(i){AG.imp=i.dataset.k; agDraw(); return}
+      const d=e.target.closest('#agDays .day'); if(d){AG.day=AG.day===d.dataset.d?null:d.dataset.d; agDraw(); return}
+      if(e.target.id==='agDayClr'){e.preventDefault(); AG.day=null; agDraw(); return}
+      const k=e.target.closest('.pnx[data-k],#agenda-pub tr[data-k]'); if(k){AG.sel=k.dataset.k; pubDraw(); return}
+      mxExport(e) });
+    new ResizeObserver(()=>{ const r=AG.data&&(AG.data.A.reactions||[]).find(x=>x.k===AG.sel); if(r&&$('#pubChart')&&!$('#agenda-pub').hidden) pubChart($('#pubChart'),r) }).observe(box);
+  }
+  if(sub==='pub') pubDraw(); else agDraw();
+}
+
+const RENDER={news:renderNews,mkts:renderMarkets,macro:renderMacro,agenda:renderAgenda,fund:renderFund,univ:renderUniv,reco:renderReco,watch:renderWatch,rpt:renderReports,port:renderPort};
 banner().catch(e=>console.error(e)); footer(); sigStrip().catch(e=>console.error(e)); topbar(); wlStart();
 const route=()=>{const h=(location.hash||'').slice(1); const [t,s]=h.split('-'); show(TABS.includes(t)?t:'news',s)};
 window.addEventListener('hashchange',route); route();

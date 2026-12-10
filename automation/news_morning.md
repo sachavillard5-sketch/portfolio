@@ -19,6 +19,10 @@ TASK: morning edition of today's News (Dubai date).
    ../data/markets.json with fresh index, rate, commodity and FX levels, day / YTD / 3-year / 5-year changes, and a FRED
    cross-check of the S&P 500, Nasdaq 100 and Dow Jones; if a line printed ends with MISMATCH or a flag, investigate before using
    that figure).
+   Then `cd ROOT/pipeline && python3 agenda.py; python3 macro_dash.py` (refreshes the Agenda tab — calendar, consensus and the US
+   figures already published, each checked before it is attached — and the Macro & rates tab; series that fail a check are left
+   out by the scripts themselves). Publish data/agenda.json (resp. data/macro.json) in step-publish only if the script printed
+   its final line "agenda.json : …" (resp. "macro.json : …").
 3. Gmail (Sacha's inbox): search_threads with query "from:(ft.com OR cnbc.com) newer_than:1d", then read each newsletter received
    since yesterday evening with get_message (PLAIN_TEXT): FT Markets morning briefing, FT Emerging Markets London AM, FT World News
    / International morning headlines, FT Commodities Note (and any CNBC newsletter not yet covered). Also read
@@ -43,7 +47,8 @@ TASK: morning edition of today's News (Dubai date).
    ({period: "YYYY", ...}).
 6. Save the file as ROOT/data/news.json. Publish: Artifact tool, action "publish", url above, file_path "ROOT/index.html"
    (absolute path), files {"data/news.json": "ROOT/data/news.json", "state/news.json": "ROOT/data/news.json", "data/markets.json":
-   "ROOT/data/markets.json"} (absolute paths; all other published files are kept). If the publish is refused because the artifact
+   "ROOT/data/markets.json", "data/agenda.json": "ROOT/data/site/agenda.json", "data/macro.json": "ROOT/data/site/macro.json"} (absolute paths; all other published files are kept; leave out data/agenda.json
+   or data/macro.json if its script did not print its final line in step 2). If the publish is refused because the artifact
    must be read first, do an Artifact read with only the url, then publish again. If the publish reports a version conflict,
    re-read state/news.json, merge your entry and publish again.
 7. Final message: 3 lines in French — the 3 key points of the day.

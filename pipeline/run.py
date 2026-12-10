@@ -55,6 +55,9 @@ with open(f'{D}/universe_info.jsonl','w') as f:
 # Nombre d'actions sur 12 mois (dilution, version B du 28/11/2026) : même tranche que les fiches ; un échec n'arrête rien (ancienne valeur gardée)
 sh('python3 shares.py',timeout=2700,fatal=False)
 sh('python3 market_snapshot.py',timeout=900)
+# Onglets « Macro & rates » et « Agenda » (10/12/2026) : séries officielles, contrats Fed funds, calendrier économique ; un échec n'arrête rien
+sh('python3 macro_dash.py',timeout=900,fatal=False)
+sh('python3 agenda.py',timeout=900,fatal=False)
 sh('python3 portfolio.py',timeout=900)
 env='MODE=full' if mode=='weekly' else 'MODE=daily'
 sh(f'{env} python3 build.py',timeout=4*3600)

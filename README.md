@@ -34,6 +34,39 @@ publiés du site claude.ai. Chaque tâche les restaure, fait sa mise à jour, co
 Les tâches tournent dans l'environnement Claude Code « portfolio », qui autorise les sources de données (Yahoo Finance, FRED,
 SEC, Kenneth French, Shiller, BFM Bourse, stockanalysis.com).
 
+## Onglets ajoutés le 10/12/2026 : Macro & rates, Agenda
+
+- **Macro & rates** (`pipeline/macro_dash.py` → `data/site/macro.json`) :
+  - ce que le marché attend de la Fed, calculé avec les contrats Fed funds du CBOT (méthode FedWatch) :
+    - taux implicite après chaque décision, probabilités des deux issues voisines, variations sur 1 et 5 séances ;
+  - courbe des taux US (aujourd'hui, 1 semaine, 1 mois, 1 an) et carte de 3 ans ;
+  - pentes 2s10s, 3m10y et 5s30s ;
+  - écarts US − Allemagne (Bundesbank) et US − Japon / Royaume-Uni (OCDE) ;
+  - synthèse : liquidité de la Fed, régime de courbe, énergie, métaux, actions ;
+  - banques centrales ;
+  - détail des séries (CSV / copier) et corrélations.
+  - Contrôles :
+    - fraîcheur et bornes de chaque série ;
+    - 10 ans FRED contre ^TNX ;
+    - contrat du mois contre le taux effectif constaté ;
+    - taux de départ implicite contre le taux actuel ;
+    - fourchette Fed lue par l'IORB (+0,10) quand FRED n'a pas encore reporté la décision.
+- **Agenda** (`pipeline/agenda.py` → `data/site/agenda.json`) :
+  - Catalysts :
+    - publications internationales de la semaine (ForexFactory : importance, consensus, précédent) ;
+    - calendrier officiel FRED des publications US ;
+    - décisions Fed / BCE / BoE / BoJ (`pipeline/cb_calendar.json`, relu sur les sites officiels le 10/12/2026 et recoupé chaque semaine avec ForexFactory) ;
+    - dates de résultats du portefeuille, du portefeuille modèle et de la watchlist.
+    - Chiffre publié US rattaché seulement après contrôle de la période de référence et du chiffre précédent.
+  - Releases :
+    - variation du S&P 500 et du 10 ans les jours de publication contre les jours ordinaires ;
+    - test de Mann-Whitney, p corrigée de Holm ;
+    - S&P 500 Yahoo recoupé avec FRED.
+- Accès réseau ajouté à l'environnement : `nfs.faireconomy.media` (export public du calendrier ForexFactory).
+- Mise à jour :
+  - les deux scripts tournent dans `run.py daily` (non bloquants : une série en échec est simplement écartée) ;
+  - ils tournent aussi dans les tâches news du matin et de l'après-midi, pour que les chiffres publiés apparaissent le jour même.
+
 ## Onglets ajoutés le 4/12/2026
 
 - **Markets** : carte du marché (les 100 à 500 plus grosses sociétés de l'univers, par secteur, taille = capitalisation, couleur = variation

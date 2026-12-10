@@ -128,6 +128,28 @@ try:
     ok_v = [d for d in DR.values() if d and not d.get('error') and d.get('version') == DEEP_VERSION]
     if DR: chk(f'Analyse approfondie calculée avec la méthode en vigueur (v{DEEP_VERSION}) — ≥ 95 % de l’univers serré', len(ok_v) >= 0.95 * len(DR), f'{len(ok_v)}/{len(DR)}')
 except Exception as e: print('ATTENTION contrôle de version de l’analyse approfondie non effectué :', e)
+try:   # Macro & rates et Agenda (10/12/2026)
+    MX = json.load(open(f'{OUT}/macro.json')) if os.path.exists(f'{OUT}/macro.json') else None
+    if not MX: print('ATTENTION macro.json absent : l\'onglet Macro & rates affichera son message d\'attente')
+    else:
+        F = MX.get('fed')
+        if F:
+            ms = F['meetings']
+            chk('Fed : chemin implicite cohérent (dates futures croissantes, probabilités = 100 %, cumul = somme des mouvements)',
+                all(a['date'] < b['date'] for a, b in zip(ms[:-1], ms[1:])) and ms[0]['date'] >= str(today)
+                and all(abs(sum(p for _, p in m['outcomes']) - 1) < 0.02 for m in ms)
+                and abs(sum(m['move_bp'] for m in ms) - ms[-1]['cum_bp']) < 0.6 and F['range'][1] - F['range'][0] == 0.25, f"{len(ms)} réunions")
+        bad = [c['test'] for c in MX.get('checks', []) if not c['ok']]
+        print(('ATTENTION ' if bad or not F else 'INFO  ') + f"macro.json du {MX['generated'][:16]} : {len(MX.get('checks', [])) - len(bad)} contrôles OK" + (f", écartés : {'; '.join(bad)}" if bad else '') + ('' if F else ' ; bloc Fed non publié'))
+    AG = json.load(open(f'{OUT}/agenda.json')) if os.path.exists(f'{OUT}/agenda.json') else None
+    if not AG: print('ATTENTION agenda.json absent : l\'onglet Agenda affichera son message d\'attente')
+    else:
+        chk('Agenda : événements triés et chiffres publiés seulement sur des dates passées',
+            all((e.get('t') or e['date']) <= (f.get('t') or f['date'] + 'T23:59Z') for e, f in zip(AG['events'][:-1], AG['events'][1:]))
+            and all(not e.get('actual') or (e.get('t') or '9') < AG['generated'] for e in AG['events']), f"{len(AG['events'])} événements")
+        bad = [c['test'] for c in AG.get('checks', []) if not c['ok']]
+        print(('ATTENTION ' if bad else 'INFO  ') + f"agenda.json du {AG['generated'][:16]} : {len(AG['events'])} événements, {len(AG.get('reactions', []))} publications testées" + (f", écartés : {'; '.join(bad)}" if bad else ''))
+except Exception as e: print('ATTENTION contrôle de macro.json / agenda.json non effectué :', e)
 if mk:
     chk('Indicateurs de marché ≥ 15', len(mk.get('items', mk) if isinstance(mk, dict) else mk) >= 15)
 
