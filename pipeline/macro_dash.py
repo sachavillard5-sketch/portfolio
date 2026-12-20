@@ -9,6 +9,7 @@ comparé au taux effectif réellement constaté, cohérence du taux de départ. 
 des contrats échouent, le bloc Fed n'est pas publié."""
 import io, json, time, datetime as dt, warnings
 import requests, numpy as np, pandas as pd, yfinance as yf
+import fredapi   # API FRED avec clé (FRED_API_KEY) ; sans clé, repli sur fredgraph.csv
 warnings.filterwarnings('ignore')
 OUT = '../data/site'
 TODAY = pd.Timestamp(dt.date.today())
@@ -16,16 +17,15 @@ checks = []
 def chk(test, ok, detail=''):
     checks.append({'test': test, 'ok': bool(ok), 'detail': detail}); return bool(ok)
 
-def fred(sid, years=4, tries=3):
+FRED_ERR = {}
+def fred(sid, years=4):
     start = (TODAY - pd.DateOffset(years=years)).strftime('%Y-%m-%d')
-    for a in range(tries):
-        try:
-            r = requests.get(f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={start}', timeout=60); r.raise_for_status()
-            d = pd.read_csv(io.StringIO(r.text)); d.columns = ['d', 'v']
-            s = pd.Series(pd.to_numeric(d['v'], errors='coerce').values, index=pd.to_datetime(d['d'])).dropna()
-            if len(s): return s
-        except Exception: time.sleep(4 * (a + 1))
-    return None
+    try:
+        s = fredapi.series(sid, start)
+        return s if len(s) else None
+    except Exception as e:   # message sans adresse ni clé (fredapi.FredError)
+        FRED_ERR[sid] = str(e)[:100] if isinstance(e, fredapi.FredError) else type(e).__name__
+        return None
 
 # id : (libellé, unité, fréquence, bornes plausibles de la valeur brute FRED)  — unité affichée '%' (taux), 'bn' (milliards $), 'k' (milliers), 'idx'
 # (WALCL, WTREGEN, WRESBAL : millions de $ dans FRED ; RRPONTSYD : milliards)
@@ -65,7 +65,7 @@ def fetch_all():
     for k, s in got.items():
         name, u, f, (lo, hi) = SER[k]
         if s is None or len(s) < 6:
-            chk(f'FRED {k}', False, 'download failed'); continue
+            chk(f'FRED {k}', False, FRED_ERR.get(k, 'download failed')); continue
         age = (TODAY - s.index[-1]).days; last = float(s.iloc[-1])
         if f == 'Q': age -= 92  # GDPNow : observation datée du début du trimestre en cours
         if chk(f'FRED {k} ({name})', age <= MAX_AGE[f] and lo <= last <= hi, f'{last:g} on {s.index[-1].date()} ({age} d)'): S[k] = s
@@ -326,6 +326,7 @@ def transmission(S, Y):
     return {'names': list(C.columns), 'm': [[round(float(x), 2) for x in r] for r in C.corr().values], 'n': len(C), 'd': str(C.index[-1].date())}
 
 def main():
+    print('FRED :', fredapi.mode())
     S = fetch_all()
     try:
         Y = yf.download(['GC=F', 'SI=F', 'HG=F', '^RUT', '^GSPC', '^TNX'], period='2y', progress=False)['Close']

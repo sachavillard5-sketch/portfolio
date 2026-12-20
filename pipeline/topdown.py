@@ -17,9 +17,9 @@ IND = {'NoDur': 'Consumer staples', 'Durbl': 'Consumer durables', 'Manuf': 'Manu
 SHILLER = 'https://img1.wsimg.com/blobby/go/e5e77e0b-59d1-44d9-ab25-4763ac982e53/downloads/70fec4f5-727f-4e53-b5f1-179af109c5fa/ie_data.xls'
 
 def fred_last(sid):
-    t = requests.get(f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd=2026-01-01', timeout=30).text
-    f = pd.read_csv(io.StringIO(t)); f.columns = ['d', 'v']; f['v'] = pd.to_numeric(f.v, errors='coerce'); f = f.dropna()
-    return float(f.v.iloc[-1]) / 100, str(f.d.iloc[-1])
+    import fredapi   # API FRED avec clé ; sans clé, fredgraph.csv
+    f = fredapi.series(sid, (pd.Timestamp.today() - pd.DateOffset(years=1)).strftime('%Y-%m-%d'))
+    return float(f.iloc[-1]) / 100, str(f.index[-1].date())
 
 def us_aggregate(E, n=500):
     """500 plus grosses sociétés US (cotées et publiant en dollars) : P/E agrégé = somme des capitalisations / somme des résultats."""

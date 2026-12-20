@@ -3,7 +3,7 @@ pour que chaque mise à jour automatique reparte de la précédente (les session
 import json, sys, os, glob
 D='../data'; S='../data/state'
 CODE=['indicators.py','chart_patterns.py','perf_ratios.py','deep.py','rating.py','features.py','build.py','export.py','portfolio.py','portfolio_opt.py',
-      'market_snapshot.py','screen_universe.py','dedup.py','collect_info.py','run.py','state_io.py','scoring.py','rescore.py','verify.py','watchdog.py','second_check.py','macro_fred.py','factors.py','regime.py','bt_macro.py','sector_phase.json','track.py','fxrates.py','datacheck.py','catalysts.py','i18n.py','ffdata.py','bt_topdown.py','topdown.py','netlify_deploy.py','ledger.py','model_b.py','shares.py','weekly_email.py','market_signal.py','macro_dash.py','agenda.py','cb_calendar.json']
+      'market_snapshot.py','screen_universe.py','dedup.py','collect_info.py','run.py','state_io.py','scoring.py','rescore.py','verify.py','watchdog.py','second_check.py','macro_fred.py','factors.py','regime.py','bt_macro.py','sector_phase.json','track.py','fxrates.py','datacheck.py','catalysts.py','i18n.py','ffdata.py','bt_topdown.py','topdown.py','netlify_deploy.py','ledger.py','model_b.py','shares.py','weekly_email.py','market_signal.py','macro_dash.py','agenda.py','cb_calendar.json','fredapi.py']
 def rnd(v):
     if isinstance(v,float): return float(f'{v:.6g}')
     return v

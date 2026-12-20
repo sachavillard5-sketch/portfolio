@@ -34,6 +34,17 @@ publiés du site claude.ai. Chaque tâche les restaure, fait sa mise à jour, co
 Les tâches tournent dans l'environnement Claude Code « portfolio », qui autorise les sources de données (Yahoo Finance, FRED,
 SEC, Kenneth French, Shiller, BFM Bourse, stockanalysis.com).
 
+## Accès à FRED par l'API officielle (20/12/2026)
+
+- Depuis la nuit du 19 au 20/12/2026, `fred.stlouisfed.org/graph/fredgraph.csv` refuse nos téléchargements automatiques : erreur 403 « Access Denied » de sa protection anti-robots.
+- Tout le pipeline passe désormais par `pipeline/fredapi.py` :
+  - il appelle l'API officielle `api.stlouisfed.org` (accès réseau ajouté à l'environnement) ;
+  - la clé gratuite est lue dans la variable d'environnement `FRED_API_KEY`, que Sacha saisit dans les réglages de l'environnement ;
+  - la clé n'est jamais écrite dans un fichier, un journal ou une page, et les messages d'erreur ne contiennent jamais l'adresse appelée ;
+  - les appels sont espacés d'au moins 0,55 s, pour rester sous la limite de 120 requêtes par minute.
+- Scripts concernés : `macro_dash.py`, `agenda.py` (dates de publication via `release/dates`, à l'heure officielle de chaque agence), `macro_fred.py`, `fxrates.py`, `topdown.py`, `market_snapshot.py`.
+- Sans clé, repli sur l'ancienne adresse. Les séries bloquées sont alors écartées, et `verify.py` affiche « ATTENTION FRED_API_KEY absente ».
+
 ## Onglet News en trois parties (20/12/2026)
 
 - Chaque édition est maintenant structurée en trois blocs (en anglais et en français) :

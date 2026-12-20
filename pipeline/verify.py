@@ -12,6 +12,13 @@ def load(f):
     except Exception as e:
         chk(f'Fichier {f} lisible', False, str(e)[:120]); return None
 
+# 0. accès à FRED (20/12/2026) : l'API officielle avec la clé FRED_API_KEY ; sans elle, les séries FRED sont souvent bloquées et écartées
+try:
+    import fredapi
+    if not fredapi.KEY: print("ATTENTION FRED_API_KEY absente de l'environnement : séries FRED et contrôles croisés FRED probablement indisponibles (Macro & rates presque vide)")
+    else: print('INFO  FRED : API officielle avec clé')
+except Exception as e: print('ATTENTION module fredapi non chargé :', e)
+
 # 1. journal d'exécution
 if len(sys.argv) > 1 and os.path.exists(sys.argv[1]):
     log = open(sys.argv[1], errors='ignore').read()

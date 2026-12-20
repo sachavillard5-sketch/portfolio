@@ -55,3 +55,4 @@ over ROOT/index.html, never edit it. Never commit, never push, never change the 
    printed by verify.py (INFO Track record …), and the published-model line (INFO Modèle B offensif …: the published model
    since 3 Dec 2026 vs the former model tracked alongside, weekly review date, underperformance alert status), the 200-day market
    signal line (INFO or ATTENTION Signal 200 jours …), and whether an email was sent (weekly review / signal change / none / error).
+   If verify.py printed "ATTENTION FRED_API_KEY absente", add one line saying the FRED API key is missing from the environment.

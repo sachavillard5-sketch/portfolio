@@ -9,9 +9,8 @@ Source retenue, pour chaque date :
 import io, requests, numpy as np, pandas as pd, yfinance as yf
 
 def _fred(start):
-    t = requests.get(f'https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXUSEU&cosd={start}', timeout=30).text
-    f = pd.read_csv(io.StringIO(t)); f.columns = ['d', 'v']; f['d'] = pd.to_datetime(f.d); f['v'] = pd.to_numeric(f.v, errors='coerce')
-    return f.dropna().set_index('d').v
+    import fredapi   # API FRED avec clé ; sans clé, fredgraph.csv
+    return fredapi.series('DEXUSEU', start)
 
 def _hourly_noon_ny():
     h = yf.Ticker('EURUSD=X').history(period='60d', interval='1h')['Close'].dropna()

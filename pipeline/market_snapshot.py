@@ -5,6 +5,7 @@ Taux allemands (ajoutés le 4/12/2026) : Bundesbank, courbe des titres fédérau
 Yahoo ne publie pas de taux allemands ; contrôle : moyenne mensuelle du 10 ans comparée à la série OCDE de FRED (IRLTLT01DEM156N).
 Contrôles : date de référence à moins de 7 jours de la date visée (sinon valeur vide), variation du jour plausible."""
 import yfinance as yf, pandas as pd, json, re, requests, warnings; warnings.filterwarnings('ignore')
+import fredapi   # contrôles croisés FRED : API avec clé (FRED_API_KEY), sinon fredgraph.csv
 # (nom, ticker, groupe, unité) — unité 'pts' = taux en %, variations en points
 M = [('S&P 500', '^GSPC', 'Equities', '%'), ('Nasdaq 100', '^NDX', 'Equities', '%'), ('Dow Jones', '^DJI', 'Equities', '%'),
      ('MSCI World', '^990100-USD-STRD', 'Equities', '%'), ('Euro Stoxx 50', '^STOXX50E', 'Equities', '%'), ('CAC 40', '^FCHI', 'Equities', '%'),
@@ -109,8 +110,7 @@ def fx_check(px, out):
         sid = FXF.get(x['ticker'])
         if not sid: continue
         try:
-            f = pd.read_csv(f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}', index_col=0, parse_dates=True).iloc[:, 0]
-            f = pd.to_numeric(f, errors='coerce').dropna(); y = px[x['ticker']].dropna(); y.index = pd.to_datetime(y.index).tz_localize(None)
+            f = fredapi.series(sid, (pd.Timestamp.today() - pd.DateOffset(years=1)).strftime('%Y-%m-%d')); y = px[x['ticker']].dropna(); y.index = pd.to_datetime(y.index).tz_localize(None)
             d = max(set(f.index) & set(y.index)); gap = abs(float(y[d]) / float(f[d]) - 1)
             x['check'] = f'FRED {d.date()}: {float(f[d]):.4f} vs Yahoo {float(y[d]):.4f} ({"ok" if gap < 0.01 else "MISMATCH"})'
             if gap >= 0.01: x['flag'] = 'differs from the FRED rate — to check'
@@ -121,7 +121,7 @@ def bund_check(out):
     x = next((o for o in out if o['name'] == 'Germany 10Y'), None)
     if not x: return
     try:
-        f = pd.read_csv('https://fred.stlouisfed.org/graph/fredgraph.csv?id=IRLTLT01DEM156N', index_col=0, parse_dates=True).iloc[:, 0].dropna()
+        f = fredapi.series('IRLTLT01DEM156N', '2024-01-01')
         b = bbk('BBK:R10'); m = f.index[-1]; avg = b[(b.index.year == m.year) & (b.index.month == m.month)].mean(); gap = abs(avg - float(f.iloc[-1]))
         x['check'] = f'OECD/FRED {m:%Y-%m} monthly {float(f.iloc[-1]):.2f}% vs Bundesbank average {avg:.2f}% ({"ok" if gap < 0.25 else "MISMATCH"})'
         if gap >= 0.25: x['flag'] = 'differs from the OECD monthly rate — to check'
@@ -135,9 +135,8 @@ def fred_check(px, out):
         sid = FRED.get(x['ticker'])
         if not sid: continue
         try:
-            t = requests.get(f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={(pd.Timestamp.today() - pd.Timedelta(days=20)).date()}', timeout=30).text
-            f = pd.read_csv(io.StringIO(t)); f.columns = ['d', 'v']; f['v'] = pd.to_numeric(f.v, errors='coerce'); f = f.dropna()
-            d, v = pd.Timestamp(f.d.iloc[-1]), float(f.v.iloc[-1]); y = px[x['ticker']].dropna()
+            f = fredapi.series(sid, (pd.Timestamp.today() - pd.Timedelta(days=20)).date())
+            d, v = pd.Timestamp(f.index[-1]), float(f.iloc[-1]); y = px[x['ticker']].dropna()
             if d not in y.index: x['check'] = f'FRED {d.date()} not in Yahoo data'; continue
             gap = abs(float(y.loc[d]) / v - 1)
             x['check'] = f'FRED {d.date()}: {v:,.2f} ({"ok" if gap < 0.001 else "MISMATCH"}, gap {gap*100:.3f}%)'

@@ -12,6 +12,7 @@ identiques entre ForexFactory et le calendrier officiel, chiffre publié rattach
 import re, io, json, time, html, math, datetime as dt, warnings, xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
 import requests, numpy as np, pandas as pd, yfinance as yf
+import fredapi   # API FRED avec clé (FRED_API_KEY) ; sans clé, repli sur les pages publiques de FRED
 warnings.filterwarnings('ignore')
 OUT = '../data/site'
 UTC = dt.timezone.utc
@@ -90,7 +91,17 @@ def fred_cal(rid, y):
             else: out.append(dt.datetime(day.year, day.month, day.day, tzinfo=UTC))
     return sorted(set(out))
 
+def fred_all_api():
+    """Avec la clé : dates de publication par l'API FRED (passées et prévues), à l'heure officielle de chaque agence."""
+    D = {}
+    for rid in REL:
+        ds = fredapi.release_dates(rid, '2025-01-01', f'{TODAY.year + 1}-12-31')
+        hh, mm = map(int, REL[rid][3].split(':'))
+        D[rid] = sorted({dt.datetime(d.year, d.month, d.day, hh, mm, tzinfo=NYZ).astimezone(UTC) for d in ds})
+    return D
+
 def fred_all():
+    if fredapi.KEY: return fred_all_api()
     from concurrent.futures import ThreadPoolExecutor
     jobs = [(rid, y) for rid in REL for y in range(2025, TODAY.year + 2)]
     with ThreadPoolExecutor(4) as ex:
@@ -107,10 +118,7 @@ def fred_all():
 
 # ---------- chiffre publié (États-Unis, FRED) ----------
 def fred_series(sid, years=3):
-    start = (pd.Timestamp(TODAY) - pd.DateOffset(years=years)).strftime('%Y-%m-%d')
-    r = get(f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={start}')
-    d = pd.read_csv(io.StringIO(r.text)); d.columns = ['d', 'v']
-    return pd.Series(pd.to_numeric(d['v'], errors='coerce').values, index=pd.to_datetime(d['d'])).dropna()
+    return fredapi.series(sid, (pd.Timestamp(TODAY) - pd.DateOffset(years=years)).strftime('%Y-%m-%d'))
 
 # titre ForexFactory : (série FRED, calcul, format, tolérance sur le précédent)
 ACT = {'CPI m/m': ('CPIAUCSL', 'mom', '%', 0.15), 'Core CPI m/m': ('CPILFESL', 'mom', '%', 0.15), 'CPI y/y': ('CPIAUCNS', 'yoy', '%', 0.15),

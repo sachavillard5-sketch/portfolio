@@ -1,9 +1,9 @@
 """Séries macro officielles (FRED, Réserve fédérale de St. Louis) pour l'étape 1 du top-down (régime macro).
-Téléchargement sans clé (fredgraph.csv), contrôles de fraîcheur et de plausibilité : une série douteuse est écartée, jamais affichée."""
+Téléchargement par l'API FRED avec la clé FRED_API_KEY (fredapi.py, depuis le 20/12/2026 : fredgraph.csv bloque nos accès automatiques),
+contrôles de fraîcheur et de plausibilité : une série douteuse est écartée, jamais affichée."""
 import requests, io, time, json, datetime as dt
 import pandas as pd, numpy as np
 
-URL = 'https://fred.stlouisfed.org/graph/fredgraph.csv?id={}'
 # id : (libellé, fréquence, bornes plausibles du niveau)
 SERIES = {
     'UNRATE': ('Unemployment rate', 'M', (2, 15)),
@@ -22,17 +22,13 @@ SERIES = {
 MAX_AGE = {'D': 10, 'W': 21, 'M': 80}  # jours depuis la dernière observation (les séries mensuelles sortent avec ~1 mois de décalage)
 
 def get(sid, tries=3):
-    for a in range(tries):
-        try:
-            r = requests.get(URL.format(sid), timeout=60)
-            r.raise_for_status()
-            d = pd.read_csv(io.StringIO(r.text))
-            d.columns = ['date', 'v']
-            d['date'] = pd.to_datetime(d['date']); d['v'] = pd.to_numeric(d['v'], errors='coerce')
-            return d.dropna().set_index('date')['v']
-        except Exception:
-            time.sleep(5 * (a + 1))
-    return None
+    """Série complète (API FRED avec la clé FRED_API_KEY ; sans clé, fredgraph.csv — voir fredapi.py)."""
+    import fredapi
+    try:
+        s = fredapi.series(sid)
+        return s if len(s) else None
+    except Exception:
+        return None
 
 def fetch():
     """Retourne (séries valides, contrôles)."""
