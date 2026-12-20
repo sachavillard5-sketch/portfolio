@@ -26,24 +26,40 @@ TASK: afternoon update of today's News (Dubai date) with the US-side newsletters
    every newsletter received today that is not already listed in today's "sources" (compare subjects): typically CNBC Morning
    Squawk, CNBC other newsletters, FT afternoon/US briefing, FT US Top Stories, FT Emerging Markets New York. Also read
    https://www.tradingsat.com/ for the BFM Bourse close of European markets — WebFetch, or curl if WebFetch is unavailable.
-4. Load DL/state/news.json. Find today's entry in "days" (date = today, Dubai). If it exists: update it — keep the same JSON
-   structure (date, edition, en {title, key_points: 3 items {tag, headline, text}, impact: [{sign:"pos"|"neg"|"neu", tickers:[...],
-   text}], watch, body: 4-6 paragraphs}, fr {same, in French}, sources [{source, received, subject, summary_en, summary_fr,
-   links:[{label,url}]}]); re-rank the 3 key points with the new information, rewrite the impact on held tickers, the watch line
-   and the body so they read as one coherent brief, append the new sources, and set edition to say it now includes the morning
-   and afternoon newsletters. "edition" and each source's "received" are shown on the English site: write them in English (e.g.
-   received "2026-10-02 16:32 (Dubai)", or "2026-10-02 (daily feed)" for a live feed such as BFM Bourse). Key points (Sacha wants
-   them developed, not one-liners): tag = one word; headline = 6-12 words; text = 3 to 5 sentences that develop the point — the
-   fact with its figures, the context (why it happened, what led to it), what it means for markets, and the read-across for the
-   portfolio's holdings when relevant. If it does not exist (morning run failed), create it at the beginning of "days" with all of
-   today's newsletters. Use only tickers held in DL/data/portfolio.json positions for "impact". Write everything in your own
-   words: never copy newsletter text (copyright); the sources list holds short summaries plus links (Gmail viewUrl and public
-   "view in browser" links when present). Every number you state must come from the newsletters or from ROOT/data/markets.json,
-   and be checked against markets.json when possible. Set "updated" to the current time (ISO, +04:00).
+4. Load DL/state/news.json. Find today's entry in "days" (date = today, Dubai). If it exists: update it with the US-side news —
+   re-rank and rewrite the market and geopolitics points with the new information, rewrite the portfolio part (summary and impact
+   on held tickers), the watch line and the body so they read as one coherent brief, append the new sources, and set edition to say
+   it now includes the morning and afternoon newsletters. If that entry still has the former structure (key_points, impact),
+   convert it to the structure below. If it does not exist (morning run failed), create it at the beginning of "days" with all of
+   today's newsletters. Entry: {date, edition, en, fr, sources [{source, received, subject, summary_en, summary_fr,
+   links:[{label,url}]}]}. "edition" and each source's "received" are shown on the English site: write them in English (e.g.
+   received "2026-10-02 16:32 (Dubai)", or "2026-10-02 (daily feed)" for a live feed such as BFM Bourse).
+   en and fr have the same structure (since 20/12/2026, at Sacha's request: the news of world markets first, then geopolitics, then
+   what it means for the portfolio):
+   - title: "Markets and the world — <Weekday, Month d, yyyy>" (fr: "Marchés et monde — <jour d mois yyyy>").
+   - markets: {summary: 2-3 sentences on the global picture, points: 4 to 6 items {tag, headline, text}}. World markets, not only
+     the holdings: cover the US, Europe, Asia (Japan, China / Hong Kong, India) and emerging markets, rates and central banks,
+     currencies, commodities (oil, gold, copper) and crypto when it moves. tag = the zone or asset class (US, Europe, Asia & EM,
+     Rates, FX, Commodities, Crypto, Earnings…).
+   - geopolitics: {summary: 1-2 sentences, points: 2 to 4 items {tag, headline, text, market}}. World politics, wars and conflicts,
+     trade and sanctions, elections, budgets and government crises — only facts reported by the sources. tag = the theme (US
+     politics, US–China, Middle East, Ukraine, Europe, Trade, Elections, Energy & wars…); market = one sentence on why it matters
+     for markets (which sectors, currencies, commodities or bond markets).
+   - portfolio: {summary: 1-2 sentences on the net effect for the portfolio, impact: [{sign: "pos"|"neg"|"neu", tickers: [...],
+     text}]}. Only tickers held in DL/data/portfolio.json positions; explain the impact on each by linking it to the market and
+     geopolitical news above (the read-across for the holdings goes here, not in the market and geopolitics points).
+   - watch: what to watch next (times in Dubai). body: 4-6 paragraphs telling the full story of the day (shown folded on the site).
+   Points (Sacha wants them developed, not one-liners): headline = 6-12 words; text = 3 to 5 sentences — the fact with its figures,
+   the context (why it happened, what led to it) and what it means for markets. The site already shows a table of all market
+   levels, the portfolio's day versus the S&P 500 and the MSCI World, and the coming events: quote the moves that matter, do not
+   list every index.
+   Write everything in your own words: never copy newsletter text (copyright); the sources list holds short summaries plus links
+   (Gmail viewUrl and public "view in browser" links when present). Every number you state must come from the newsletters or from
+   ROOT/data/markets.json, and be checked against markets.json when possible. Set "updated" to the current time (ISO, +04:00).
 5. Save as ROOT/data/news.json. Publish: Artifact tool, action "publish", url above, file_path "ROOT/index.html" (absolute path),
    files {"data/news.json": "ROOT/data/news.json", "state/news.json": "ROOT/data/news.json", "data/markets.json":
    "ROOT/data/markets.json", "data/agenda.json": "ROOT/data/site/agenda.json", "data/macro.json": "ROOT/data/site/macro.json"} (absolute paths; all other published files are kept; leave out data/agenda.json
    or data/macro.json if its script did not print its final line in step 2). If the publish is refused because the artifact
    must be read first, do an Artifact read with only the url, then publish again. On a version conflict, re-read state/news.json,
    merge your changes into it and publish again.
-6. Final message: 3 lines in French — the 3 key points of the day.
+6. Final message: 3 lines in French — world markets, geopolitics, and what it means for the portfolio.

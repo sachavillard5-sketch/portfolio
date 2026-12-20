@@ -586,6 +586,26 @@ details.grp>summary .note{font-weight:400}
 .stat4 .v{font-family:var(--f-display);font-size:24px;font-weight:650;font-variant-numeric:tabular-nums}
 .stat4 .s{font-size:12px;color:var(--muted)}
 .warnbox{border:1px solid var(--warn);background:var(--warn-soft);border-radius:10px;padding:10px 14px;font-size:12.5px;margin-top:12px}
+/* News en trois parties (20/12/2026) */
+.nsec{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.nsec:first-of-type{margin-top:12px}
+.nsec-h{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.nsec-n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:700;flex:none;border:1px solid var(--accent);font-variant-numeric:tabular-nums}
+.nsec-h h4{margin:0;font-family:var(--f-display);font-size:19px;letter-spacing:-.01em}
+.brief .lead{font-size:15px;line-height:1.6;margin:0 0 14px;max-width:78ch}
+.kp .angle{margin-top:6px;font-size:13px;color:var(--muted);border-left:2px solid var(--accent);padding-left:9px}
+.kp .angle b{color:var(--ink);font-weight:600}
+.pperf{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);margin-bottom:12px;font-variant-numeric:tabular-nums}
+.glance{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,122px),1fr));gap:8px;margin-top:6px}
+.glance>div{border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--card);min-width:0;font-variant-numeric:tabular-nums;font-size:12.5px}
+.glance .gn{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.glance b{display:block;font-size:14px}
+.coming{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-block:10px 4px;background:var(--card)}
+.coming ul{margin:6px 0 6px;padding-left:18px;font-size:13px}
+.coming li{margin-bottom:3px}
+details.nfull{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}
+details.nfull>summary{cursor:pointer;font-weight:600;color:var(--accent)}
+@media (max-width:600px){.kp>div{grid-template-columns:1fr!important;gap:2px!important}}
 </style>
 
 <header class="topbar"><div class="tb-in">
@@ -918,18 +938,63 @@ async function renderUniv(sub){
 }
 
 /* ================= NEWS ================= */
-function brief(b,lang){
+/* Brief en trois parties (demande de Sacha du 20/12/2026) : 1 marchés mondiaux, 2 géopolitique, 3 ce que cela change pour le portefeuille.
+   Les entrées plus anciennes (key_points / impact) gardent leur affichage d'origine. */
+const NL2={en:{m:'Global markets',ms:'equities, rates, currencies and commodities around the world',g:'Geopolitics',gs:'politics, conflicts, trade and elections that move markets',
+    p:'Your portfolio',ps:'what the day\'s news means for your holdings',angle:'Why it matters for markets',watch:'What to watch',dev:'The full story',open:'Open the Portfolio tab →',
+    close:'Close of',port:'portfolio',ytd:'since 1 January'},
+  fr:{m:'Marchés mondiaux',ms:'actions, taux, devises et matières premières dans le monde',g:'Géopolitique',gs:'politique, conflits, commerce et élections qui font bouger les marchés',
+    p:'Votre portefeuille',ps:'ce que l\'actualité du jour change pour vos lignes',angle:'Pourquoi c\'est important pour les marchés',watch:'À surveiller',dev:'Le développement complet',open:'Ouvrir l\'onglet Portfolio →',
+    close:'Clôture du',port:'portefeuille',ytd:'depuis le 1er janvier'}};
+const kpHtml=(arr,angle)=>`<div class="kp">${(arr||[]).map(k=>`<div><span class="tag">${esc(k.tag)}</span><div>${k.headline?`<div class="kph">${esc(k.headline)}</div>`:''}<div>${esc(k.text)}</div>${k.market?`<div class="angle"><b>${esc(angle)} :</b> ${esc(k.market)}</div>`:''}</div></div>`).join('')}</div>`;
+const impHtml=arr=>`<div class="impact">${(arr||[]).map(i=>`<div><span class="dot" style="background:var(--${i.sign==='pos'?'pos':i.sign==='neg'?'neg':'muted'})"></span><span>${(i.tickers||[]).map(t=>`<span class="chip t-${i.sign}">${esc(t)}</span>`).join(' ')} ${esc(i.text)}</span></div>`).join('')}</div>`;
+function brief(b,lang,ctx){
+  if(b.markets) return brief3(b,lang,ctx||{});
   const L=lang==='fr'?{imp:'Impact sur le portefeuille',watch:'À surveiller',dev:'Le développement'}:{imp:'Portfolio impact',watch:'What to watch',dev:'The full story'};
   const n=(b.key_points||[]).length, words=['Zero','One','Two','Three','Four','Five','Six'];
   /* points clés développés (depuis le 3/10/2026) : titre court + 3-5 phrases (fait chiffré, contexte, conséquence) ; anciens points = texte seul */
   return `<div class="brief" id="brief-${lang}"><h3>${esc(b.title)}</h3>
    <div class="lab" style="margin-bottom:8px">${lang==='fr'?`L'essentiel en ${n} points`:`${words[n]||n} things that matter`}</div>
-   <div class="kp">${b.key_points.map(k=>`<div><span class="tag">${esc(k.tag)}</span><div>${k.headline?`<div class="kph">${esc(k.headline)}</div>`:''}<div>${esc(k.text)}</div></div></div>`).join('')}</div>
+   ${kpHtml(b.key_points)}
    <div class="lab" style="margin-bottom:6px">${L.imp}</div>
-   <div class="impact">${b.impact.map(i=>`<div><span class="dot" style="background:var(--${i.sign==='pos'?'pos':i.sign==='neg'?'neg':'muted'})"></span><span>${i.tickers.map(t=>`<span class="chip t-${i.sign}">${esc(t)}</span>`).join(' ')} ${esc(i.text)}</span></div>`).join('')}</div>
+   ${impHtml(b.impact)}
    <div class="watch"><b>${L.watch} :</b> ${esc(b.watch)}</div>
    <div class="lab" style="margin-block:16px 8px">${L.dev}</div>
-   <div class="body">${b.body.map(p=>`<p>${esc(p)}</p>`).join('')}</div></div>`;
+   <div class="body">${(b.body||[]).map(p=>`<p>${esc(p)}</p>`).join('')}</div></div>`;
+}
+function brief3(b,lang,ctx){
+  const L=NL2[lang==='fr'?'fr':'en'], M=b.markets||{}, G=b.geopolitics||{}, P=b.portfolio||{}, hasG=(G.points||[]).length>0;
+  const sec=(n,t,s,inner)=>`<section class="nsec"><div class="nsec-h"><span class="nsec-n">${n}</span><div><h4>${esc(t)}</h4><div class="note">${esc(s)}</div></div></div>${inner}</section>`;
+  const lead=x=>x?`<p class="lead">${esc(x)}</p>`:'';
+  return `<div class="brief" id="brief-${lang}"><h3>${esc(b.title)}</h3>
+    ${sec(1,L.m,L.ms,lead(M.summary)+kpHtml(M.points,L.angle))}
+    ${hasG?sec(2,L.g,L.gs,lead(G.summary)+kpHtml(G.points,L.angle)):''}
+    ${sec(hasG?3:2,L.p,L.ps,(ctx.perf?ctx.perf(L):'')+lead(P.summary)+impHtml(P.impact)+`<a href="#" data-goto="port" class="note">${esc(L.open)}</a>`)}
+    ${b.watch?`<div class="watch"><b>${L.watch} :</b> ${esc(b.watch)}</div>`:''}${ctx.coming?ctx.coming(lang):''}
+    ${(b.body||[]).length?`<details class="nfull"><summary>${L.dev}</summary><div class="body" style="margin-top:10px">${b.body.map(p=>`<p>${esc(p)}</p>`).join('')}</div></details>`:''}</div>`;
+}
+/* Repères chiffrés (données du site, pas de texte rédigé) : marchés mondiaux en un coup d'œil, journée du portefeuille, prochains rendez-vous de l'agenda */
+const GLANCE=['S&P 500','Nasdaq 100','Euro Stoxx 50','CAC 40','Nikkei 225','Hang Seng','Shanghai','US 10Y','EUR/USD','Brent','Gold','Bitcoin'];
+function glanceHtml(M){
+  const by=new Map(M.map(m=>[m.name,m])), it=GLANCE.map(n=>by.get(n)).filter(m=>m&&isN(m.last));
+  if(!it.length) return '';
+  const cnt={}; it.forEach(m=>{if(m.date) cnt[m.date]=(cnt[m.date]||0)+1}); const ref=Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x])[0];
+  return `<div class="lab" style="margin-top:16px">World markets at a glance${ref?' · latest close, '+esc(dshort(ref)):''}</div><div class="glance">${it.map(m=>`<div title="${esc(m.note||m.ticker||'')}${m.date?' · '+esc(m.date):''}"><span class="gn">${esc(m.name)}</span><b>${mLast(m)}</b><span class="${cls(m.d1)}">${!isN(m.d1)?'—':m.unit==='pts'?(m.d1>0?'+':'')+m.d1.toFixed(2)+' pt':fmt.pct(m.d1,2)}</span></div>`).join('')}</div>`;
+}
+function perfFn(P){
+  const H=P&&P.history; if(!H||H.length<2) return null;
+  // dernière séance réelle : les jours sans cotation (week-end, fériés) répètent la valeur précédente de l'indice et sont sautés
+  const nb=H[H.length-1].length>=5, si=nb?3:2; let j=H.length-1; while(j>1&&H[j][si]===H[j-1][si]) j--;
+  const a=H[j-1], b=H[j], r=i=>isN(a[i])&&isN(b[i])&&a[i]?b[i]/a[i]-1:null;
+  const pv=r(1), sp=r(nb?3:2), wd=nb?r(4):null, RL=P.real, ytd=RL?RL.twr_ytd:P.perf_ytd_proforma;
+  if(!isN(pv)) return null;
+  return L=>`<div class="pperf"><span class="note">${esc(L.close)} ${esc(dshort(b[0]))}</span><span><b class="${cls(pv)}">${fmt.pct(pv,2)}</b> ${esc(L.port)}</span><span>S&amp;P 500 (€) <b class="${cls(sp)}">${fmt.pct(sp,2)}</b></span>${isN(wd)?`<span>MSCI World (€) <b class="${cls(wd)}">${fmt.pct(wd,2)}</b></span>`:''}${isN(ytd)?`<span class="note">${esc(L.ytd)} ${fmt.pct(ytd)}${isN(P.spx_ytd)?' · S&amp;P 500 '+fmt.pct(P.spx_ytd):''}</span>`:''}</div>`;
+}
+function comingFn(A){
+  if(!A||!A.events) return null;
+  const now=Date.now(), cl=agCluster(A.events).filter(c=>c.t&&c.impact==='High'&&new Date(c.t)>now&&new Date(c.t)-now<4*864e5).slice(0,5);
+  if(!cl.length) return null;
+  return lang=>`<div class="coming"><div class="lab">${lang==='fr'?'Prochains rendez-vous (4 jours)':'Coming up (next 4 days)'}</div><ul>${cl.map(c=>{const t=new Date(c.t); return `<li><b>${esc(t.toLocaleString(lang==='fr'?'fr-FR':'en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:tzLoc}))}</b> <span class="zc">${esc(c.sub||c.zone)}</span>${esc(c.title)}</li>`}).join('')}</ul><a href="#" data-goto="agenda|cat" class="note">${lang==='fr'?'Calendrier complet dans l\'onglet Agenda →':'Full calendar in the Agenda tab →'}</a></div>`;
 }
 /* Tableau des marchés : en-têtes, groupes, variations du jour / YTD / 3 ans / 5 ans ; taux en points (unit 'pts') */
 const mLast=m=>m.unit==='pts'?m.last.toFixed(2)+'%':fmt.n(m.last,m.last<10?3:m.last<10000?2:0);
@@ -944,7 +1009,7 @@ function marketsTable(M){
 }
 async function renderNews(sub){
   const period=['day','week','month','year'].includes(sub)?sub:'day';
-  const [N,M]=await Promise.all([load('news'),load('markets')]);
+  const [N,M,P,A]=await Promise.all([load('news'),load('markets'),load('portfolio').catch(()=>null),load('agenda').catch(()=>null)]);
   const day=N.days[0], html=[];
   const dlong=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const aside=`<aside class="card mcard"><div class="lab" style="margin-bottom:8px">Markets snapshot</div>${marketsTable(M)}
@@ -966,10 +1031,12 @@ async function renderNews(sub){
         <div class="grid g2">${src.map(s=>`<div class="card"><div class="lab">${esc(s.received)}</div><h3 style="font-size:17px;margin-block:4px 2px">${esc(s.source)}</h3>
           <div style="font-weight:600;margin-bottom:8px">${esc(s.subject)}</div><p style="margin:0 0 6px">${esc(s.summary_en)}</p><p class="muted" style="margin:0 0 10px">${esc(s.summary_fr)}</p>
           ${s.links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener" class="btn" style="text-decoration:none;display:inline-block;margin-right:6px">${esc(l.label)}</a>`).join('')}</div>`).join('')}</div></div></div>`:'';
+    const ctx=day.en&&day.en.markets?{perf:perfFn(P),coming:comingFn(A)}:{};
     main=`<div class="news-date">${dlong(day.date)}</div><div class="news-meta">${esc(day.edition)} · updated ${esc((N.updated||'').slice(11,16))} Dubai</div>
+      ${day.en&&day.en.markets?glanceHtml(M):''}
       ${srcHtml}
       <div class="fr-jump"><span><b>English first</b> · la version française est juste en dessous.</span><a href="#" id="jumpfr">Lire en français ↓</a></div>
-      ${brief(day.en,'en')}<div class="lang-div">Version française</div>${brief(day.fr,'fr')}`;
+      ${brief(day.en,'en',ctx)}<div class="lang-div">Version française</div>${brief(day.fr,'fr',ctx)}`;
   }
   html.push(`<div class="grid newsgrid" id="newsgrid"><div>${main}</div>${aside}</div>`);
   $('#news-brief').innerHTML=html.join('');

@@ -27,23 +27,37 @@ TASK: morning edition of today's News (Dubai date).
    since yesterday evening with get_message (PLAIN_TEXT): FT Markets morning briefing, FT Emerging Markets London AM, FT World News
    / International morning headlines, FT Commodities Note (and any CNBC newsletter not yet covered). Also read
    https://www.tradingsat.com/ for BFM Bourse headlines (European view) — WebFetch, or curl if WebFetch is unavailable.
-4. Load the news file (DL/state/news.json). Insert a NEW entry at the beginning of "days" for today, in exactly the same JSON
-   structure as the existing entries: date (YYYY-MM-DD), edition (short text: which sources), en {title, key_points: 3 items {tag,
-   headline, text}, impact: [{sign: "pos"|"neg"|"neu", tickers: [...], text}], watch, body: 4-6 paragraphs}, fr {same, in French},
-   sources [{source, received, subject, summary_en, summary_fr, links:[{label,url}]}]. "edition" and each source's "received" are
-   shown on the English site: write them in English (e.g. received "2026-10-02 09:16 (Dubai)", or "2026-10-02 (daily feed)" for a
-   live feed such as BFM Bourse). Key points (Sacha wants them developed, not one-liners): tag = one word (Rates, Energy, Equities,
-   Earnings, Macro…); headline = 6-12 words; text = 3 to 5 sentences that develop the point — the fact with its figures, the
-   context (why it happened, what led to it), what it means for markets, and the read-across for the portfolio's holdings when
-   relevant. If an entry for today already exists, update it instead of adding a second one. Use only tickers held in
-   DL/data/portfolio.json positions for "impact" and explain the impact on each. Write everything in your own words: never copy
+4. Load the news file (DL/state/news.json). Insert a NEW entry at the beginning of "days" for today: {date (YYYY-MM-DD), edition
+   (short text: which sources), en, fr, sources [{source, received, subject, summary_en, summary_fr, links:[{label,url}]}]}.
+   "edition" and each source's "received" are shown on the English site: write them in English (e.g. received "2026-10-02 09:16
+   (Dubai)", or "2026-10-02 (daily feed)" for a live feed such as BFM Bourse).
+   en and fr have the same structure (since 20/12/2026, at Sacha's request: the news of world markets first, then geopolitics, then
+   what it means for the portfolio):
+   - title: "Markets and the world — <Weekday, Month d, yyyy>" (fr: "Marchés et monde — <jour d mois yyyy>").
+   - markets: {summary: 2-3 sentences on the global picture, points: 4 to 6 items {tag, headline, text}}. World markets, not only
+     the holdings: cover the US, Europe, Asia (Japan, China / Hong Kong, India) and emerging markets, rates and central banks,
+     currencies, commodities (oil, gold, copper) and crypto when it moves. tag = the zone or asset class (US, Europe, Asia & EM,
+     Rates, FX, Commodities, Crypto, Earnings…).
+   - geopolitics: {summary: 1-2 sentences, points: 2 to 4 items {tag, headline, text, market}}. World politics, wars and conflicts,
+     trade and sanctions, elections, budgets and government crises — only facts reported by the sources. tag = the theme (US
+     politics, US–China, Middle East, Ukraine, Europe, Trade, Elections, Energy & wars…); market = one sentence on why it matters
+     for markets (which sectors, currencies, commodities or bond markets).
+   - portfolio: {summary: 1-2 sentences on the net effect for the portfolio, impact: [{sign: "pos"|"neg"|"neu", tickers: [...],
+     text}]}. Only tickers held in DL/data/portfolio.json positions; explain the impact on each by linking it to the market and
+     geopolitical news above (the read-across for the holdings goes here, not in the market and geopolitics points).
+   - watch: what to watch next (times in Dubai). body: 4-6 paragraphs telling the full story of the day (shown folded on the site).
+   Points (Sacha wants them developed, not one-liners): headline = 6-12 words; text = 3 to 5 sentences — the fact with its figures,
+   the context (why it happened, what led to it) and what it means for markets. The site already shows a table of all market
+   levels, the portfolio's day versus the S&P 500 and the MSCI World, and the coming events: quote the moves that matter, do not
+   list every index.
+   If an entry for today already exists, update it instead of adding a second one. Write everything in your own words: never copy
    newsletter text (copyright); the sources list holds short summaries plus links (Gmail viewUrl and the newsletters' public "view
    in browser" links when present). Every number you state (levels, yields, % moves) must come from the newsletters or from
    ROOT/data/markets.json, and be checked against markets.json when possible. Keep at most 400 entries in "days". Set "updated" to
    the current time (ISO, +04:00).
 5. Monthly / yearly summaries: if today is the first weekday of a month and "monthly" has no entry for the previous month, add one
-   at the beginning of "monthly" ({period: "YYYY-MM", en:{...same brief structure, developed key points...}, fr:{...}})
-   synthesising that month's daily entries. On the first weekday of January, do the same in "yearly" for the previous year
+   at the beginning of "monthly" ({period: "YYYY-MM", en:{...same structure as a daily entry: title, markets, geopolitics,
+   portfolio, watch, body...}, fr:{...}}) synthesising that month's daily entries. On the first weekday of January, do the same in "yearly" for the previous year
    ({period: "YYYY", ...}).
 6. Save the file as ROOT/data/news.json. Publish: Artifact tool, action "publish", url above, file_path "ROOT/index.html"
    (absolute path), files {"data/news.json": "ROOT/data/news.json", "state/news.json": "ROOT/data/news.json", "data/markets.json":
@@ -51,4 +65,4 @@ TASK: morning edition of today's News (Dubai date).
    or data/macro.json if its script did not print its final line in step 2). If the publish is refused because the artifact
    must be read first, do an Artifact read with only the url, then publish again. If the publish reports a version conflict,
    re-read state/news.json, merge your entry and publish again.
-7. Final message: 3 lines in French — the 3 key points of the day.
+7. Final message: 3 lines in French — world markets, geopolitics, and what it means for the portfolio.

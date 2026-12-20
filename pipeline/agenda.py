@@ -265,9 +265,9 @@ def reactions(D, fomc):
 def main():
     cal = json.load(open('cb_calendar.json'))
     try:
-        ff = ff_week()
+        ff = ff_week()   # semaine du dimanche au samedi (dernier événement souvent le vendredi) : l'export reste valable jusqu'au lundi
         dates = sorted(e['date'] for e in ff)
-        chk('ForexFactory : semaine en cours', len(ff) >= 30 and dates[0] <= str(TODAY) <= str(dt.date.fromisoformat(dates[-1]) + dt.timedelta(days=1)),
+        chk('ForexFactory : semaine en cours', len(ff) >= 30 and dates[0] <= str(TODAY) <= str(dt.date.fromisoformat(dates[-1]) + dt.timedelta(days=3)),
             f'{len(ff)} événements du {dates[0]} au {dates[-1]}')
         if not checks[-1]['ok']: ff = []
     except Exception as e:

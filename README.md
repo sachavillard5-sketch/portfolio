@@ -34,6 +34,19 @@ publiés du site claude.ai. Chaque tâche les restaure, fait sa mise à jour, co
 Les tâches tournent dans l'environnement Claude Code « portfolio », qui autorise les sources de données (Yahoo Finance, FRED,
 SEC, Kenneth French, Shiller, BFM Bourse, stockanalysis.com).
 
+## Onglet News en trois parties (20/12/2026)
+
+- Chaque édition est maintenant structurée en trois blocs (en anglais et en français) :
+  1. **marchés mondiaux** : 4 à 6 points (États-Unis, Europe, Asie et émergents, taux, devises, matières premières, crypto) ;
+  2. **géopolitique** : 2 à 4 points, chacun avec une phrase « pourquoi c'est important pour les marchés » ;
+  3. **votre portefeuille** : effet net du jour et impact ligne par ligne, uniquement les titres détenus.
+- Repères chiffrés ajoutés par la page, à partir des fichiers de données (aucun texte rédigé) :
+  - tuiles des marchés mondiaux (markets.json) ;
+  - séance du portefeuille contre le S&P 500 et le MSCI World (portfolio.json, en sautant les jours sans cotation) ;
+  - prochains rendez-vous à fort impact (agenda.json).
+- Les anciennes éditions (key_points / impact) gardent leur affichage d'origine.
+- Consignes des tâches mises à jour : `automation/news_morning.md`, `news_afternoon.md` et `news_weekly.md`.
+
 ## Onglets ajoutés le 10/12/2026 : Macro & rates, Agenda
 
 - **Macro & rates** (`pipeline/macro_dash.py` → `data/site/macro.json`) :
